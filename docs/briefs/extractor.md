@@ -17,13 +17,17 @@ Procedure:
 3. `check_pins` / `check_ambient` / `unchecked` on every `abs_max` and `rec_op` row.
 4. `calc.py`: one function per DS equation, `EXAMPLES` from numbers the DS prints, `INPUTS`, one
    combined function for the part's main quantity (temperature recipe).
-5. Run `python3 -m lib.check`; fix your errors.
-6. Intake: datasheet revision and date, MPN decode (package, grade, finish, packaging, MSL), lifecycle as printed.
+5. Equation records (`docs/briefs/equations.md`): for each public `calc.py` function run
+   `python3 tools/equations.py find <terms>` (reuse first), then `python3 tools/equations.py new <Value>:<fn>`; fill every
+   `TODO` and edit `reuse_search`; run `python3 tools/equations.py lint <Value>` and `check <Value>` until PASS. Never
+   write `verified`.
+6. Run `python3 -m lib.check`; fix your errors.
+7. Intake: datasheet revision and date, MPN decode (package, grade, finish, packaging, MSL), lifecycle as printed.
    Compare land pattern vs footprint pads; courtyard, pin-1 marker, STEP status.
 
 Review records: `docs/briefs/ds-review.md` (never write `verified`; never edit `review/`).
 
-Report: params per kind, pin table with cites, equations with cites, EXAMPLES results, the check selection, every
+Report: params per kind, pin table with cites, equations with cites, the `equations.py check` and `lint` lines, EXAMPLES results, the check selection, every
 judgement call and DS ambiguity, land-pattern comparison, open items.
 
 Stop and return: datasheet missing; several packages, grades or options and the task names none;

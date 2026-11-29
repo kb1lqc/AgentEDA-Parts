@@ -18,6 +18,9 @@ Work is schematic phase until the designer says layout has started. Do no PCB pl
 | First draft of a scratch option-study script from an exact brief | Haiku |
 | Spec text from a decisions brief, Zener modules and benches, `analysis.py`, params, notes, file moves, toolchain probes | Haiku |
 | Verification of any deliverable (numbers trace to library or analysis, ports, gates rerun) | fresh read-only Haiku, never the author |
+| Equation records (from `equations.py new` stubs) and equation verification (`dossier`, `probe`); brief `docs/briefs/equations.md` | Haiku author, fresh read-only Haiku verifier |
+| Equation stamps | humans only, in their own shell; agents never stamp |
+| Equation find, scaffold, lint, check, hash, page, index | tools |
 | Schematic pre-flight and placement generator; deep adversarial review (re-derive equations, hunt unit, sign and typ-as-bound errors) | Sonnet |
 
 - Haiku is the default. Sonnet only for spatial work or deep adversarial review; at most two Sonnet agents at once.
@@ -35,5 +38,6 @@ Work is schematic phase until the designer says layout has started. Do no PCB pl
 - Spawn only when it saves tokens or adds independence; a one-or-two-command lookup is cheaper inline. Batch related questions; parallelize only independent work.
 - Brief once, completely: absolute paths, the brief or skill paths to read, writable files (one writer per file), gates that define done, scratch directory, return format.
 - Agents return a summary plus paths, never full files, logs or renders.
+- Equations: use `equations.py dossier` and `probe`, not file reads or scratch scripts; Sonnet adversarial review only for 5 or more high findings.
 - Resume a stopped agent by message; do not spawn a replacement that redoes the work.
 - Reuse committed tools (`tools/`, library `lib/`) instead of rebuilding helpers.

@@ -55,7 +55,7 @@ result = { tex = 'P', meaning = "power in the resistor", unit = "W" }
 title = "Rated power versus ambient temperature"
 kind = "datasheet"
 latex = [
-  'P(T_a) = \begin{cases} P_{70} & T_a \le T_\mathrm{knee} \\ P_{70}\,\dfrac{T_0 - T_a}{T_0 - T_\mathrm{knee}} & T_\mathrm{knee} < T_a < T_0 \\ 0 & T_a \ge T_0 \end{cases}',
+  'P(T_a) = P_{70}\,\min\!\Bigl(1,\ \max\bigl(0,\ \tfrac{T_0 - T_a}{T_0 - T_\mathrm{knee}}\bigr)\Bigr)',
 ]
 cite = "DS p.1, Standard Electrical Specifications, P70 degC = 1.0 W (a maximum); DS p.3, DERATING graph (knee and zero read off the curve)"
 note = "Only P70 is a printed rating. The knee and zero temperatures are read off the derating graph (curve = true), so above the knee the result is a curve-based estimate, not a datasheet bound."

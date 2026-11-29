@@ -1,10 +1,12 @@
 """lib/equations.py and tools/equations.py on a temp fixture (docs/spec/equations.md). Nothing here touches the repo's
 own equations.toml; stamps are written into the temp copy only."""
 import datetime
+import json
 import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -56,6 +58,7 @@ latex = [
 ]
 cite = "DS p.20, Equation 1"
 reuse_search = "find: gain amplifier -> none found"
+unit_scale = [49400.0]
 
 [equation.gain.symbols]
 rg = { tex = 'R_G', meaning = "gain resistor", unit = "ohm" }
@@ -143,6 +146,42 @@ class Hash(Fixture):
         base = self.hash()
         self.stamp("power")
         self.assertEqual(self.hash(), base)
+
+
+WSK_HASHES = {  # before private helpers entered the hash: a record without helpers must keep its hash exactly
+    "dissipation": "506990dbfa2e9823dbfc63f0ca08b88d59c5cc4df9f362e3d882f3de8a62e399",
+    "rated_power": "e5c6d781b80b95d237ca95da4944210b8c05dd118d0bbfe082d5761f373d60c4",
+    "resistance_worst": "de21ba913066da5e7e3fd22f011f3b893956d16cfc7771b344a7132698529c8d",
+    "sense_voltage": "e787cfa512e4cf75b0995fd90bd18985a1e2c36bf74a878cf5a95d44dae246fd",
+}
+
+
+class Helpers(Fixture):
+    HELP = CALC.replace("return i * i * r", "return _sq(i) * r").replace("def power", "def _sq(x):\n    # c\n    return x * x\n\n\ndef power")
+
+    def test_flag_and_wsk_hashes_unchanged(self):
+        self.assertTrue(E.HASH_INCLUDES_PRIVATE)
+        got = {e.fn: e.hash for e in E.load_folder(ROOT / "components" / "Vishay" / "WSK2512")}
+        self.assertEqual(got, WSK_HASHES)
+
+    def test_helper_edit_stales_caller_comment_edit_does_not(self):
+        self.write(self.HELP)
+        self.assertEqual([h[0] for h in self.eqs()["power"].helpers], ["_sq"])
+        self.stamp("power")
+        self.assertEqual(self.eqs()["power"].state, "HUMAN_VERIFIED")
+        self.edit("    # c\n    return x * x", "    return (x *  x)  # moved comment", "calc")
+        self.assertEqual(self.eqs()["power"].state, "HUMAN_VERIFIED")
+        self.edit("return (x *  x)", "return x * x * 1.0000001", "calc")
+        self.assertEqual(self.eqs()["power"].state, "STALE")
+        self.assertEqual(self.eqs()["gain"].state, "NEW")
+
+    def test_helper_is_hashed_transitively_and_shown(self):
+        self.write(self.HELP.replace("return x * x", "return _cube(x) / x").replace("def _sq", "def _cube(x):\n    return x * x * x\n\n\ndef _sq"))
+        eq = self.eqs(import_module=True)["power"]
+        self.assertEqual([h[0] for h in eq.helpers], ["_cube", "_sq"])
+        self.assertNotEqual(eq.hash, E.record_hash(eq.record, eq.src))
+        self.assertIn("Private helper", E.card_html(eq))
+        self.assertIn("_cube", E.page_markdown([eq]))
 
 
 class Checks(Fixture):
@@ -393,6 +432,322 @@ class Page(Fixture):
         self.assertLess(html.index("Gain of the fixture"), html.index("HUMAN_VERIFIED</summary>"))
         self.assertIn("1 of 2 checked", html)
 
+
+
+TOOL = str(ROOT / "tools" / "equations.py")
+EXTRA = '''
+
+def volts(i, r):
+    """Not a DS equation: Ohm's law for a sense voltage."""
+    return i * r
+
+
+def split(i, r):
+    """Current and power in a resistor."""
+    p = i * i * r
+    v = i * r
+    return p, v
+'''
+
+
+class Scaffold(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.write(CALC + EXTRA)
+
+    def new(self, fn):
+        return E.scaffold_into(self.dir, fn, E.load_folder(self.dir))
+
+    def test_skeleton_shape_and_parse(self):
+        text = E.scaffold_record(self.dir / "calc.py", "volts", E.load_folder(self.dir))
+        rec = tomllib.loads(text)["equation"]["volts"]
+        self.assertEqual((rec["title"], rec["cite"], rec["latex"]), ("TODO", "TODO", ["TODO"]))
+        self.assertEqual(rec["kind"], "derived")  # the docstring starts "Not a DS equation"
+        self.assertEqual(list(rec["symbols"]), ["i", "r", "result"])
+        self.assertEqual(rec["symbols"]["i"], {"tex": "i", "meaning": "TODO", "unit": "TODO"})
+        self.assertEqual(rec["reuse_search"].split(" -> ")[0], "find: volts sense voltage")
+        self.assertTrue(rec["reuse_search"].endswith("-> none found"))
+        found = tomllib.loads(E.scaffold_record(self.dir / "calc.py", "split", E.load_folder(self.dir)))["equation"]["split"]
+        self.assertEqual(found["reuse_search"], "find: split current power resistor -> Fx.power, Fx.gain")  # ids come from `find`
+        self.assertEqual(text, E.scaffold_record(self.dir / "calc.py", "volts", E.load_folder(self.dir)))  # deterministic
+
+    def test_tuple_return_gets_quoted_result_keys_and_datasheet_kind(self):
+        rec = tomllib.loads(E.scaffold_record(self.dir / "calc.py", "split"))["equation"]["split"]
+        self.assertEqual(list(rec["symbols"]), ["i", "r", "result.p", "result.v"])
+        self.assertEqual(rec["kind"], "TODO")  # never guessed as datasheet
+        self.assertTrue(rec["reuse_search"].endswith("-> none found"))
+
+    def test_tex_guess(self):
+        self.assertEqual([E.tex_guess(n) for n in ("i", "t_c", "r0", "t_ref_c", "result")], ["i", "t_{c}", "r0", "t_{ref_c}", "result"])
+
+    def test_new_appends_and_stub_is_fix_first_everywhere(self):
+        self.new("volts")
+        eq = self.eqs()["volts"]
+        self.assertEqual(eq.state, "FIX_FIRST")
+        self.assertTrue(any("TODO left in title" in m for m in eq.errors), eq.errors)
+        self.assertTrue(any("TODO left in symbols.i.meaning" in m for m in eq.errors))
+        self.assertTrue(any("TODO" in m for lvl, m in E.check_folder(self.dir)))
+        self.assertIn("FIX_FIRST", E.stamp_refusal(eq, "alice", env={}))
+        self.assertEqual(self.eqs()["power"].state, "NEW")  # the older records are untouched
+        self.assertTrue((self.dir / "equations.toml").read_text(encoding="utf-8").startswith(TOML))
+
+    def test_new_creates_the_file_with_its_header_and_refuses_repeats(self):
+        (self.dir / "equations.toml").unlink()
+        self.write(CALC + EXTRA + "\n\ndef _hidden(x):\n    return x\n")
+        path = self.new("volts")
+        text = path.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith(E.EQUATIONS_HEADER))
+        self.assertEqual(sorted(E.read_records(path)), ["volts"])
+        for fn, why in (("volts", "already exists"), ("_hidden", "private"), ("nope", "not found")):
+            with self.assertRaises(E.EquationsError) as cm:
+                E.scaffold_into(self.dir, fn)
+            self.assertIn(why, str(cm.exception))
+
+    def test_cli_new_then_lint_and_check_fail(self):
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "new", "Fx:volts"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("TODO field(s) to fill", r.stdout)
+        for cmd in ("check", "lint"):
+            r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), cmd], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, cmd)
+            self.assertTrue(r.stdout.startswith("FAIL"), r.stdout)
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "new", "Fx:nope"], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+
+
+class Lint(Fixture):
+    def lint(self, fn):
+        eqs = self.eqs()
+        return E.lint_equation(eqs[fn], eqs and {e.id: e for e in eqs.values()})
+
+    def rules(self, fn):
+        return [x.split(": ")[1] for x in self.lint(fn)]
+
+    def test_fixture_is_clean_and_line_shape(self):
+        self.assertEqual(self.lint("power") + self.lint("gain"), [])
+        self.edit("unit = \"W\"", "unit = \"furlong\"")
+        self.assertEqual(self.lint("power"), ["Fx.power: unit: symbol result unit 'furlong' is not in the unit vocabulary "
+                                              "(lib.equations.UNITS)"])
+
+    def notes(self, fn):
+        return E.lint_notes(self.eqs()[fn])
+
+    def test_a_tex_findings_are_notes_not_errors(self):
+        self.edit("R_G}", "R_X}")
+        notes = self.notes("gain")
+        self.assertTrue(any("tex-missing" in x and "'R_G'" in x for x in notes), notes)
+        self.assertTrue(any("tex-uncovered" in x and "'R_X'" in x for x in notes), notes)
+        self.assertEqual(self.lint("gain"), [])  # advisory: never blocks stamping
+        self.assertIsNone(E.stamp_refusal(self.eqs()["gain"], "alice", env={}))
+        self.assertEqual(E.check_findings(self.eqs().values()), [])
+        self.assertTrue(E.check_notes(self.eqs().values()))
+        self.write(CALC, TOML)
+        self.edit("P = I^{2}\\,R", "P = \\gamma I^{2}\\,R")
+        self.assertTrue(any("\\gamma" in x for x in self.notes("power")))
+        self.write(CALC, TOML)
+        self.edit("P = I^{2}\\,R", "P = \\min(I^{2}\\,R,\\ \\mathrm{kW})")  # allowed commands and unit text pass
+        self.assertEqual(self.notes("power"), [])
+
+    def test_normalization_makes_subscript_spellings_equal(self):
+        self.assertEqual(len({E.normalize_tex(x) for x in (r"X_{abc}", r"X_\mathrm{abc}", r"X_abc", r"X_{\mathrm{abc}}")}), 1)
+        self.assertEqual(E.normalize_tex(r"a\,\cdot\;b"), r"a \cdot b")
+        calc = CALC.replace("def power(i, r):", "def power(i, r, tref=0):")
+        for tex in (r"T_\mathrm{ref}", "T_{ref}", "T_ref"):
+            toml = TOML.replace("'P = I^{2}\\,R'", "'P = I^{2}\\,R + T_{ref}'").replace(
+                "[equation.power.symbols]", "[equation.power.symbols]\ntref = { tex = '" + tex + "', meaning = \"t\", unit = \"degC\" }")
+            self.write(calc, toml)
+            self.assertEqual(self.notes("power"), [], tex)
+
+    def test_function_like_names_and_covered_subscripts_are_skipped(self):
+        self.edit("P = I^{2}\\,R", "P = I^{2}\\,R_\\mathrm{WSK2512}(I)\\,R")
+        self.assertEqual(self.notes("power"), [])  # an identifier followed by ( is a function name
+        self.edit("R_\\mathrm{WSK2512}(I)", "R_\\mathrm{WSK2512}")
+        self.assertEqual([x.split(": ")[2] for x in self.notes("power")], ["latex identifier 'R_WSK2512' is covered by no symbol tex, local or constant name"])  # one finding, not R, W, S, K
+
+    def test_locals_silence_tex_uncovered_and_show_on_card_and_dossier(self):
+        self.edit("P = I^{2}\\,R", "P = I^{2}\\,R + \\Delta_\\mathrm{x}")
+        self.assertTrue(self.notes("power"))
+        self.write(CALC, TOML.replace("P = I^{2}\\,R", "P = I^{2}\\,R + \\Delta_\\mathrm{x}").replace(
+            "[equation.power.symbols]", "[equation.power.locals]\ndx = { tex = '\\Delta_{x}', meaning = \"local shift\" }\n\n[equation.power.symbols]"))
+        self.assertEqual(self.notes("power"), [])
+        eq = self.eqs()["power"]
+        self.assertEqual(eq.errors, [])
+        self.assertIn("local shift", E.card_html(eq))
+        self.assertIn("local shift", E.dossier([eq]))
+        self.assertIn("local shift", E.page_markdown([eq]))
+        self.edit("meaning = \"local shift\"", "meaning = \"\"")
+        self.assertTrue(any("locals.dx" in m for m in self.eqs()["power"].errors))
+
+    def test_notes_are_shown_in_dossier_and_page(self):
+        self.edit("R_G}", "R_X}")
+        eq = self.eqs()["gain"]
+        self.assertIn("Notes (advisory):\n- Fx.gain: tex-missing", E.dossier([eq]))
+        self.assertIn("Notes (advisory)", E.card_html(eq))
+
+    def test_cli_check_counts_notes_and_lint_lists_with_flag(self):
+        self.edit("R_G}", "R_X}")
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "check"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "PASS equations: 0 of 2 checked (0 FIX_FIRST), 2 note(s)"))
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "lint", "--notes"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("0 findings, 2 note(s)", r.stdout)
+        self.assertIn("NOTE Fx.gain: tex-missing", r.stdout)
+
+    def test_parenthetical_unit_note_and_alternatives(self):
+        for u, ok in (("ohm (function of degC)", True), ("1 or 1/degC", True), ("mV", True), ("list of (degC, 1)", True), ("furlong (x)", False)):
+            self.assertEqual(E._units_ok(u), ok, u)
+        self.edit('unit = "W"', 'unit = "W (peak)"')
+        self.assertEqual(self.lint("power"), [])
+
+    def test_b_units_checked_for_symbols_and_constants(self):
+        self.write(CALC, TOML.replace("[equation.power.symbols]", '[equation.power.constants]\nk = { value = 3.0, unit = "stone", basis = "t" }\n\n[equation.power.symbols]'))
+        self.assertTrue(any("constant k unit 'stone'" in x for x in self.lint("power")))
+        self.assertEqual(E.lint_equation(self.eqs()["gain"]), [])  # V/V is in the vocabulary
+
+    def test_c_literals_need_a_constant_or_unit_scale(self):
+        self.edit("unit_scale = [49400.0]\n", "")
+        self.assertEqual(self.lint("gain"), ["Fx.gain: literal: numeric literal 49400.0 (line 12) is neither in constants nor in unit_scale"])
+        self.write(CALC, TOML.replace("unit_scale = [49400.0]\n", ""))
+        self.edit("[equation.gain.symbols]", '[equation.gain.constants]\nrg0 = { value = 49400.0, unit = "ohm", basis = "DS p.20" }\n\n[equation.gain.symbols]')
+        self.assertEqual(self.lint("gain"), [])
+        self.write(CALC.replace("1 + 49.4e3", "1.0 + 0.0 + 0.5 + 2 + 49.4e3"), TOML)
+        self.assertEqual(self.lint("gain"), [])  # 0, 1, 2, 0.5 and 1.0 need no declaration
+        self.write(CALC.replace("return i * i * r", "return i * i * r + 3"), TOML)
+        self.assertEqual(E.undeclared_literals(self.eqs()["power"]), ["3 (line 7)"])
+
+    def test_c_bad_unit_scale_is_a_record_error(self):
+        self.edit("unit_scale = [49400.0]", 'unit_scale = ["x"]')
+        self.assertTrue(any("unit_scale must be" in m for m in self.eqs()["gain"].errors))
+
+    def test_d_cite_shape(self):
+        self.edit("DS p.20, Equation 1", "Equation 1")
+        self.assertEqual(self.rules("gain"), ["cite-page"])
+        self.write(CALC, TOML)
+        self.edit("not a datasheet equation; physical relation", "physical relation")
+        self.assertEqual(self.rules("power"), ["cite-derived"])
+        eqs = self.eqs()
+        self.assertEqual(len([x for x in E.check_findings(eqs.values()) if "derived cite" in x or "cite-derived" in x]), 1)  # no duplicate
+
+    def test_e_extends_ids_exist(self):
+        self.edit('cite = "not a datasheet equation; physical relation"', 'cite = "not a datasheet equation; physical relation"\nextends = "Fx.nope"')
+        self.assertEqual(self.rules("power"), ["extends"])
+        self.write(CALC, TOML)
+        self.edit('cite = "not a datasheet equation; physical relation"', 'cite = "not a datasheet equation; physical relation"\nextends = "Fx.gain"')
+        self.assertEqual(self.lint("power"), [])
+
+    def test_f_todo_in_any_field(self):
+        self.edit('title = "Power in a resistor"', 'title = "TODO"')
+        self.assertEqual(self.lint("power"), ["Fx.power: todo: TODO left in title"])
+        self.assertEqual(self.eqs()["power"].state, "FIX_FIRST")
+        self.assertEqual(len([x for x in E.check_findings(self.eqs().values()) if "TODO" in x]), 1)  # reported once
+
+    def test_cli_lint_and_check_pass_and_log(self):
+        log = self.root / "lint.log"
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "lint", "Fx", "--log", str(log)], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "PASS lint: 2 equation(s), 0 findings, 0 note(s)"), r.stdout)
+        self.assertEqual(log.read_text(encoding="utf-8"), "")
+        self.write(CALC, TOML.replace("unit_scale = [49400.0]\n", ""))
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "lint", "Fx:gain", "--log", str(log)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("literal", log.read_text(encoding="utf-8"))
+        self.assertEqual(len(r.stdout.strip().splitlines()), 2)  # FAIL line plus the one finding
+
+    def test_real_records_pass_lint(self):
+        eqs = E.library_equations(ROOT)
+        by_id = {e.id: e for e in eqs}
+        self.assertEqual([x for e in eqs for x in E.lint_equation(e, by_id)], [])
+
+
+class Dossier(Fixture):
+    def test_deterministic_sorted_and_complete(self):
+        a = E.dossier(list(self.eqs(import_module=True).values()))
+        b = E.dossier(list(reversed(list(self.eqs(import_module=True).values()))))
+        self.assertEqual(a.encode(), b.encode())
+        self.assertLess(a.index("## Fx.gain"), a.index("## Fx.power"))
+        for need in ("signature: `gain(rg)`", "- `G = 1 + \\dfrac", "| `rg` | `R_G` |", "```python", "  12      return 1 + 49.4e3 / rg",
+                     "private helpers: none", "undeclared literals: none", "lint: none", "rg=5490", "9.998", "unit_scale: [49400.0]"):
+            self.assertIn(need, a)
+        self.assertNotIn("EXAMPLES", a.split("## Fx.power")[1])  # derived kind: no EXAMPLES
+        self.assertNotRegex(a, r"20\d\d-\d\d-\d\d")  # no timestamps
+
+    def test_private_helpers_callees_and_lint_are_listed(self):
+        self.write(CALC.replace("return i * i * r", "return _sq(i) * r * 3").replace("def power", "def _sq(x):\n    return x * x\n\n\ndef power"))
+        d = E.dossier(list(self.eqs().values()))
+        self.assertIn("`_sq` (calc.py:4)", d)
+        self.assertIn("   5      return x * x", d)
+        self.assertIn("callees: `_sq`", d)
+        self.assertIn("undeclared literals: 3 (line", d)
+        self.assertIn("- Fx.power: literal:", d)
+
+    def test_cli_dossier_out_file_is_identical_twice(self):
+        outs = []
+        for n in (1, 2):
+            f = self.root / f"d{n}.md"
+            r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "dossier", "Fx", "--out", str(f)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            outs.append(f.read_bytes())
+        self.assertEqual(outs[0], outs[1])
+        self.assertIn("## Fx.power", outs[0].decode())
+
+
+class Probe(Fixture):
+    def test_matches_direct_call_and_checks_arguments(self):
+        eq = self.eqs()["gain"]
+        self.assertEqual(E.probe(eq, rg=5490.0), 1 + 49.4e3 / 5490.0)
+        with self.assertRaises(E.EquationsError) as cm:
+            E.probe(eq, rg=1.0, zz=2.0)
+        self.assertIn("unknown zz", str(cm.exception))
+        with self.assertRaises(E.EquationsError) as cm:
+            E.probe(eq)
+        self.assertIn("missing rg", str(cm.exception))
+
+    def test_value_text_prints_tuples_in_full(self):
+        self.assertEqual(E.value_text((1.5, 0.1 + 0.2, 3)), "(1.5, 0.30000000000000004, 3)")
+
+    def test_parse_value(self):
+        self.assertEqual([E.parse_value(x) for x in ("2", "1e-3", "hi", "True", "false", "None", "nan")][:6],
+                         [2.0, 0.001, "hi", True, False, None])
+
+    def test_cli_probe_accepts_strings_and_bools(self):
+        self.write(CALC + "\n\ndef pick(side, on, x):\n    return (x if side == 'hi' else -x) if on else None\n")
+        self.write(None, TOML + "\n[equation.pick]\ntitle='t'\n")  # record content is irrelevant to probe
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "probe", "Fx:pick", "side=hi", "on=true", "x=2"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "Fx.pick(side='hi', on=True, x=2.0) = 2.0"), r.stdout + r.stderr)
+
+    def test_cli_probe(self):
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "probe", "Fx.power", "i=2", "r=0.5"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "Fx.power(i=2.0, r=0.5) = 2.0"), r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "probe", "Fx:power", "i=x", "r=1"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)  # a string is passed on; the function's own TypeError is reported
+        self.assertIn("FAIL probe", r.stdout)
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "probe", "Fx:power", "i"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+
+
+class PinGuard(Fixture):
+    def flow(self, *versions):
+        wf = self.root / ".github" / "workflows"
+        wf.mkdir(parents=True, exist_ok=True)
+        (wf / "ci.yml").write_text("jobs:\n  a:\n    steps:\n" + "".join(
+            f"      - uses: actions/setup-python@v5\n        with:\n          python-version: {v}\n" for v in versions), encoding="utf-8")
+
+    def test_matching_and_missing_workflows_pass(self):
+        self.assertEqual(E.pin_matches_ci(self.root), [])
+        self.flow('"3.12"', "'3.12.4'", "3.x")
+        self.assertEqual(E.pin_matches_ci(self.root), [])
+
+    def test_other_minor_is_a_finding_and_check_fails(self):
+        self.flow('"3.12"', '"3.11"  # old')
+        out = E.pin_matches_ci(self.root)
+        self.assertEqual(len(out), 1)
+        self.assertIn("ci.yml:9: python-version 3.11", out[0])
+        self.assertIn("re-stamps every equation", out[0])
+        r = subprocess.run([sys.executable, TOOL, "--root", str(self.root), "check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("change PINNED_PYTHON", r.stdout)
+
+    def test_the_repo_ci_matches_the_pin(self):
+        self.assertEqual(E.pin_matches_ci(ROOT), [])
 
 
 class Index(unittest.TestCase):

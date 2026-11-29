@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Create a part scaffold: components/<Mfr>/<Value>/ with an empty pcb.toml, a component.toml template and the vendor
+"""Create a part scaffold: components/<Mfr>/<Value>/ with an empty pcb.toml, a header-only equations.toml (comment only:
+records start with `tools/equations.py new <Value>:<fn>`, docs/briefs/equations.md), a component.toml template and the vendor
 KiCad files. Exit 0 = created (items OK, or UNSURE for a missing STEP), 1 = FAIL (nothing is written).
 
 Usage (repo root): python3 tools/scaffold.py <Mfr> <Value> --datasheet-url <vendor http(s) URL> [--root R]
@@ -19,6 +20,9 @@ import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lib.equations import EQUATIONS_HEADER  # noqa: E402
 
 TEMPLATE = '''# SCAFFOLD for {value}: every value below is EMPTY on purpose. `python3 -m lib.check` fails until all are filled.
 # Format contract: docs/spec/extract.md. Fill from the datasheet page images; never guess a number.
@@ -113,6 +117,7 @@ def scaffold(root, mfr, value, url=None):
         try:
             dest.mkdir(parents=True)
             (dest / "pcb.toml").write_text("")
+            (dest / "equations.toml").write_text(EQUATIONS_HEADER)
             (dest / "component.toml").write_text(TEMPLATE.format(value=value, url=url, step=f"{value}.step" if has_step else "none"))
             for src, name in copies:
                 shutil.copyfile(src, dest / name)
@@ -122,6 +127,7 @@ def scaffold(root, mfr, value, url=None):
         else:
             items.append(("component.toml", "OK", "template, empty values (rejected by lib.check until filled)"))
             items.append(("pcb.toml", "OK", "empty"))
+            items.append(("equations.toml", "OK", "header only (no records; `tools/equations.py new <Value>:<fn>`)"))
     counts = {s: sum(1 for _, t, _ in items if t == s) for s in ("OK", "UNSURE", "FAIL")}
     lines = [f"{i} | {s} | {r}" for i, s, r in sorted(items)]
     lines.append(f"scaffold {mfr}/{value}: {counts['OK']} OK, {counts['UNSURE']} UNSURE, {counts['FAIL']} FAIL")

@@ -22,7 +22,12 @@ Pure function: plain floats in SI units (`docs/spec/extract.md`, "calc.py"), tem
 no module constants except `math`. Datasheet values, design values and assumptions arrive as arguments. Names starting
 `_` are private helpers and need no record. Returns a float or a tuple. Iterative equations keep the loop inside, with
 named constants listed in the record's `constants`. Non-trivial numeric literals (anything but integers 0 to 10 and 0.5)
-are listed on the page as warnings, not failures. The docstring stays prose for humans and does not restate the record.
+are listed on the page as warnings, not failures; `lint` (below) makes them findings unless the record declares them. The
+docstring stays prose for humans and does not restate the record.
+
+Private helpers (`_name`) are plumbing for a public equation of the same module (a loop, a tuple packing, a thin wrapper).
+The hash covers every private helper the function calls, transitively within its module (see Hash), and the card, page and
+`dossier` show their source under "Private helpers". `lib.equations.HASH_INCLUDES_PRIVATE` is `True` (a capability flag for other repos).
 
 ## Record `[equation.<fn>]` (file `equations.toml`, next to `calc.py`)
 The file holds only `[equation.<fn>]` tables (and their subtables). It is separate from `component.toml` so that adding
@@ -37,6 +42,9 @@ or editing a record never changes the datasheet review ledger's `component_sha25
 - `cite`: `datasheet`: page and equation, table or figure; `derived`: the prefix `not a datasheet equation`, optionally
   followed by `; <context>` (the datasheet inputs it uses), nothing else first. `extends = "<id>"` when a derived equation modifies another (the page shows both).
 - `constants`: optional `name = { value, unit, basis }` for fixed named constants inside the function.
+- `locals`: optional `name = { tex, meaning }` table (see Lint).
+- `unit_scale`: optional list of numbers: literals of the function body that are unit conversions (`1e3`, `1e-6`); lint
+  accepts a literal that is in `constants` (by value) or here.
 - `reuse_search`: required on a record with no `verified` (a new record): the terms searched (`tools/equations.py find`)
   and the ids considered (`"none found"` allowed with the terms). `note`: display only (the page marks it when it says
   "estimate", "assumed" or "read as"). `verified`: written only by `stamp`.
@@ -44,7 +52,8 @@ Unknown keys in a record are an error.
 
 ## Hash, stamp, state
 Hash: SHA-256 of `json.dumps(record without verified, sort_keys=True, separators=(",", ":"))`, `\n`, `ast.dump` of
-the dedented function **without its docstring** (comments, formatting and docstring do not stale it).
+the dedented function **without its docstring** (comments, formatting and docstring do not stale it). With private helpers the
+hash is the SHA-256 of that hash (hex) followed, for each helper in name order, by `\n`, its name, `\n` and its docstring-free `ast.dump`; an equation without helpers keeps the value above exactly.
 **Pinned Python:** `ast.dump` differs between minor versions, so hashes and stamps are valid on one version only, the constant
 `lib.equations.PINNED_PYTHON` (3.12, as CI). On any other minor version `check` and `page` print one `WARN` line and every
 state is `UNKNOWN` (never `STALE` or `HUMAN_VERIFIED`); `stamp` refuses; `lib.check` findings (version independent) still
@@ -68,8 +77,52 @@ states: `NEW`, `STALE`, `MACHINE_ONLY`), and when the login is not one word. CI:
 
 ## Machine checks (`lib.check`, `python3 tools/equations.py check`; errors fail verify)
 Records parse; fields and kinds valid; function exists; symbols = parameters + result; `latex` lines non-empty and
-without `$`; `cite` rule per kind; new record has `reuse_search`; stamp syntax and id. Count line:
-`equations: k of n checked (m FIX_FIRST)`. The verdict does not require human stamps.
+without `$`; `cite` rule per kind; new record has `reuse_search`; stamp syntax and id; no `TODO` (below); lint (below).
+Count line: `equations: k of n checked (m FIX_FIRST)`. The verdict does not require human stamps.
+
+### TODO rule
+A string field holding the word `TODO` (title, cite, a latex line, a symbol's meaning or unit, ...) is `FIX_FIRST` and a
+`lib.check` error: a stub from `new` can never be stamped or merged.
+
+### Lint (`python3 tools/equations.py lint [targets]`; folded into `check` and `lib.check`)
+One line per finding: `<id>: <rule>: <detail>`. Two severities.
+**ERROR** (`lint_equation(eq, by_id)`; fails `check`, counted first; `stamp` refuses the equation; a lint finding does not
+change the state): `unit` (symbol and constant units are in `lib.equations.UNITS`, after a trailing parenthetical note is
+dropped; `a or b` alternatives and `list of ...` are accepted), `literal` (a numeric literal of the function, defaults
+included, other than 0, 1, 2, 0.5, 1.0, 0.0 is in `constants` by value or in `unit_scale`; otherwise take it as an argument),
+`cite-page` (`datasheet` cites `DS p.<n>` or `p.<n>`), `cite-derived` (starts `not a datasheet equation`), `extends` (the id
+exists and is not the equation itself), `todo`; plus the signature and symbol-key checks of the record.
+**NOTE** (`lint_notes(eq)`; advisory, never blocks `stamp`; counted separately on the `check` and `lint` lines, listed with
+`lint --notes` and in the log, shown on the page and in the dossier as "Notes"): `tex-missing` (a symbol `tex` appears in no
+latex line), `tex-uncovered` (a latex identifier or command is no symbol `tex`, `locals` entry, constant name or
+`MATH_ALLOW` command). LaTeX is normalized before matching: text-style commands (`\mathrm \text \mathit \operatorname`),
+spacing commands, whitespace and braces around a plain subscript are dropped, so `X_{abc}`, `X_\mathrm{abc}` and `X_abc` are
+one token; an identifier followed by `(` is a function name and is skipped; a subscripted token is one identifier.
+`[equation.<fn>.locals]` (`name = { tex, meaning }`, optional) declares the intermediate quantities a derivation introduces;
+they silence `tex-uncovered` for that `tex` and appear on the card and in the dossier.
+
+## Commands (`tools/equations.py`; the blocks repo implements the same names)
+- `new <Value>:<fn>`: append a skeleton record for a `calc.py` function that has none (creates `equations.toml` with its header
+  comment when absent). `title`, `cite`, every symbol's `meaning` and `unit` and the one `latex` line are `TODO`; symbol keys are
+  the parameters in order plus `result` (`"result.<n>"` per element when the last return is a tuple of names); `tex` is guessed
+  from the name (`a_b` becomes `a_{b}`); `kind` is `derived` when the docstring starts `Not a DS equation`, else `TODO` (never guessed
+  as `datasheet`); `reuse_search` holds the search terms (from the name and the first docstring line) and the best 5 ids of `find`.
+  `lib.equations.scaffold_record(calc_module, fn)` returns the text, `scaffold_into(folder, fn)` writes it.
+- `lint [targets] [--log FILE] [--notes]`; `check [parts] [--log FILE]` (one summary line, or the first 5 failures; the log holds all).
+- `dossier [targets] [--out FILE]`: deterministic Markdown input for a verifier (sorted, no timestamps): per equation the
+  signature, record, source with line numbers, private helpers, callees, undeclared literals, lint findings and, for
+  `datasheet`, the EXAMPLES rows. `lib.equations.dossier(eqs)`.
+- `probe <id> name=value ...`: evaluate a registered equation (numbers are floats, `true`/`false`/`none` are those values, anything
+  else is a string; tuples printed in full). `lib.equations.probe(eq, **kw)`.
+- `find`, `index`, `page`, `stamp`: as above. Targets are `<Value>` or `<Value>:<fn>`.
+
+### Python pin guard
+`pin_matches_ci(root)` reads every `python-version:` of `.github/workflows/*.yml`; a minor version other than `PINNED_PYTHON`
+is a `check` failure: moving CI Python re-stamps every equation: change `PINNED_PYTHON` and re-review deliberately.
+
+## Procedure
+Authoring and verifying equations by agents and people: `docs/briefs/equations.md`. Not implemented yet: the `basis`
+source-class field (datasheet, standard, rearranged, model, estimate); the honesty class lives in the `cite` text and `note`.
 
 ## Reuse
 `python3 tools/equations.py find <terms...>` searches ids, titles, symbols, meanings, LaTeX and units over every
@@ -99,6 +152,9 @@ table (its one inline script only keeps the ticks and the stamp command).
   `hash`, `state`; `read_records`, `missing_records`, `check_record`, `check_folder`, `count_line`.
 - `params_of(node)` and `check_record` (signature = symbols); `record_hash(record, src)`, `function_dump(src)`.
 - `stamp_line`, `stamp_refusal`, `write_stamp`; `version_warning()`, `PINNED_PYTHON`.
+- `scaffold_record(calc_module, fn, eqs)`, `scaffold_into(folder, fn, eqs)`, `tex_guess`, `EQUATIONS_HEADER`.
+- `lint_equation(eq, by_id)` (errors), `lint_notes(eq, by_id)` (advisory), `check_findings(eqs, by_id)`, `check_notes(eqs)`, `normalize_tex`, `parse_value`, `undeclared_literals(eq)`, `todo_fields(record)`, `UNITS`, `MATH_ALLOW`.
+- `dossier(eqs, by_id)`, `private_helpers(eq)`, `probe(eq, **kwargs)`, `value_text(x)`, `pin_matches_ci(root)`.
 - `find(terms, eqs)`, `find_lines`; `index_rows(eqs, used_by)`, `index_markdown(rows)`.
 - `page_html(eqs, title)`, `page_markdown(eqs, title)`, `write_page(eqs, dir, name, title)`.
 - `card_html(row, state=None, tick=True, by_id=None)`: one card; `tick=False` renders it without the tick box.
