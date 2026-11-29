@@ -9,7 +9,9 @@ import copy
 import dataclasses
 import hashlib
 import html
+import inspect
 import json
+import math
 import os
 import re
 import sys
@@ -19,9 +21,10 @@ from pathlib import Path
 
 KINDS = ("datasheet", "derived")
 STATES = ("HUMAN_VERIFIED", "STALE", "NEW", "MACHINE_ONLY", "FIX_FIRST", "UNKNOWN")
+HASH_INCLUDES_PRIVATE = True  # the hash covers every private helper the function calls (capability flag for other repos)
 PINNED_PYTHON = (3, 12)  # ast.dump differs between minor versions, so hashes and stamps are only valid on this one
 RUNNING_PYTHON = tuple(sys.version_info[:2])  # read at call time (tests replace it)
-FIELDS = {"title", "kind", "latex", "symbols", "cite", "extends", "constants", "note", "reuse_search", "verified"}
+FIELDS = {"title", "kind", "latex", "symbols", "cite", "extends", "constants", "note", "reuse_search", "unit_scale", "locals", "verified"}
 SYMBOL_FIELDS = ("tex", "meaning", "unit")
 CONSTANT_FIELDS = ("value", "unit", "basis")
 DERIVED_CITE = "not a datasheet equation"
@@ -29,6 +32,7 @@ LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"  # same rule as lib
 STAMP_RE = re.compile(rf"^human:({LOGIN}) (\d{{4}}-\d{{2}}-\d{{2}}) equation-review (\S+) hash ([0-9a-f]{{12}})$")
 FLAG_WORDS = ("estimate", "assumed", "read as")
 FIND_LIMIT = 8
+TODO_RE = re.compile(r"\bTODO\b")
 AGENT = "refused: running inside Claude Code (CLAUDECODE is set); a person must run the stamp in their own shell"
 
 
@@ -48,6 +52,7 @@ class Equation:
     hash: str = ""
     errors: list = dataclasses.field(default_factory=list)
     state: str = "FIX_FIRST"
+    helpers: list = dataclasses.field(default_factory=list)    # [(name, first line, dedented source)] private helpers called
     calls: list = dataclasses.field(default_factory=list)      # callee names defined in the same module
     warnings: list = dataclasses.field(default_factory=list)   # non-trivial numeric literals
     module: object = None  # imported calc module (EXAMPLES), only when loaded with import_module
@@ -96,11 +101,16 @@ def function_dump(src):
     return ast.dump(node)
 
 
-def record_hash(record, src):
-    """SHA-256 hex of the record without `verified`, a newline and the function's ast.dump."""
+def record_hash(record, src, helpers=()):
+    """SHA-256 hex of the record without `verified`, a newline and the function's ast.dump. With private helpers
+    ([(name, first line, source)] or [(name, source)]), the hash of that text is hashed again with, for each helper in name
+    order, a newline, its name, a newline and its ast.dump (no helpers: the value is unchanged)."""
     rec = {k: v for k, v in record.items() if k != "verified"}
     text = json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n" + function_dump(src)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    h = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    if helpers:
+        h = hashlib.sha256((h + "".join(f"\n{x[0]}\n{function_dump(x[-1])}" for x in sorted(helpers))).encode("utf-8")).hexdigest()
+    return h
 
 
 def numeric_warnings(node):
@@ -170,6 +180,20 @@ def check_record(eq_id, fn, record, node, docstring=None):
     for k in ("extends", "note"):
         if k in record and not _text(record[k]):
             out.append(f"{k} is empty")
+    loc = record.get("locals")
+    if loc is not None:
+        if not isinstance(loc, dict) or not loc:
+            out.append("locals must be a table of name = { tex, meaning }")
+        else:
+            for name, x in sorted(loc.items()):
+                if not isinstance(x, dict) or set(x) != {"tex", "meaning"} or not all(_text(v) for v in x.values()):
+                    out.append(f"locals.{name} needs tex and meaning (both non-empty)")
+    scale = record.get("unit_scale")
+    if scale is not None and not (isinstance(scale, list) and scale and all(
+            isinstance(x, (int, float)) and not isinstance(x, bool) for x in scale)):
+        out.append("unit_scale must be a non-empty list of numbers (the numeric literals of the function body that are unit "
+                   "conversions)")
+    out += [f"TODO left in {path}: fill it before the record can be reviewed" for path in todo_fields(record)]
     verified = record.get("verified")
     if verified is None:
         if not _text(record.get("reuse_search")):
@@ -285,7 +309,8 @@ def load(toml_path, py_path, prefix, import_module=False):
         else:
             node, eq.start, raw = funcs[fn]
             eq.src = textwrap.dedent(raw)
-            eq.hash = record_hash(rec, raw)
+            eq.helpers = _helpers_in(funcs, fn)
+            eq.hash = record_hash(rec, raw, eq.helpers)
             eq.calls = callees(node, funcs)
             eq.warnings = numeric_warnings(node)
             eq.errors += check_record(eq.id, fn, rec, node, ast.get_docstring(node, clean=False))
@@ -328,7 +353,7 @@ def check_folder(folder):
         eqs = load_folder(folder)
     except EquationsError as e:
         return [("ERROR", f"equations: {e}")]
-    return [("ERROR", f"equations: {e.id}: {msg}") for e in eqs for msg in e.errors]
+    return [("ERROR", f"equations: {line}") for line in check_findings(eqs, _library_by_id(folder, eqs))]
 
 
 def count_line(eqs):
@@ -570,6 +595,14 @@ def _card(eq, by_id, tick):
             f" ({_h(base.record.get('title', ''))}, {_h(base.state)})" if base else " (not on this page)") + "</p>")
         if base:
             parts += [_tex(x, True) for x in base.record.get("latex", []) if isinstance(x, str)]
+    loc = r.get("locals") if isinstance(r.get("locals"), dict) else {}
+    if loc:
+        parts.append("<p><b>Locals</b></p><table><tr><th>symbol</th><th>name</th><th>meaning</th></tr>" + "".join(
+            f"<tr><td>{_tex(x.get('tex', ''), False)}</td><td><code>{_h(k)}</code></td><td>{_h(x.get('meaning', ''))}</td></tr>"
+            for k, x in sorted(loc.items()) if isinstance(x, dict)) + "</table>")
+    notes = lint_notes(eq)
+    if notes:
+        parts.append('<p class="warn">Notes (advisory):</p><ul class="warn">' + "".join(f"<li>{_h(n)}</li>" for n in notes) + "</ul>")
     if r.get("note"):
         parts.append(f'<p class="{"warn" if _flagged(eq) else ""}">{"&#9888; " if _flagged(eq) else ""}'
                      f"<b>Note:</b> {_h(r['note'])}</p>")
@@ -585,6 +618,9 @@ def _card(eq, by_id, tick):
         numbered = "\n".join(f"{eq.start + i:>4}  {ln}" for i, ln in enumerate(eq.src.splitlines()))
         parts.append(f"<details><summary>Source <code>{_h(eq.py.name)}:{eq.start}-{end}</code></summary>"
                      f"<pre>{_h(numbered)}</pre></details>")
+    for name, hstart, hsrc in eq.helpers:
+        parts.append(f"<details><summary>Private helper <code>{_h(name)}</code> <code>{_h(eq.py.name)}:{hstart}</code> "
+                     f"(part of the hash)</summary><pre>{_h(_numbered(hstart, hsrc))}</pre></details>")
     ex = examples(eq) if r.get("kind") == "datasheet" else []
     if ex:
         parts.append("<p><b>Datasheet examples (EXAMPLES)</b></p><table><tr><th>inputs</th><th>library result</th>"
@@ -653,6 +689,12 @@ def page_markdown(eqs, title="Equations review"):
             if base:
                 for x in base.record.get("latex", []):
                     out += ["$$", str(x), "$$", ""]
+        loc = r.get("locals") if isinstance(r.get("locals"), dict) else {}
+        if loc:
+            out += ["| local | name | meaning |", "|---|---|---|"]
+            out += [f"| ${_cell(x.get('tex', ''))}$ | `{k}` | {_cell(x.get('meaning', ''))} |" for k, x in sorted(loc.items()) if isinstance(x, dict)] + [""]
+        if lint_notes(eq):
+            out += ["Notes (advisory):"] + [f"- {n}" for n in lint_notes(eq)] + [""]
         if r.get("note"):
             out += [("**WARNING** " if _flagged(eq) else "") + f"Note: {r['note']}", ""]
         cs = _constants(eq)
@@ -664,6 +706,8 @@ def page_markdown(eqs, title="Equations review"):
         if eq.src:
             end = eq.start + len(eq.src.splitlines()) - 1
             out += [f"Source `{eq.py.name}:{eq.start}-{end}`", "", "```python", eq.src, "```", ""]
+        for name, hstart, hsrc in eq.helpers:
+            out += [f"Private helper `{name}` (`{eq.py.name}:{hstart}`, part of the hash)", "", "```python", hsrc, "```", ""]
         ex = examples(eq) if r.get("kind") == "datasheet" else []
         if ex:
             out += ["Datasheet examples:", "", "| inputs | library result | expected | tolerance | cite |", "|---|---|---|---|---|"]
@@ -681,3 +725,425 @@ def write_page(eqs, out_dir, name, title="Equations review"):
     h.write_text(page_html(eqs, title), encoding="utf-8")
     m.write_text(page_markdown(eqs, title), encoding="utf-8")
     return h, m
+
+
+# ---------------------------------------------------------------- lint (docs/spec/equations.md, "Lint")
+
+UNITS = ("mV", "uV", "mA", "uA", "mW", "mohm", "kohm", "nF", "uF", "pF", "ms", "us", "kHz", "MHz", "W/K", "list", "dict",
+         "str", "bool", "1", "ohm", "A", "V", "W", "degC", "1/degC", "V/degC", "degC/W", "s", "Hz", "F", "H", "J", "m", "mm", "cm2",
+         "K", "K/W", "V/V", "A/A", "V/A", "A/V", "W/degC", "ohm/degC", "A/degC", "1/V", "1/K", "J/K", "C", "kg", "m2",
+         "mm2", "V/s", "A/s", "ppm", "ppm/degC", "dB")  # the one unit vocabulary; extend here
+MATH_ALLOW = ("min", "max", "lim", "lvert", "rvert", "frac", "tfrac", "dfrac", "mathrm", "text", "operatorname", "mathit",
+              "mathbf", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "left", "right", "cdot", "times", "sqrt", "ln",
+              "log", "exp", "sin", "cos", "tan", "sum", "infty", "le", "ge", "leq", "geq", "ne", "approx", "pm", "ldots",
+              "cdots", "quad", "qquad", "Rightarrow", "rightarrow", "to", "mid", "lfloor", "rfloor", "lceil", "rceil",
+              "in", "notin", "neq", "ll", "gg", "cap", "cup", "subset", "subseteq", "forall", "dots", "overline", "hat", "bar", "dot", "ddot", "tilde", "vec")  # LaTeX commands that are not quantities
+LITERAL_OK = (0, 1, 2, 0.5)  # numeric literals needing no declaration (1.0 and 0.0 equal 1 and 0)
+GROUP = r"\{(?:[^{}]|\{[^{}]*\})*\}"
+STOP_WORDS = ("this", "that", "with", "from", "does", "into", "than", "then", "equation", "function", "returns", "return",
+              "value", "values", "each", "when", "only", "over", "also", "used", "uses", "using", "given", "plain",
+              "float", "floats", "there", "datasheet", "derived")
+SEARCH_TERMS = 8
+
+
+def todo_fields(record):
+    """Sorted paths (`title`, `symbols.i.meaning`, `latex[0]`) of every string in the record that holds the word TODO."""
+    found = []
+
+    def walk(x, path):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, f"{path}.{k}" if path else str(k))
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(x, str) and TODO_RE.search(x):
+            found.append(path)
+
+    walk({k: v for k, v in record.items() if k != "verified"}, "")
+    return sorted(found)
+
+
+SPACING = re.compile(r"\\(?:qquad|quad)(?![A-Za-z])|\\[,;!: ]")
+TEXT_CMDS = r"\\(?:mathrm|mathit|mathbf|text|operatorname)"
+LOOK = (r"(?<![A-Za-z\\_])", r"(?![A-Za-z0-9_])")
+
+
+def normalize_tex(tex):
+    """LaTeX in one comparable form: `X_{abc}`, `X_\\mathrm{abc}` and `X_abc` are the same text; text-style commands, spacing
+    commands, braces around a plain subscript or exponent and whitespace are dropped (a single space stays between words)."""
+    t = SPACING.sub(" ", tex)
+    t = re.sub(r"([_^])\s*\{\s*" + TEXT_CMDS + r"\s*\{([A-Za-z0-9]*)\}\s*\}", r"\1{\2}", t)
+    t = re.sub(r"([_^])\s*" + TEXT_CMDS + r"\s*\{([A-Za-z0-9]*)\}", r"\1{\2}", t)
+    t = re.sub(r"([_^])\s*\{([A-Za-z0-9]*)\}", r"\1\2", t)
+    t = re.sub(r"(\\[A-Za-z]+)\s+", "\\1\x00", t)
+    t = re.sub(r"\s+", " ", t.replace("\x00", " "))
+    return re.sub(r"\s*([^\sA-Za-z0-9\\])\s*", r"\1", t).strip()
+
+
+def _tex_token(tex):
+    """Regex for a normalized symbol tex as a whole token (not inside a longer name or subscript)."""
+    return re.compile(LOOK[0] + re.escape(tex) + (LOOK[1] if tex[-1:].isalnum() else ""))
+
+
+def _units_ok(u):
+    """True when every `or` alternative of a unit, after a trailing parenthetical note is dropped, is in the vocabulary."""
+    base = re.sub(r"\s*\([^()]*\)\s*$", "", u.strip())
+    return all(a.strip() in UNITS or re.match(r"^(list|dict|tuple) of\b", a.strip()) for a in base.split(" or "))
+
+
+def _function_node(eq):
+    try:
+        return ast.parse(eq.src).body[0] if eq.src else None
+    except SyntaxError:
+        return None
+
+
+def undeclared_literals(eq):
+    """Sorted `<literal> (line N)` for numeric literals of the function (defaults included) other than 0, 1, 2 and 0.5
+    that no `constants` value and no `unit_scale` entry declares. Lines are file lines of calc.py."""
+    node = _function_node(eq)
+    if node is None:
+        return []
+    r = eq.record
+    consts = r.get("constants") if isinstance(r.get("constants"), dict) else {}
+    declared = [c.get("value") for c in consts.values() if isinstance(c, dict)]
+    declared += r.get("unit_scale") if isinstance(r.get("unit_scale"), list) else []
+    declared = [d for d in declared if isinstance(d, (int, float)) and not isinstance(d, bool)]
+    seen = {}
+    for n in ast.walk(node):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            v = abs(n.value)
+            if v in LITERAL_OK or any(math.isclose(v, abs(d), rel_tol=1e-12) for d in declared):
+                continue
+            seen.setdefault(repr(n.value), n.lineno + eq.start - 1)
+    return [f"{k} (line {seen[k]})" for k in sorted(seen, key=lambda k: (seen[k], k))]
+
+
+def _latex_findings(r):
+    """[(rule, detail)] of the symbol and LaTeX consistency rule (a): advisory notes, not errors."""
+    sym = r.get("symbols") if isinstance(r.get("symbols"), dict) else {}
+    loc = r.get("locals") if isinstance(r.get("locals"), dict) else {}
+    latex = [x for x in r.get("latex", []) if isinstance(x, str)] if isinstance(r.get("latex"), list) else []
+    consts = r.get("constants") if isinstance(r.get("constants"), dict) else {}
+    out, declared = [], []
+    text = normalize_tex("\n".join(latex))
+    for name, s in sorted({**loc, **sym}.items()):
+        tex = s.get("tex") if isinstance(s, dict) else None
+        if not _text(tex) or TODO_RE.search(tex):
+            continue
+        tn = normalize_tex(tex)
+        declared.append(tn)
+        fname = tn.split("(")[0]
+        if "(" in tn and fname:
+            declared.append(fname)
+        found = _tex_token(tn).search(text) or ("(" in tn and fname and re.search(LOOK[0] + re.escape(fname) + r"\(", text))
+        if not found and name in sym:
+            out.append(("tex-missing", f"symbol {name} tex '{tex}' appears in no latex line"))
+    if not latex or any(TODO_RE.search(x) for x in latex):
+        return out
+    for k in consts:
+        declared += [str(k), normalize_tex(re.sub(r"^([A-Za-z])_(\w+)$", r"\1_{\2}", str(k)))]
+    for tok in sorted(set(declared), key=lambda t: (-len(t), t)):
+        if tok:
+            text = _tex_token(tok).sub(" ", text)
+    text = re.sub(TEXT_CMDS + r"\s*" + GROUP, " ", text)
+    text = re.sub(r"(?<=\d)[eE][+-]?\d+", " ", text)
+    for m in re.finditer(r"\\([A-Za-z]+)(?:_[A-Za-z0-9]+)?", text):
+        if m.group(1) not in MATH_ALLOW:
+            out.append(("tex-uncovered", f"latex command {m.group(0)} is no symbol tex, local, constant or allowed math command"))
+    rest = re.sub(r"\\[A-Za-z]+(?:_[A-Za-z0-9]+)?", " ", text)
+    seen = []
+    for m in re.finditer(r"(?<![A-Za-z\\])([A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*)(\^[A-Za-z0-9]+)?\s*(\()?", rest):
+        if not m.group(3) and m.group(1) not in seen:  # an identifier followed by '(' is a function name
+            seen.append(m.group(1))
+    out += [("tex-uncovered", f"latex identifier '{i}' is covered by no symbol tex, local or constant name") for i in sorted(seen)]
+    return sorted(set(out), key=lambda x: (x[0], x[1]))
+
+
+ERROR_RULES = ("unit", "literal", "cite-page", "cite-derived", "extends", "todo")
+NOTE_RULES = ("tex-missing", "tex-uncovered")
+
+
+def lint_notes(eq, by_id=None):
+    """Advisory findings (`<id>: <rule>: <detail>`; never block stamping): symbol tex or LaTeX identifier mismatches.
+    Declare an intermediate quantity of a derivation in the record's `locals` table to silence tex-uncovered for it."""
+    return [f"{eq.id}: {rule}: {detail}" for rule, detail in _latex_findings(eq.record)]
+
+
+def lint_equation(eq, by_id=None):
+    """ERROR findings (`<id>: <rule>: <detail>`, empty = pass; they block `stamp`) beyond check_record: unit vocabulary,
+    undeclared numeric literals, cite shape, extends ids, TODO. by_id {id: Equation} enables the extends rule. The advisory
+    tex findings are `lint_notes`."""
+    return [f"{eq.id}: {rule}: {detail}" for rule, detail in _lint_errors(eq, by_id)]
+
+
+def _lint_errors(eq, by_id=None):
+    r, out = eq.record, []
+    sym = r.get("symbols") if isinstance(r.get("symbols"), dict) else {}
+    consts = r.get("constants") if isinstance(r.get("constants"), dict) else {}
+    units = [(f"symbol {k}", s.get("unit")) for k, s in sorted(sym.items()) if isinstance(s, dict)]
+    units += [(f"constant {k}", c.get("unit")) for k, c in sorted(consts.items()) if isinstance(c, dict)]
+    for what, u in units:
+        if _text(u) and not TODO_RE.search(u) and not _units_ok(u):
+            out.append(("unit", f"{what} unit '{u}' is not in the unit vocabulary (lib.equations.UNITS)"))
+    for lit in undeclared_literals(eq):
+        out.append(("literal", f"numeric literal {lit} is neither in constants nor in unit_scale"))
+    cite, kind = r.get("cite"), r.get("kind")
+    if _text(cite):
+        if kind == "datasheet" and not re.search(r"(?<![A-Za-z])pp?\.\s*\d", cite):
+            out.append(("cite-page", "a datasheet cite names a page ('DS p.<n>' or 'p.<n>')"))
+        if kind == "derived" and not cite.lower().startswith(DERIVED_CITE):
+            out.append(("cite-derived", f"a derived cite starts with '{DERIVED_CITE}'"))
+    base = r.get("extends")
+    if by_id is not None and _text(base) and (base not in by_id or base == eq.id):
+        out.append(("extends", f"extends '{base}' is not another equation id"))
+    out += [("todo", f"TODO left in {p}") for p in todo_fields(r)]
+    return out
+
+
+def check_findings(eqs, by_id=None):
+    """Every finding of the records as one-line strings: `<id>: <message>` (record errors) and the lint lines
+    (`<id>: <rule>: <detail>`), without the lint lines that repeat a record error (todo, cite-derived)."""
+    by_id = {e.id: e for e in eqs} if by_id is None else by_id
+    out = []
+    for e in eqs:
+        out += [f"{e.id}: {m}" for m in e.errors]
+        out += [x for x in lint_equation(e, by_id) if x.split(": ", 2)[1] not in ("todo", "cite-derived")]
+    return out
+
+
+def check_notes(eqs):
+    """All advisory notes of the equations (lint_notes), one line each."""
+    return [x for e in eqs for x in lint_notes(e)]
+
+
+def _library_by_id(folder, eqs):
+    """{id: Equation} for the extends rule: this folder's equations plus the library's, when folder is components/<Mfr>/<Value>."""
+    by_id = {}
+    folder = Path(folder)
+    if folder.parent.parent.name == "components":
+        try:
+            by_id.update({e.id: e for e in library_equations(folder.parent.parent.parent)})
+        except EquationsError:
+            pass
+    by_id.update({e.id: e for e in eqs})
+    return by_id
+
+
+# ---------------------------------------------------------------- new (record skeleton)
+
+EQUATIONS_HEADER = """# Equation records for calc.py (docs/spec/equations.md). Start one with: python3 tools/equations.py new <Value>:<fn>
+# `verified` is written only by tools/equations.py stamp, run by a person. This file is separate from component.toml on
+# purpose: editing it never changes the datasheet ledger's component hash.
+"""
+
+
+def tex_guess(name):
+    """Mechanical LaTeX for a Python name: one letter stays, `a_b` becomes `a_{b}`, anything else is unchanged."""
+    return re.sub(r"^([A-Za-z])_(\w+)$", r"\1_{\2}", name)
+
+
+def result_keys(node):
+    """['result'], or ['result.<n>', ...] when the last return statement is a tuple of simple names."""
+    rets = sorted((n for n in ast.walk(node) if isinstance(n, ast.Return)), key=lambda n: n.lineno)
+    last = rets[-1].value if rets else None
+    if isinstance(last, ast.Tuple) and last.elts and all(isinstance(x, ast.Name) for x in last.elts):
+        return [f"result.{x.id}" for x in last.elts]
+    return ["result"]
+
+
+def search_terms(fn, doc):
+    """Search terms of a function: its name parts, then the words (4+ letters) of the docstring's first line."""
+    first = (doc or "").strip().splitlines()[0] if (doc or "").strip() else ""
+    words = [w for w in fn.strip("_").lower().split("_") if w]
+    words += [w for w in re.findall(r"[a-z]{4,}", first.lower()) if w not in STOP_WORDS]
+    out = []
+    for w in words:
+        if w not in out:
+            out.append(w)
+    return out[:SEARCH_TERMS]
+
+
+def _q(s):
+    return json.dumps(s, ensure_ascii=True)  # a valid TOML basic string
+
+
+def scaffold_record(calc_module, fn, eqs=()):
+    """TOML text of a record skeleton for public function `fn` of the calc.py at path `calc_module`.
+
+    Deterministic: title, cite, each symbol's meaning and unit and the one latex line are the string TODO (check and lint
+    report them as FIX_FIRST); symbols = the parameters in order plus result (result.<n> per element of a returned tuple of
+    names); tex guessed by tex_guess; kind = derived when the docstring starts `Not a DS equation`, else TODO (never guessed as datasheet);
+    reuse_search = the terms and the ids of the best 5 matches of `find` over eqs."""
+    funcs = _functions(Path(calc_module).read_text(encoding="utf-8"))
+    if fn not in funcs:
+        raise EquationsError(f"function '{fn}' not found in {Path(calc_module).name}")
+    if fn.startswith("_"):
+        raise EquationsError(f"'{fn}' is a private helper (leading underscore): it has no record")
+    node = funcs[fn][0]
+    doc = ast.get_docstring(node, clean=False)
+    kind = "derived" if (doc or "").lstrip().startswith("Not a DS equation") else "TODO"
+    terms = search_terms(fn, doc)
+    ids = [e.id for _, e in find(terms, list(eqs), 5)]
+    reuse = f"find: {' '.join(terms)} -> " + (", ".join(ids) if ids else "none found")
+    names = [p for p in params_of(node) if not p.startswith("*")] + result_keys(node)
+    lines = [f"[equation.{fn}]", 'title = "TODO"', f'kind = "{kind}"', "latex = [", "  'TODO',", "]", 'cite = "TODO"',
+             f"reuse_search = {_q(reuse)}", "", f"[equation.{fn}.symbols]"]
+    for k in names:
+        key = f'"{k}"' if "." in k else k
+        base = k.split(".", 1)[1] if "." in k else k
+        lines.append(f"{key} = {{ tex = '{tex_guess(base)}', meaning = \"TODO\", unit = \"TODO\" }}")
+    return "\n".join(lines) + "\n"
+
+
+def scaffold_into(folder, fn, eqs=()):
+    """Append the skeleton of `fn` to <folder>/equations.toml (created with EQUATIONS_HEADER when absent). Refuses when the
+    record exists or the result does not parse. Returns the file path."""
+    folder = Path(folder)
+    toml_path, calc = folder / "equations.toml", folder / "calc.py"
+    if not calc.exists():
+        raise EquationsError(f"{folder.name}: no calc.py")
+    if fn in read_records(toml_path):
+        raise EquationsError(f"{folder.name}: [equation.{fn}] already exists")
+    block = scaffold_record(calc, fn, eqs)
+    old = toml_path.read_text(encoding="utf-8") if toml_path.exists() else EQUATIONS_HEADER
+    text = old.rstrip("\n") + "\n\n" + block
+    if fn not in tomllib.loads(text).get("equation", {}):  # fail closed before writing
+        raise EquationsError(f"{toml_path.name}: the skeleton for {fn} does not parse")
+    toml_path.write_text(text, encoding="utf-8")
+    return toml_path
+
+
+# ---------------------------------------------------------------- dossier, probe, pin guard
+
+def _helpers_in(funcs, fn):
+    seen, todo = [], [fn]
+    while todo:
+        name = todo.pop()
+        for c in callees(funcs[name][0], funcs) if name in funcs else []:
+            if c.startswith("_") and c not in seen:
+                seen.append(c)
+                todo.append(c)
+    return [(n, funcs[n][1], textwrap.dedent(funcs[n][2])) for n in sorted(seen)]
+
+
+def private_helpers(eq):
+    """[(name, first line, dedented source)] of the private helpers (leading underscore) the equation calls, transitively
+    within its module, sorted by name. They are part of the hash."""
+    return _helpers_in(_functions(Path(eq.py).read_text(encoding="utf-8")), eq.fn)
+
+
+def _signature(eq):
+    node = _function_node(eq)
+    return f"{eq.fn}({ast.unparse(node.args)})" if node else f"{eq.fn}(?)"
+
+
+def _numbered(start, src):
+    return "\n".join(f"{start + i:>4}  {ln}" for i, ln in enumerate(src.splitlines()))
+
+
+def dossier(eqs, by_id=None):
+    """Compact deterministic Markdown input for a verifier: per equation (sorted by id) the signature, record, source with
+    line numbers, private helpers, callees, undeclared literals, lint findings and, for `datasheet`, the EXAMPLES rows
+    (needs eq.module: load with import_module=True). No timestamps, no states."""
+    eqs = sorted(eqs, key=lambda e: e.id)
+    by_id = {e.id: e for e in eqs} if by_id is None else by_id
+    out = ["# Equations dossier", "", f"{len(eqs)} equation(s): " + ", ".join(e.id for e in eqs), ""]
+    for eq in eqs:
+        r = eq.record
+        out += [f"## {eq.id}", "", f"- signature: `{_signature(eq)}`", f"- title: {r.get('title', '')}",
+                f"- kind: {r.get('kind', '')}", f"- cite: {r.get('cite', '')}"]
+        if r.get("extends"):
+            out.append(f"- extends: `{r['extends']}`")
+        if r.get("note"):
+            out.append(f"- note: {r['note']}")
+        if eq.errors:
+            out += ["- record errors: " + "; ".join(eq.errors)]
+        out += ["", "latex:", ""] + [f"- `{x}`" for x in r.get("latex", []) if isinstance(x, str)]
+        rows = _symbol_rows(eq)
+        if rows:
+            out += ["", "| name | tex | meaning | unit |", "|---|---|---|---|"]
+            out += [f"| `{k}` | `{_cell(t)}` | {_cell(m)} | {_cell(u)} |" for k, t, m, u in rows]
+        cs = _constants(eq)
+        if cs:
+            out += ["", "| constant | value | unit | basis |", "|---|---|---|---|"]
+            out += [f"| `{k}` | {c.get('value')} | {_cell(c.get('unit'))} | {_cell(c.get('basis'))} |" for k, c in cs]
+        loc = r.get("locals") if isinstance(r.get("locals"), dict) else {}
+        if loc:
+            out += ["", "| local | tex | meaning |", "|---|---|---|"]
+            out += [f"| `{k}` | `{_cell(x.get('tex', ''))}` | {_cell(x.get('meaning', ''))} |" for k, x in sorted(loc.items()) if isinstance(x, dict)]
+        if r.get("unit_scale"):
+            out += ["", f"unit_scale: {r['unit_scale']}"]
+        if eq.src:
+            end = eq.start + len(eq.src.splitlines()) - 1
+            out += ["", f"source `{eq.py.name}:{eq.start}-{end}`", "", "```python", _numbered(eq.start, eq.src), "```"]
+        helpers = eq.helpers
+        out += ["", "private helpers:" + ("" if helpers else " none")]
+        for name, start, src in helpers:
+            out += ["", f"`{name}` ({eq.py.name}:{start})", "", "```python", _numbered(start, src), "```"]
+        out += ["", "callees: " + (", ".join(f"`{c}`" for c in eq.calls) or "none"),
+                "undeclared literals: " + (", ".join(undeclared_literals(eq)) or "none")]
+        lint = lint_equation(eq, by_id)
+        out += ["lint:" + ("" if lint else " none")] + [f"- {x}" for x in lint]
+        notes = lint_notes(eq)
+        out += ["Notes (advisory):" + ("" if notes else " none")] + [f"- {x}" for x in notes]
+        if r.get("kind") == "datasheet":
+            ex = examples(eq)
+            out += ["", "EXAMPLES:" + ("" if ex else (" none" if eq.module is not None else " not loaded"))]
+            if ex:
+                out += ["", "| inputs | library result | expected | tolerance | cite |", "|---|---|---|---|---|"]
+                out += ["| " + " | ".join(_cell(c) for c in row) + " |" for row in ex]
+        out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def probe(eq, **kwargs):
+    """Value of the registered equation for keyword arguments (floats). Imports calc.py when eq.module is not loaded.
+    Raises EquationsError naming the missing or unknown arguments."""
+    module = eq.module
+    if module is None:
+        from .component import load_calc
+        module = load_calc(Path(eq.py))
+    fn = getattr(module, eq.fn)
+    sig = inspect.signature(fn)
+    required = [n for n, p in sig.parameters.items() if p.default is p.empty]
+    missing, unknown = [n for n in required if n not in kwargs], sorted(set(kwargs) - set(sig.parameters))
+    if missing or unknown:
+        raise EquationsError(f"{eq.id}({', '.join(sig.parameters)}): " + "; ".join(
+            ([f"missing {', '.join(missing)}"] if missing else []) + ([f"unknown {', '.join(unknown)}"] if unknown else [])))
+    return fn(**kwargs)
+
+
+def parse_value(text):
+    """A probe argument: a float when it parses as one, true/false/none (any case) as True/False/None, else the string."""
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    return {"true": True, "false": False, "none": None}.get(text.lower(), text)
+
+
+def value_text(x):
+    """A probe value as text: floats and ints by repr (shortest exact), tuples and lists printed in full."""
+    if isinstance(x, (tuple, list)):
+        return "(" + ", ".join(value_text(v) for v in x) + ")"
+    return repr(x)
+
+
+def pin_matches_ci(root):
+    """Findings (strings) for every `python-version:` value in <root>/.github/workflows/*.yml whose minor version is not
+    PINNED_PYTHON. Values without a number pair (3.x, an expression) are not read."""
+    out = []
+    files = sorted(Path(root).glob(".github/workflows/*.yml")) + sorted(Path(root).glob(".github/workflows/*.yaml"))
+    for f in files:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.match(r"\s*(?:-\s*)?python-version:\s*(.*?)\s*(?:#.*)?$", line)
+            if not m:
+                continue
+            for major, minor in sorted(set(re.findall(r"(\d+)\.(\d+)", m.group(1)))):
+                if (int(major), int(minor)) != PINNED_PYTHON:
+                    out.append(f"{f.name}:{n}: python-version {major}.{minor} is not the pinned {PINNED_PYTHON[0]}."
+                               f"{PINNED_PYTHON[1]}: moving CI Python re-stamps every equation: change PINNED_PYTHON "
+                               "and re-review deliberately")
+    return out

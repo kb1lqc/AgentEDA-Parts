@@ -39,6 +39,7 @@ in a blocks repo.
 - Software engineer, Sonnet, only for `lib/` changes: `docs/briefs/sw-engineer.md`.
 - Adversarial reviewer (Sonnet, read-only): `docs/briefs/adversarial-reviewer.md`.
 - Schematic capture: `docs/briefs/schematic-capture.md`.
+- Equations (author, verifier, reviewer, commands): `docs/briefs/equations.md`.
 - At most two Sonnet agents at once.
 
 ## Component procedure (one Value per directory)
@@ -49,9 +50,9 @@ in a blocks repo.
    Stop. Same-package orderables: family dir (`docs/spec/family.md`); MLCC: `docs/spec/capacitor.md`; resistor
    series: `docs/spec/series.md`.
 2. **KiCad files** (`docs/KICAD.md`); check the footprint vs the DS land pattern.
-3. **Extract** `component.toml` and `calc.py`: extractor brief. Defaults table in `docs/spec/extract.md`.
+3. **Extract** `component.toml`, `calc.py` and `equations.toml` records (`equations.py find`, `new`, `lint`, `check`): extractor brief. Defaults table in `docs/spec/extract.md`.
 4. **Zener wrapper**: wrapper brief and `zener-wrapper` skill.
-5. **Verify**: verifier and adversarial reviewer in parallel. Apply findings that cite the DS or the spec; log the
+5. **Verify**: verifier (equations: `equations.py dossier`, `probe`) and adversarial reviewer in parallel. Apply findings that cite the DS or the spec; log the
    rest as open items. A format change: spec first, then data, then `lib/` with tests. One targeted re-review.
 6. **Generate** `python3 -m lib.readme`; re-run examples that use it. Catalog series (MLCC): with the manufacturer
    export in `docs/datasheets/`, run `python3 -m lib.catalog export-check <export.csv> <dir>` and commit
@@ -73,7 +74,7 @@ Agents never stamp. Component PRs carry no stamps; the human check is its own `r
 ## Done: evidence to show
 1. Pin table (number, name, type, function, cite); symbol match and format version.
 2. Land pattern vs pads per dimension, courtyard, pin-1 marker, STEP status.
-3. Param counts per kind; equations with cites; EXAMPLES results.
+3. Param counts per kind; equations with cites; EXAMPLES results; `equations.py check` tail and lint findings.
 4. Verifier and adversarial findings, applied or logged.
 5. Verbatim tails of `lib.check`, `pcb build`, unittest.
 6. README Zener checks table; `grep -rn 'waive_[a-z_0-9]*=' --include='*.zen' . | grep -v '/.pcb/'`.

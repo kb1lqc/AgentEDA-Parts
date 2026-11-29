@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import scaffold as sc  # noqa: E402
-from lib import check  # noqa: E402
+from lib import check, equations  # noqa: E402
 
 
 def write(p, text=""):
@@ -51,11 +51,16 @@ class TestScaffold(unittest.TestCase):
         rc, lines = self.go()
         self.assertEqual(rc, 0, lines)
         d = self.dest()
-        self.assertEqual(sorted(p.name for p in d.iterdir()), ["P1.kicad_mod", "P1.kicad_sym", "P1.step", "component.toml", "pcb.toml"])
+        self.assertEqual(sorted(p.name for p in d.iterdir()), ["P1.kicad_mod", "P1.kicad_sym", "P1.step", "component.toml", "equations.toml", "pcb.toml"])
         self.assertEqual((d / "pcb.toml").read_text(), "")
+        eq = (d / "equations.toml").read_text()
+        self.assertEqual(eq, equations.EQUATIONS_HEADER)
+        self.assertTrue(all(ln.startswith("#") for ln in eq.splitlines()))  # comment only: no record yet
+        self.assertEqual(equations.load_folder(d), [])
+        self.assertEqual(equations.check_folder(d), [])
         self.assertEqual((d / "P1.kicad_sym").read_text(), "(kicad_symbol_lib s.kicad_sym)")
         self.assertIn("step            = \"P1.step\"", (d / "component.toml").read_text())
-        self.assertEqual(lines[-1], "scaffold Acme/P1: 5 OK, 0 UNSURE, 0 FAIL")
+        self.assertEqual(lines[-1], "scaffold Acme/P1: 6 OK, 0 UNSURE, 0 FAIL")
 
     def test_n_density_chosen_among_candidates(self):
         vendor(self.root, mods=("a-L.kicad_mod", "a-M.kicad_mod", "a-N.kicad_mod"))
@@ -103,7 +108,7 @@ class TestScaffold(unittest.TestCase):
         rc, lines = self.go()
         self.assertEqual(rc, 0)
         self.assertIn("step | UNSURE", "\n".join(lines))
-        self.assertEqual(lines[-1], "scaffold Acme/P1: 4 OK, 1 UNSURE, 0 FAIL")
+        self.assertEqual(lines[-1], "scaffold Acme/P1: 5 OK, 1 UNSURE, 0 FAIL")
         self.assertIn('step            = "none"', (self.dest() / "component.toml").read_text())
 
     def test_existing_dir_fails_and_is_untouched(self):
@@ -170,7 +175,7 @@ class TestScaffold(unittest.TestCase):
             a = sc.scaffold(self.root, "Acme", "P1", URL)
             b = sc.scaffold(Path(other.name), "Acme", "P1", URL)
             self.assertEqual(a, b)
-            for n in ("component.toml", "pcb.toml", "P1.kicad_sym", "P1.kicad_mod", "P1.step"):
+            for n in ("component.toml", "pcb.toml", "equations.toml", "P1.kicad_sym", "P1.kicad_mod", "P1.step"):
                 self.assertEqual((self.dest() / n).read_bytes(), (Path(other.name) / "components/Acme/P1" / n).read_bytes())
         finally:
             other.cleanup()

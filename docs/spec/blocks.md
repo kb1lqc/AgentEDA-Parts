@@ -25,3 +25,12 @@ A JSON list, one object per row read (from `lib.used_inputs()`):
 
 `python3 tools/review.py --block <Block> --blocks-repo <path>` (or `CIRCUIT_BLOCKS=<path>`) narrows the review page to
 those rows. There is no default path. The file is written by the blocks repo, never by this one.
+
+## Block equations
+A block's reported or judged numbers come from registered equations (`docs/spec/equations.md`; the blocks repo spec adds
+topic and block equations). Library equations live here and are called as `lib.load("<Mfr>/<Value>")` functions. A block's
+own equation lives in the blocks repo: `blocks/<Block>/equations.py` + `equations.toml` (a topic: `equations/<topic>.py` +
+`.toml`); ids `<Block>.<fn>`, `eq.<topic>.<fn>`. The analysis records each use as a case (`analysis/_eq.py`, file
+`equation-cases.json` in the bench report), and a selection is declared `[[not_equation]]` with `key` and `reason`. Report
+the count line of `python3 tools/equations.py check` (`equations: k of n checked (m FIX_FIRST)`, plus the exempt count in the
+blocks repo). The blocks repo implements the same commands: `find`, `new`, `lint`, `check`, `dossier`, `probe`.

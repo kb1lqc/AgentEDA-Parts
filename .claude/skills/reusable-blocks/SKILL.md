@@ -1,6 +1,6 @@
 ---
 name: reusable-blocks
-description: Use when creating a circuit block, restructuring the blocks repository, or using blocks on a board: ports, versioning, per-instance analysis, sheet reuse.
+description: Use when creating a circuit block, restructuring the blocks repository, or using blocks on a board: ports, versioning, per-instance analysis, equations, sheet reuse.
 ---
 
 # Reusable circuit blocks
@@ -17,4 +17,6 @@ A block is to a board what a library part is to a block: a versioned, analysed, 
 - Never re-arrange a block's internals on a board. Fix the reference sheet in the blocks repository, release, re-stamp.
 - Pin each block by tag; pin its analysis to the same tag and bump both together.
 - Rename a repository named for one part before any board imports from it: the repository path is part of every import URL and tag.
+- Equations come first: a result a block reports or judges is a registered pure function with a record, never inline math. Library equations are called from the library; a block's own equation lives in `blocks/<Block>/equations.py` + `equations.toml` (a second block needing it promotes it to a topic). Per equation: `equations.py find`, write the function, `equations.py new <id>`, fill, `lint`, `check`; procedure `docs/briefs/equations.md` in the library.
+- Each reported number is recorded as a case through `analysis/_eq.py` in the blocks repo (`case(<id>, args, result, key)`); a design selection (a value found by search) is declared `[[not_equation]]` with `key` and `reason`. Inline arithmetic that reaches a reported number is the baseline to remove, not to extend.
 - The board's top sheet is a block diagram; see `schematic-style`.

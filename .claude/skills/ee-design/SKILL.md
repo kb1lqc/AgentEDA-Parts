@@ -1,6 +1,6 @@
 ---
 name: ee-design
-description: Use when designing, sizing, selecting parts for or reviewing any circuit or board: worst-case bounds, BOM minimisation, accuracy and thermal analysis, default design rules, when to ask.
+description: Use when designing, sizing, selecting parts for or reviewing any circuit or board: worst-case bounds, BOM minimisation, accuracy and thermal analysis, equation rules, default design rules, when to ask.
 ---
 
 # EE design approach
@@ -34,6 +34,15 @@ Bound every claim with data, never guess a number, show the trade-off, let the d
 - **Report margin.** Flag a pass that is thin before BOL or calibration effects.
 - Assert a known value to prove unit conventions (percent vs fraction).
 - **Pushing an operating limit:** sweep it in a scratch script, report the largest value that passes worst case, let the designer pick a round value (a design input with its basis).
+
+## Equations (procedure: `docs/briefs/equations.md` in the library)
+- **Search first.** `python3 tools/equations.py find <terms>` before writing any equation; reuse or `extends` a registered one.
+- **One pure function with a record** in the lowest home that owns its inputs; every analysis calls it, none retypes it. A judged
+  or reported result is never computed inline: inline arithmetic is invisible to the equation checks.
+- **Honest cite.** Say in `cite` or `note` which it is: datasheet equation (page, equation), standard, rearranged (and from
+  what), model (assumptions) or estimate; a curve reading or an unstated limit is labelled ESTIMATE, as in the results.
+  The `basis` source-class field is not implemented yet.
+- Design values and assumptions are arguments, never literals; selections are not equations.
 
 ## When to stop and ask the designer
 - A requirement is missing or ambiguous (range, accuracy, ambient, interface).

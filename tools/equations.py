@@ -2,7 +2,13 @@
 """Equation records of the library (docs/spec/equations.md). Thin wrapper over lib/equations.py.
 
 Usage (repo root; `--root R` before the command, default this repo):
-  python3 tools/equations.py check [<Value> ...]        findings of every equations.toml (or the named parts)
+  python3 tools/equations.py check [<Value> ...] [--log FILE]   record errors, lint and the CI Python pin guard
+  python3 tools/equations.py new <Value>:<fn>           append a record skeleton (every TODO is FIX_FIRST) to equations.toml
+  python3 tools/equations.py lint [targets] [--log FILE] [--notes]   lint ERRORS `id: rule: detail` (block stamp); the advisory
+                                                      tex NOTES are counted, listed with --notes and in the log
+  python3 tools/equations.py dossier [targets] [--out FILE]   Markdown input for a verifier (record, source, lint, EXAMPLES)
+  python3 tools/equations.py probe <id> name=value ...  evaluate a registered equation (id: <Value>.<fn> or <Value>:<fn>); numbers are
+                                                      floats, true/false/none their values, anything else a string
   python3 tools/equations.py find <terms...>            closest records (at most 8), run before writing an equation
   python3 tools/equations.py index [--out FILE]         id, title, kind, result unit, symbols, state (Markdown)
   python3 tools/equations.py page <Value> ... --out-dir DIR   review page DIR/equations.html + .md (writes only those)
@@ -10,7 +16,8 @@ Usage (repo root; `--root R` before the command, default this repo):
 Exit 0 = ok / written, 1 = findings or refused, 2 = bad usage. Output: one summary line or the first 5 failures.
 stamp refuses when CLAUDECODE is set, when the Python minor version is not the pinned one (lib.equations.PINNED_PYTHON;
 check and page then print one WARN line and show UNKNOWN), when a state is not NEW, STALE or MACHINE_ONLY (FIX_FIRST shows
-its findings), when the login is not one word, and writes nothing unless every named equation passes (all or nothing).
+its findings), when lint reports a finding, when the login is not one word, and writes nothing unless every named equation
+passes (all or nothing).
 """
 
 import argparse
@@ -52,18 +59,108 @@ def warn_version():
         print(w)
 
 
+def select(root, targets, import_module=False):
+    """Equations named by targets (`<Value>` or `<Value>:<fn>` or `<Value>.<fn>`); all of the library when empty."""
+    if not targets:
+        return load_all(root, import_module=import_module)
+    out = {}
+    for t in targets:
+        value, fn = (t.partition(":")[::2] if ":" in t else (t.rsplit(".", 1) + [""])[:2] if "." in t else (t, ""))
+        for e in load_all(root, [value], import_module):
+            if not fn or e.fn == fn:
+                out[e.id] = e
+        if fn and not any(e.fn == fn for e in out.values() if e.id.rsplit(".", 1)[0] == value):
+            raise SystemExit(f"no equation {value}:{fn}")
+    return [out[k] for k in sorted(out)]
+
+
+def report(label, lines, ok_line, log):
+    """Print `PASS <ok_line>` or `FAIL <label>` with the first SHOWN findings; write all of them to `log` when given."""
+    if log:
+        Path(log).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    if lines:
+        print(f"FAIL {label}")
+        for f in lines[:SHOWN]:
+            print("  " + f)
+        if len(lines) > SHOWN:
+            print(f"  ... {len(lines) - SHOWN} more" + (f" (all in {log})" if log else ""))
+        return 1
+    print("PASS " + ok_line)
+    return 0
+
+
 def cmd_check(args):
     warn_version()
     eqs = load_all(args.root, args.values)
-    fails = [f"{e.id}: {m}" for e in eqs for m in e.errors]
-    if fails:
-        print(f"FAIL {eqlib.count_line(eqs)}")
-        for f in fails[:SHOWN]:
-            print("  " + f)
-        if len(fails) > SHOWN:
-            print(f"  ... {len(fails) - SHOWN} more")
+    fails = eqlib.check_findings(eqs, {e.id: e for e in load_all(args.root)})
+    fails += eqlib.pin_matches_ci(args.root)
+    notes = eqlib.check_notes(eqs)
+    label = f"{eqlib.count_line(eqs)}, {len(notes)} note(s)"
+    rc = report(label, fails, label, args.log)
+    if args.log and notes:
+        with open(args.log, "a", encoding="utf-8") as f:
+            f.write("".join(f"NOTE {n}\n" for n in notes))
+    return rc
+
+
+def cmd_lint(args):
+    eqs = select(args.root, args.targets)
+    by_id = {e.id: e for e in load_all(args.root)}
+    lines = [x for e in eqs for x in eqlib.lint_equation(e, by_id)]
+    notes = eqlib.check_notes(eqs)
+    rc = report(f"lint: {len(lines)} finding(s) in {len(eqs)} equation(s), {len(notes)} note(s)", lines,
+                f"lint: {len(eqs)} equation(s), 0 findings, {len(notes)} note(s)", args.log)
+    if notes and (args.log or args.notes):
+        if args.log:
+            with open(args.log, "a", encoding="utf-8") as f:
+                f.write("".join(f"NOTE {n}\n" for n in notes))
+        if args.notes:
+            print("\n".join("NOTE " + n for n in notes))
+    return rc
+
+
+def cmd_new(args):
+    value, _, fn = args.ref.partition(":")
+    dirs = sorted(Path(args.root).glob(f"components/*/{value}/calc.py")) if value and fn else []
+    if not dirs:
+        print(f"FAIL new: give <Value>:<fn> for a part with a calc.py (got {args.ref!r})")
+        return 2
+    path = eqlib.scaffold_into(dirs[0].parent, fn, load_all(args.root))
+    n = len(eqlib.todo_fields(eqlib.read_records(path)[fn]))
+    print(f"wrote {path.relative_to(args.root)}: {value}.{fn} skeleton, {n} TODO field(s) to fill")
+    return 0
+
+
+def cmd_dossier(args):
+    eqs = select(args.root, args.targets, import_module=True)
+    text = eqlib.dossier(eqs, {e.id: e for e in load_all(args.root)})
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"wrote {args.out} ({len(eqs)} equation(s), {len(text.encode('utf-8'))} bytes)")
+    else:
+        print(text, end="")
+    return 0
+
+
+def cmd_probe(args):
+    kwargs = {}
+    for a in args.args:
+        name, eq_sign, val = a.partition("=")
+        if not (name.isidentifier() and eq_sign):
+            print(f"FAIL probe: argument {a!r} is not name=value")
+            return 2
+        kwargs[name] = eqlib.parse_value(val)
+    eqs = select(args.root, [args.id], import_module=True)
+    eq = eqs[0]
+    call = f"{eq.id}({', '.join(f'{k}={v!r}' for k, v in kwargs.items())})"
+    try:
+        value = eqlib.probe(eq, **kwargs)
+    except eqlib.EquationsError:
+        raise
+    except Exception as e:  # the function's own error is the answer for a bad argument
+        print(f"FAIL probe: {call}: {type(e).__name__}: {e}")
         return 1
-    print("PASS " + eqlib.count_line(eqs))
+    print(f"{call} = {eqlib.value_text(value)}")
     return 0
 
 
@@ -122,6 +219,7 @@ def cmd_stamp(args):
             continue
         why = eqlib.stamp_refusal(eq, who)
         problems += [f"{ref}: {why}"] if why else []
+        problems += [f"{ref}: {x}" for x in eqlib.lint_equation(eq, {e.id: e for e in load_all(args.root)})]
         chosen.append(eq)
     if problems:
         print("refused (nothing written):")
@@ -140,6 +238,19 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("check")
     s.add_argument("values", nargs="*")
+    s.add_argument("--log")
+    s = sub.add_parser("new")
+    s.add_argument("ref")
+    s = sub.add_parser("lint")
+    s.add_argument("targets", nargs="*")
+    s.add_argument("--log")
+    s.add_argument("--notes", action="store_true")
+    s = sub.add_parser("dossier")
+    s.add_argument("targets", nargs="*")
+    s.add_argument("--out")
+    s = sub.add_parser("probe")
+    s.add_argument("id")
+    s.add_argument("args", nargs="*")
     s = sub.add_parser("find")
     s.add_argument("terms", nargs="+")
     s = sub.add_parser("index")
@@ -152,7 +263,8 @@ def main(argv=None):
     s.add_argument("refs", nargs="+")
     args = p.parse_args(argv)
     try:
-        return {"check": cmd_check, "find": cmd_find, "index": cmd_index, "page": cmd_page, "stamp": cmd_stamp}[args.cmd](args)
+        return {"check": cmd_check, "find": cmd_find, "index": cmd_index, "page": cmd_page, "stamp": cmd_stamp,
+                "new": cmd_new, "lint": cmd_lint, "dossier": cmd_dossier, "probe": cmd_probe}[args.cmd](args)
     except eqlib.EquationsError as e:
         print(f"FAIL equations: {e}")
         return 1
