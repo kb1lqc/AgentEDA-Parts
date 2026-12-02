@@ -27,6 +27,23 @@ flowchart LR
   TOML -- a person ticks each row --> STAMP[verified line in component.toml]
 ```
 
+## Working with Claude Code (recommended)
+
+The default way to work here is the AgentEDA Claude Code plugin. Setup and a test drive are in
+[AgentEDA](https://github.com/kb1lqc/AgentEDA#get-started). With the plugin on, ask in plain words:
+
+| Ask | The agent runs |
+|---|---|
+| "Is INA229AIDGS safe to use?" | `agenteda part status INA229AIDGS`: its label, release status, footprint findings |
+| "Where does the library stand?" | `agenteda status`: labels of every part (`python3 -m lib.label --all`) |
+| "Import part X quickly as a draft." | `agenteda part quick <Mfr> <Value> --datasheet-url <url>` (vendor symbol in `docs/vendor/<Value>/`) |
+| "Which rows still need a person?" | `agenteda review list --by-cause` |
+| "Run the gates." | `agenteda verify` (`tools/verify.py`) |
+
+Every part carries a computed label, such as `DRAFT · fp UNCHECKED`, defined in [docs/spec/labels.md](docs/spec/labels.md).
+Stamps stay human: the plugin refuses `tools/stamp.py` and `tools/review.py` to the agent. The commands below still
+work without the plugin.
+
 ## Use a part
 
 ```python
