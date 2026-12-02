@@ -7,7 +7,7 @@ Verified on Zener / pcb 0.4.102 with KiCad 10. Re-verify with a throwaway build 
 - **Net types decide the drawing.** `Power` and `Ground` nets become power symbols; plain `Net`s become labels, and a plain-`Net` port of a sub-sheet becomes a hierarchical label. A `Power` net passed into a sub-sheet appears inside as a global power symbol and ERC reports its sheet pin unmatched: declare power paths into reusable sheets as `Net(voltage=...)`; voltage checks still run.
 - **Internal net names** are always `<instance>.<net>`, even for an explicit `Net()`. Write `X = Net(...)`, not `X = Net("X")` (`style.redundant_name` advice).
 - **Interfaces** (`Spi`, `I2c`) become one hierarchical label and sheet pin per member (`SPI.CS`). A hand-drawn bus group does not persist; `pcb apply` rewrites it into separate pins and leaves breakouts dangling (ERC errors that `pcb build` misses). Keep members as separate pins.
-- **Child sheets are per instance and per board.** Each instance becomes `<instance>.kicad_sch` in the board's `eda/`, generated fresh; `Project(path=)` is not a template. A copied arranged sheet keeps its placement but the root's rail sheet pins need the transplant below, and a second copy for another instance fails (duplicate net symbol UUID) and carries the first instance's prefix. Stamping handles this (`reusable-blocks`, circuit-blocks `stamp_block.py`).
+- **Child sheets are per instance and per board.** Each instance becomes `<instance>.kicad_sch` in the board's `eda/`, generated fresh; `Project(path=)` is not a template. A copied arranged sheet keeps its placement but the root's rail sheet pins need the transplant below, and a second copy for another instance fails (duplicate net symbol UUID) and carries the first instance's prefix. Stamping handles this (`reusable-blocks`, AgentEDA-Blocks `stamp_block.py`).
 
 ## Local rails in a sub-sheet
 Library wrappers type supply pins as `Power` and ground pins as `Ground`, so inside a block they draw as global power symbols. To make them local:
@@ -22,7 +22,7 @@ Library wrappers type supply pins as `Power` and ground pins as `Ground`, so ins
 - A silent label drop can show exit 0 and "updated": diff `kicad-cli sch export netlist` before and after.
 - A top-level `(text`, `(text_box` or `(rectangle` inserted inside a `lib_symbols` entry is dropped silently; insert before the file's final `)`. Count them after every apply.
 - **Port limit:** `pcb apply` deletes local or global labels carrying a port net's name and re-adds a hierarchical label on every separate wire group of that net. Achieve "each port once" by wiring every use into one wire group.
-- `--no-open` and no stale `*.lck` are enforced by circuit-blocks `tools/check_env.py`. Run `kicad-cli` on copies of the project folder. On macOS `kicad-cli` is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`.
+- `--no-open` and no stale `*.lck` are enforced by AgentEDA-Blocks `tools/check_env.py`. Run `kicad-cli` on copies of the project folder. On macOS `kicad-cli` is `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`.
 - Render: `kicad-cli sch export pdf --output <scratch>/s.pdf <root>.kicad_sch && pdftoppm -r 110 -png <scratch>/s.pdf <scratch>/s`.
 - KiCad 10 symbols (format 20251024+) are required by `pcb apply`.
 
@@ -47,7 +47,7 @@ Library wrappers type supply pins as `Power` and ground pins as `Ground`, so ins
 - Its pre-flight builds each block module on its own with default configs. A block whose value configs have no
   defaults (0 ohm, undeclared voltages) fails there on `value_allowed`, `rated_voltage` or UNVERIFIED diagnostics, even
   when its bench passes.
-- Without CI, release blocks with annotated tags as circuit-blocks `docs/spec/blocks.md` "Versioning" describes.
+- Without CI, release blocks with annotated tags as AgentEDA-Blocks `docs/spec/blocks.md` "Versioning" describes.
 
 ## Tools
 Generic helpers live in `tools/schematic/` (README there): `render.sh`, `netcmp.py`, `erc.sh`, `kicad_sexpr.py`, `place.py`, `overlap.py`. Run them on copies. `overlap.py` skips pin number/name text and group-box edges; review those in the render.

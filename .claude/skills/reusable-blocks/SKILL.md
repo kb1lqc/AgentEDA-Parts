@@ -5,7 +5,7 @@ description: Use when creating a circuit block, restructuring the blocks reposit
 
 # Reusable circuit blocks
 
-A block is to a board what a library part is to a block: a versioned, analysed, reviewed unit pulled in by URL and pinned version, used unchanged. Engineering rules: `ee-design`. Drawing rules: `schematic-style`. Package layout, standard ports, versioning, per-instance analysis, stamping and the new-block checklist: `docs/spec/blocks.md` in the circuit-blocks repository. Mark any toolchain behaviour as "verify first" until a throwaway build confirms it for the current `pcb` version.
+A block is to a board what a library part is to a block: a versioned, analysed, reviewed unit pulled in by URL and pinned version, used unchanged. Engineering rules: `ee-design`. Drawing rules: `schematic-style`. Package layout, standard ports, versioning, per-instance analysis, stamping and the new-block checklist: `docs/spec/blocks.md` in the AgentEDA-Blocks repository. Mark any toolchain behaviour as "verify first" until a throwaway build confirms it for the current `pcb` version.
 
 ## Rules
 - A block is a Zener module with role-named ports, all support parts inside (sense element, decoupling, terminations, DNP-selectable pull-ups), and design-intent configs (values, tolerances, DNP, `ambient`, `derate`).

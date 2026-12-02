@@ -20,7 +20,7 @@ Merged into `schematic-style` plus `docs/briefs/schematic-capture.md` in the con
 ## Generator lessons (each from a rework)
 - The INA arrangement took two one-off scripts: the first fixed pitches before label widths and support-part positions were known; the second re-edited raw coordinates. Size label runs and put support parts at their pins in the plan, then run `overlap.py` in the loop.
 - The transform was verified for all 8 orientations against `kicad-cli` netlists.
-- Idempotence: KiCad saves items grouped by type (rectangle, text, junction, no_connect, wire, label, hierarchical_label, symbol, sheet), each group sorted by uuid, with its own indentation. A generator that appends in emission order produces a different file on every rerun (thousands of churned lines, easily misread as lost content). Canonicalise on save (circuit-blocks `tools/schematic/canon.py`).
+- Idempotence: KiCad saves items grouped by type (rectangle, text, junction, no_connect, wire, label, hierarchical_label, symbol, sheet), each group sorted by uuid, with its own indentation. A generator that appends in emission order produces a different file on every rerun (thousands of churned lines, easily misread as lost content). Canonicalise on save (AgentEDA-Blocks `tools/schematic/canon.py`).
 - `pcb apply` keeping arranged sheets was verified on INA (two applies, second `unchanged`).
 - Agents were forbidden `git checkout/restore/stash/reset` after damage to committed files; the main session asks the designer before restoring.
 
