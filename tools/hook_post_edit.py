@@ -7,7 +7,7 @@ failing lines to stderr and exits 2 (Claude Code shows stderr of exit 2 to the m
   components/<Mfr>/<Value>/component.toml, calc.py or variants.toml
                                     -> `python3 -m lib.check components/<Mfr>/<Value>` (scoped, writes nothing)
   anything else, a path outside the repo, a missing file -> nothing (exit 0)
-A command that cannot start is a failure (exit 2), never a silent pass. Wiring: .claude/settings.json.
+A command that cannot start is a failure (exit 2), never a silent pass. Wiring: the AgentEDA plugin's PostToolUse hook (kb1lqc/AgentEDA, plugin/hooks).
 Usage: python3 tools/hook_post_edit.py [--root R] < hook.json
 """
 import argparse
