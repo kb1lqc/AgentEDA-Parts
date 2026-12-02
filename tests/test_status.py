@@ -27,7 +27,7 @@ class Status(unittest.TestCase):
         v = self.pick(True)
         code, out = run(v)
         self.assertEqual(code, 0)
-        self.assertIn(f"{v}: RELEASED", out)
+        self.assertRegex(out, rf"^{v}: (DRAFT|CHECKED|REVIEWED) · fp \w+.*; RELEASED")
 
     def test_unreleased_part_names_rows_and_exits_1(self):
         v = self.pick(False)
@@ -41,8 +41,10 @@ class Status(unittest.TestCase):
         v = self.pick(False)
         s = json.loads(run(v, "--json")[1])[0]
         self.assertEqual(s["value"], v)
-        self.assertEqual(sorted(s), ["checked", "derived", "dir", "matters", "needs_check", "not_covered", "released",
-                                     "rows", "value"])
+        self.assertEqual(sorted(s), ["checked", "derived", "dir", "label", "label_line", "matters", "needs_check",
+                                     "not_covered", "released", "rows", "value"])
+        self.assertEqual(s["label"]["schema"], "agenteda.label/1")
+        self.assertIn(s["label"]["maturity"], ("DRAFT", "CHECKED", "REVIEWED"))
 
     def test_unknown_part_exits_2(self):
         self.assertEqual(run("NoSuchPart")[0], 2)

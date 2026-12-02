@@ -6,8 +6,8 @@ never edit `component.toml` (report a TOML fix instead).
 
 Load exactly these files:
 - `docs/spec/wrapper.md` (what the generator emits, so you can predict the file)
-- `.claude/skills/zener-wrapper/SKILL.md` (generate chain, harness rules, CASES, module use)
-- `.claude/skills/zener-language/SKILL.md`
+- the `agenteda:zener-wrapper` skill (AgentEDA plugin) (generate chain, harness rules, CASES, module use)
+- the `agenteda:zener-language` skill (AgentEDA plugin)
 - the component's `component.toml`
 
 Procedure:

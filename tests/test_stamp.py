@@ -342,7 +342,7 @@ class HumanCurrent(Base):
         lib.reset_inputs()
         lib.load(str(self.root / COMP)).param("iq")
         self.assertEqual(lib.unverified_inputs(), ["X:iq"])
-        self.assertEqual(lib.verdict(True), "PASS (UNVERIFIED INPUTS)")
+        self.assertEqual(lib.verdict(True), "PASS")  # the label carries input maturity (docs/spec/labels.md)
 
     def test_repo_root(self):
         self.assertEqual(lib_component._repo_root(self.root / COMP), self.root.resolve())

@@ -60,7 +60,7 @@ class Verified(unittest.TestCase):
         self.assertIn("every one carries", "\n".join(lib.inputs_section()))
         bad = next(k for k, v in p.params.items() if not v.verified)
         p.param(bad)
-        self.assertEqual(lib.verdict(True), "PASS (UNVERIFIED INPUTS)")
+        self.assertEqual(lib.verdict(True), "PASS")  # the label carries input maturity (docs/spec/labels.md)
         self.assertIn(f"- `TPS48000QDGXQ1:{bad}`", lib.inputs_section())
 
     def test_unverified_is_sticky(self):

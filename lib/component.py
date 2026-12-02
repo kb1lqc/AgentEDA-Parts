@@ -234,13 +234,19 @@ def human_review_needed():
 
 def unverified_inputs():
     """Sorted "<Value>:<key>" of every row read through Part.param/inputs/series (and the helpers built on them) that
-    has no `verified` stamp. A judged PASS that rests on any of them is reported "PASS (UNVERIFIED INPUTS)"."""
+    has no `verified` stamp. Any of them keeps the report's label below REVIEWED (docs/spec/labels.md)."""
     return sorted(k for k, v in _USED.items() if not v)
 
 
 def used_inputs():
     """Sorted "<Value>:<key>" of every row read so far (verified or not)."""
     return sorted(_USED)
+
+
+def read_rows():
+    """{"<label>:<key>": {"dir", "review_key", "stamp", "state", "cite", "reason"}} for every row read so far (a copy;
+    reason None or "machine export-check" means checked). lib.label builds a composite label from it."""
+    return {k: dict(v) for k, v in _ROWS.items()}
 
 
 def reset_inputs():

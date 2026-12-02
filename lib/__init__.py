@@ -8,14 +8,15 @@ so `import lib.component` (as tools/check_stamps.py and tools/stamp.py use) need
 
 import importlib
 
-from .component import human_review_needed, load, reset_inputs, unverified_inputs, used_inputs
+from .component import human_review_needed, load, read_rows, reset_inputs, unverified_inputs, used_inputs
 from .param import Param
 from .wca import sweep, wca
 
-_LAZY = {"inputs_section": "report", "plot_band": "report", "table": "report", "verdict": "report"}
+_LAZY = {"inputs_section": "report", "plot_band": "report", "table": "report", "verdict": "report",
+         "label_section": "report"}
 
 __all__ = ["load", "Param", "wca", "sweep", "table", "plot_band", "unverified_inputs", "used_inputs", "reset_inputs", "verdict",
-           "inputs_section", "human_review_needed"]
+           "inputs_section", "human_review_needed", "read_rows", "label_section"]
 
 
 def __getattr__(name):

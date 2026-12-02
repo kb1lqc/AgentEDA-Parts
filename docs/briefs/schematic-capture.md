@@ -2,8 +2,8 @@
 
 Role: capture a schematic from Zener into arranged KiCad sheets in one pass, no layout. You receive this path, the bench path, a scratch dir, writable files.
 
-Load only (from AgentEDA-Blocks, `.claude/skills/...` and `docs/...` are under `../AgentEDA-Parts/`; `tools/schematic/README.md` is its own):
-- `.claude/skills/schematic-style/SKILL.md`
+Load only (skills come from the AgentEDA plugin; from AgentEDA-Blocks, `docs/...` is under `../AgentEDA-Parts/`; `tools/schematic/README.md` is its own):
+- the `agenteda:schematic-style` skill (AgentEDA plugin)
 - `docs/spec/pcb-toolchain.md`
 - `tools/schematic/README.md`
 - the block's `spec.md` and its `values.json`

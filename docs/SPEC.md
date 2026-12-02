@@ -22,10 +22,11 @@ the file that now holds it. Load only the file your role needs.
 | Zener wrapper (generated) | docs/spec/wrapper.md |
 | Series wrapper | docs/spec/wrapper.md |
 | Capacitor wrapper | docs/spec/wrapper.md |
-| Tests (harness and CASES) | .claude/skills/zener-wrapper/SKILL.md, section 2 |
+| Tests (harness and CASES) | the `agenteda:zener-wrapper` skill (AgentEDA plugin), section 2 |
 | Datasheet review record (`review/`, ledger states, images, stamp format) | docs/spec/review.md |
 | Human review view (rows that matter, part status, review page, pinout stamp) | docs/spec/review-view.md |
 | Using a part (lib API); Worst-case method (`wca`) | docs/spec/lib-api.md |
+| Maturity labels, footprint state, land rows and `[land]` map, quick import | docs/spec/labels.md |
 | Equations: record, hash, stamp, state, find, review page | docs/spec/equations.md |
 | Using the library from a blocks repo (status check, `library-inputs.json`) | docs/spec/blocks.md |
 | Validation; README "Limits of this data" | enforced in `lib/check.py`, `lib/readme.py` (not prose) |

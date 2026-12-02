@@ -9,8 +9,9 @@ maintainers who verify numbers. A user needs a clone of this repo and Python 3.1
    `part.inputs(fn)` (`docs/spec/lib-api.md`). Never retypes a datasheet number.
 2. Before relying on a part, asks whether it is safe to use: `python3 tools/status.py <Value> [--json]`. Exit 0:
    released (every row that matters checked by a person). Exit 1: not released; the output lists the rows that need a
-   check and the values used but not covered. Exit 2: unknown part. `lib.unverified_inputs()` and the analysis verdict
-   (`PASS (UNVERIFIED INPUTS)`) say the same for the rows an analysis really read.
+   check and the values used but not covered. Exit 2: unknown part. Its JSON carries the part's label
+   (`docs/spec/labels.md`). `lib.label_section()` gives the same for the rows an analysis really read: the report's
+   label (DRAFT, CHECKED or REVIEWED with the footprint state and counts) replaces `PASS (UNVERIFIED INPUTS)`.
 3. After an analysis, writes the rows it read to `benches/<Block>/docs/design-analysis/library-inputs.json`.
 
 ## library-inputs.json (the one file this library reads from a blocks repo)
