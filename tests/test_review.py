@@ -1073,7 +1073,7 @@ class Main(unittest.TestCase):
             with self.assertRaises(ValueError):
                 RV.blocks_repo(None)
             self.assertEqual(RV.blocks_repo("/x/blocks"), Path("/x/blocks").resolve())
-        with mock.patch.dict(os.environ, {"CIRCUIT_BLOCKS": "/y/blocks"}, clear=True):
+        with mock.patch.dict(os.environ, {"AGENTEDA_BLOCKS": "/y/blocks"}, clear=True):
             self.assertEqual(RV.blocks_repo(None), Path("/y/blocks").resolve())
             self.assertEqual(RV.blocks_repo("/x/blocks"), Path("/x/blocks").resolve())
 

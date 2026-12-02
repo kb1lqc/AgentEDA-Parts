@@ -5,7 +5,7 @@ description: Use when planning or running schematic generation or arrangement, d
 
 # Schematic style
 
-The reader must understand and debug the circuit without the designer. No layout work (`agent-roles`). Workflow, gates, agent jobs: `docs/briefs/schematic-capture.md` (give it to delegated agents). Toolchain facts: `docs/spec/pcb-toolchain.md`. Sheet-symbol geometry: `docs/spec/blocks.md` (circuit-blocks).
+The reader must understand and debug the circuit without the designer. No layout work (`agent-roles`). Workflow, gates, agent jobs: `docs/briefs/schematic-capture.md` (give it to delegated agents). Toolchain facts: `docs/spec/pcb-toolchain.md`. Sheet-symbol geometry: `docs/spec/blocks.md` (AgentEDA-Blocks).
 
 ## Flow and placement
 - Left to right in processing order (connector, protection, regulator, load). High-side sense: supply in left through the shunt, out right, sense IC below.
@@ -36,7 +36,7 @@ The reader must understand and debug the circuit without the designer. No layout
 - The top sheet is a block diagram (sheet symbols, connectors) in power and signal order, DESIGN VALUES beside each block.
 
 ## Component text
-R and C value stacks are generated, never typed: `tools/schematic/passive_text.py` (circuit-blocks).
+R and C value stacks are generated, never typed: `tools/schematic/passive_text.py` (AgentEDA-Blocks).
 
 ## Notes and group boxes
 - One-line, high-impact notes next to the part, setpoints as equations, result last (`R5: V(SCP) = <min>-<max> mV -> I(SC) = <min>-<max> A`). No headings or paragraphs; drop a note that only repeats a label; right-justify notes left of a part. A part setting a quantity states it and its consequence in user units.

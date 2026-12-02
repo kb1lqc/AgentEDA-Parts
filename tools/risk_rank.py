@@ -11,7 +11,7 @@ For every component (components/*/*/component.toml, plus the rows of variants.to
   rank 2  all other rows
 "used" is a text match on quoted strings, not an AST of the call: a key string used for another part also marks a row
 in this part (over-marking is the safe direction; the reasons list says why). Keys built at run time (f-strings) are
-not seen. --blocks: the circuit-blocks worktree; default $CIRCUIT_BLOCKS, else ../circuit-blocks next to this repo;
+not seen. --blocks: the AgentEDA-Blocks worktree; default $AGENTEDA_BLOCKS, else ../AgentEDA-Blocks next to this repo;
 the chosen path is printed in the JSON ("blocks_dir"). Missing blocks dir, no analysis.py in it, or zero components =
 FAIL (nothing is ranked without them). A calc.py whose INPUTS is not a literal makes that component UNSURE (its INPUTS
 uses are not counted); the ranking is still printed. Output is sorted and deterministic.
@@ -123,7 +123,7 @@ def main(argv=None):
     ap.add_argument("--root", default=Path(__file__).resolve().parent.parent)
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
-    blocks = Path(a.blocks or os.environ.get("CIRCUIT_BLOCKS") or root.parent / "circuit-blocks").resolve()
+    blocks = Path(a.blocks or os.environ.get("AGENTEDA_BLOCKS") or root.parent / "AgentEDA-Blocks").resolve()
     res, problems = rank_all(root, blocks)
     if res is None:
         print(f"risk_rank: FAIL: {problems[0]}", file=sys.stderr)

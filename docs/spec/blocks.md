@@ -23,7 +23,7 @@ A JSON list, one object per row read (from `lib.used_inputs()`):
 | `key` | the row key |
 | `dir` | the part directory relative to this repo's root, e.g. `components/Murata/GCM188` (used when it holds a `component.toml`; else the label is looked up by name) |
 
-`python3 tools/review.py --block <Block> --blocks-repo <path>` (or `CIRCUIT_BLOCKS=<path>`) narrows the review page to
+`python3 tools/review.py --block <Block> --blocks-repo <path>` (or `AGENTEDA_BLOCKS=<path>`) narrows the review page to
 those rows. There is no default path. The file is written by the blocks repo, never by this one.
 
 ## Block equations

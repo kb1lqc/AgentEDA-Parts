@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the GitHub job summary (Markdown on stdout) for a verify run.
 Usage: summary.py library <verify log>          (AgentEDA-Parts)
-       summary.py blocks <verify log> [<schematic log>...]   (circuit-blocks)
+       summary.py blocks <verify log> [<schematic log>...]   (AgentEDA-Blocks)
 The verify logs are the captured stdout of tools/verify.py; the first line is PASS: ... or FAIL: ... ."""
 import re
 import sys
@@ -68,7 +68,7 @@ def verdicts(text):
 def blocks(log, schem):
     line, lines = first_line(log)
     ok = line.startswith("PASS")
-    out = head(ok, "circuit-blocks: blocks build, analyses reproduce, schematics in sync")
+    out = head(ok, "AgentEDA-Blocks: blocks build, analyses reproduce, schematics in sync")
     out += ["| | |", "|---|---|", f"| Gate | `tools/verify.py`: **{line}** |"]
     for s in schem:
         sl, _ = first_line(s)

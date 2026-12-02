@@ -127,7 +127,7 @@ python3 tools/review.py INA229AIDGS --dry-run           # try the page; shows th
 ### Circuit blocks
 
 `--list-blocks` and `--block` read a blocks repo (for example AgentEDA-Blocks, or your own), not this one. Point them at your checkout with
-`--blocks-repo <path>` or the `CIRCUIT_BLOCKS` environment variable (the same variable `tools/risk_rank.py` reads).
+`--blocks-repo <path>` or the `AGENTEDA_BLOCKS` environment variable (the same variable `tools/risk_rank.py` reads).
 There is no default folder: without either, the tool refuses and says so.
 
 - A block is listed only after its `analysis.py` has written

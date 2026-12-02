@@ -1,6 +1,6 @@
 # Component library: orchestrator rules
 
-Datasheet numbers, equations and KiCad files for nominal and worst-case analysis. No boards. I review every diff. Correctness beats speed. Never guess a number. Simple beats
+Datasheet numbers, equations and KiCad files for nominal and worst-case analysis. No boards. I review every PR; what the agent does alone is under Autonomy. Correctness beats speed. Never guess a number. Simple beats
 clever: plain TOML, plain Python (stdlib + matplotlib), standard KiCad files. Generic role split: `agent-roles` skill.
 
 ## Two layers, one source of truth
@@ -20,11 +20,22 @@ README holds only a count and a link), `docs/EQUATIONS.md` (the equations index)
 (AgentEDA-Blocks or any other) uses the library as in `docs/spec/blocks.md`. No worked examples live here: they belong
 in a blocks repo.
 
+## Autonomy (AgentEDA `docs/plan.md`, "Autonomy policy")
+- **Agent alone** (log it in the PR, with a diff table for any number a requirement traces): work inside the confirmed
+  intent (and `design.toml` once it exists); E96 or another standard series at 1% or better; BOM consolidation only when
+  a script shows the replacement is at least as good in every tested attribute; DRAFT imports of named or approved
+  parts; fetches, branches, commits, pushes, PRs.
+- **Ask (one decision card):** leaving the intent or scope; topology or architecture; a trade-off the constraints do
+  not settle; a margin below target; a constraint conflict (push back with evidence); parts the mentor did not name
+  (one batched card); MCU pin moves; a new fetch domain outside the environment's network policy.
+- **Mentor only:** human stamps; merging to `main`; release tags (`/agenteda:release`); confirming `design.toml`.
+- Fetches here: the no-web rule below stands until the plan's fetcher (read-only subagent, hash-logged files) exists.
+
 ## Ground truth, toolchain
 - Reads outside the repo are blocked. Datasheets: `docs/datasheets/`; vendor files: `docs/vendor/<Value>/`.
 - No web, no `pcb auth`: revision, errata, PCN, lifecycle are open items "not checked", never questions.
 - Read datasheet tables as page images, never extracted text.
-- Work on a branch; touch only needed files; no commit unless I ask.
+- Work on a branch; touch only needed files; commit, push and open the PR yourself (Autonomy).
 - pcb 0.4.x. The shim self-updates; `pcb +0.4.101 <cmd>` pins a version.
 - After every change, from the repo root: `python3 tools/verify.py` (builds the changed component dirs; `--all`, or
   list dirs; `--regen` when a generator change is intended). It runs `lib.check`, `lib.zen`, `lib.readme`,
