@@ -46,12 +46,31 @@ def plot_band(fn, name, values, out_png, xlabel="", ylabel="", title="", **kwarg
 
 
 def verdict(ok):
-    """'FAIL', 'PASS', or 'PASS (UNVERIFIED INPUTS)' when any row read so far has no `verified` stamp
-    (docs/spec/lib-api.md). Call it after the analysis has read every input it judges with."""
-    from .component import unverified_inputs
-    if not ok:
-        return "FAIL"
-    return "PASS (UNVERIFIED INPUTS)" if unverified_inputs() else "PASS"
+    """'PASS' or 'FAIL'. How far the inputs behind a PASS are checked is the report's label (label_section,
+    docs/spec/labels.md), not a word in the verdict."""
+    return "PASS" if ok else "FAIL"
+
+
+def label(extra_draft=(), unstamped_formulas=0, **kw):
+    """lib.label.composite of every row read so far (call it after the analysis has read every input)."""
+    from .component import read_rows
+    from .label import composite
+    return composite(read_rows(), extra_draft=extra_draft, unstamped_formulas=unstamped_formulas, **kw)
+
+
+def label_section(extra_draft=(), unstamped_formulas=0, **kw):
+    """Markdown lines for the report: the label line (docs/spec/labels.md), why it is not higher, and per-part labels."""
+    from .label import line
+    lab = label(extra_draft, unstamped_formulas, **kw)
+    lines = ["## Label", "", f"**{line(lab)}**", ""]
+    if lab["reasons"]:
+        lines += [f"Not higher because: {'; '.join(lab['reasons'])}.", ""]
+    if lab["parts"]:
+        lines += ["| Part | Maturity | Footprint | Why not higher |", "|---|---|---|---|"]
+        lines += [f"| {v} | {p['maturity']} | {p['footprint']} | {'; '.join(p['reasons']) or '-'} |"
+                  for v, p in sorted(lab["parts"].items())]
+        lines.append("")
+    return lines
 
 
 def inputs_section():
@@ -63,7 +82,7 @@ def inputs_section():
         lines.append(f"{len(used)} library rows read; every one carries a `verified` stamp (an independent check against "
                      "the datasheet page image, or a machine-readable manufacturer export).")
     else:
-        lines.append(f"{len(used)} library rows read; {len(unv)} have no `verified` stamp, so every PASS that rests on "
-                     "them reads PASS (UNVERIFIED INPUTS):")
+        lines.append(f"{len(used)} library rows read; {len(unv)} have no `verified` stamp, so the label is below "
+                     "REVIEWED:")
         lines += [""] + [f"- `{k}`" for k in unv]
     return lines + [""]

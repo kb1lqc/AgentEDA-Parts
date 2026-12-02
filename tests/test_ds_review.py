@@ -1118,7 +1118,7 @@ class TestDocSizes(unittest.TestCase):
     def test_rules_are_wired(self):
         """The prose rules that live outside this tool: CLAUDE.md, briefs, SPEC index, verify step."""
         self.assertIn("--datasheet-url", (ROOT / "CLAUDE.md").read_text())
-        self.assertIn(".review-cache/<Mfr>/<Value>/DELTA.md", (ROOT / "CLAUDE.md").read_text())
+        self.assertIn(".review-cache/<Mfr>/<Value>/DELTA.md", (ROOT / "docs/briefs/orchestrator.md").read_text())
         for brief in ("extractor.md", "verifier.md"):
             self.assertIn("docs/briefs/ds-review.md", (ROOT / "docs/briefs" / brief).read_text())
         self.assertIn("docs/spec/review.md", (ROOT / "docs/SPEC.md").read_text())

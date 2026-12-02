@@ -8,7 +8,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from . import capacitor, catalog, equations, kicad, rules, series
+from . import capacitor, catalog, equations, kicad, land, rules, series
 from . import review_status
 from .component import (EVIDENCE, ROOT, _read_toml, _repo_root, ledger_state_of, load_calc, merge_variant, override_rows, pinout_hash, row_hash,
                         run_example, variants_of)
@@ -56,6 +56,40 @@ def check_part(part, folder, family=False):
     step = part.get("step", "none")
     if step not in ("embedded", "none") and not (folder / step).exists():
         out.append(("ERROR", f"step file not found: {step}"))
+    return out
+
+
+QUICK_RELAXED = ("no calc.py", "calc.py has no EXAMPLES", "calc.py has no INPUTS")  # a quick import labels these DRAFT
+SOURCES = {"page-image", "text"}
+
+
+def check_label_fields(part, params, land_table):
+    """The fields lib.label reads (docs/spec/labels.md): [part] quick and footprint_source, param source, [land] map."""
+    out = []
+    if "quick" in part and not isinstance(part["quick"], bool):
+        out.append(("ERROR", "[part] quick must be true or false"))
+    src = part.get("footprint_source")
+    if src is not None and not (src in ("vendor", "dropped-in") or (isinstance(src, str) and src.startswith("kicad-stock:")
+                                                                    and src.count(":") == 2)):
+        out.append(("ERROR", f"[part] footprint_source '{src}' is not vendor, dropped-in or kicad-stock:<Lib>:<Name>"))
+    for key, t in params.items():
+        if not isinstance(t, dict):
+            continue
+        if "source" in t and t["source"] not in SOURCES:
+            out.append(("ERROR", f"param {key}: source '{t['source']}' not one of {sorted(SOURCES)}"))
+    for q, k in (land_table or {}).items():
+        if q == "tol":
+            if not isinstance(k, (int, float)) or k < 0:
+                out.append(("ERROR", "[land] tol must be a number of mm >= 0"))
+        elif q not in land.QUANTITIES:
+            out.append(("ERROR", f"[land] {q}: not one of {', '.join(land.QUANTITIES)}"))
+        elif not isinstance(params.get(k), dict):
+            out.append(("ERROR", f"[land] {q} = \"{k}\": no [param.{k}]"))
+        else:
+            t = params[k]
+            unit = "" if q == "pad_count" else "mm"
+            if t.get("unit", "") != unit or not ("typ" in t or ("min" in t and "max" in t)):
+                out.append(("ERROR", f"[land] {q} = \"{k}\": the row needs unit \"{unit}\" and typ or min and max"))
     return out
 
 
@@ -456,6 +490,8 @@ def check_component(folder, raw=False):
     """All checks for one component directory, minus findings listed in lib/known_findings.toml (raw=True keeps them,
     so main() can tell which entries went stale). Returns [(level, message), ...]."""
     out = _check_component(folder)
+    if ((_read_toml(Path(folder) / "component.toml") or {}).get("part") or {}).get("quick") is True:
+        out = [("DRAFT" if lvl == "WARN" and msg.startswith(QUICK_RELAXED) else lvl, msg) for lvl, msg in out]
     if raw:
         return out
     part = f"{Path(folder).parent.name}/{Path(folder).name}"
@@ -758,7 +794,7 @@ def _check_component(folder):
         out += check_series_part(part, pins, data.get("param", {}), folder)
     for key, table in data.get("param", {}).items():
         out += check_param(key, table, names, used_by_series=key in used)
-    out += check_kicad(pins, part, folder)
+    out += check_kicad(pins, part, folder) + check_label_fields(part, data.get("param", {}), data.get("land"))
     if not variants:
         calc_params = data.get("param", {})
         if part.get("series") == "capacitor":  # the part selection supplies these keys to INPUTS

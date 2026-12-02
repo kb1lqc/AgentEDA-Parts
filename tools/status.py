@@ -5,7 +5,8 @@
 
 Exit 0 when every named part is released, 1 when any is not, 2 on an unknown part. Never stamps or changes a file.
 JSON (one object per part) is for a blocks repo to read: value, dir, released, checked (k), matters (n), rows,
-needs_check (row keys), not_covered (file -> keys), derived (catalog rows covered by the export record).
+needs_check (row keys), not_covered (file -> keys), derived (catalog rows covered by the export record), label (lib.label:
+maturity DRAFT/CHECKED/REVIEWED, footprint state, findings, counts, reasons) and label_line (docs/spec/labels.md).
 """
 import argparse
 import json
@@ -14,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lib import review_status  # noqa: E402
+from lib import label, review_status  # noqa: E402
 
 
 def part_dirs(root):
@@ -23,15 +24,23 @@ def part_dirs(root):
 
 def status(d, root=ROOT):
     r = review_status.review(d, root, local_pdf=False)
+    lab = label.part_label(d, root)
     needs = sorted(k for k, v in r["status"].items() if v == review_status.NEEDS)
     return {"value": d.name, "dir": str(d.relative_to(root)), "released": r["released"], "checked": r["k"],
             "matters": r["n"], "rows": r["M"], "needs_check": needs,
-            "not_covered": {f: sorted(v) for f, v in r["not_covered"].items()}, "derived": r["derived"]}
+            "not_covered": {f: sorted(v) for f, v in r["not_covered"].items()}, "derived": r["derived"],
+            "label": {k: lab[k] for k in ("schema", "maturity", "footprint", "footprint_findings", "counts", "reasons")},
+            "label_line": label.line(lab)}
 
 
 def text(s):
     head = "RELEASED" if s["released"] else "NOT RELEASED"
-    out = [f"{s['value']}: {head}, {s['checked']} of {s['matters']} rows that matter checked ({s['rows']} rows in all)"]
+    out = [f"{s['value']}: {s['label_line']}; {head}, {s['checked']} of {s['matters']} rows that matter checked "
+           f"({s['rows']} rows in all)"]
+    if s["label"]["reasons"]:
+        out.append("  label: " + "; ".join(s["label"]["reasons"]))
+    for f in s["label"]["footprint_findings"]:
+        out.append("  footprint: " + f)
     if s["needs_check"]:
         out.append("  needs a check: " + ", ".join(s["needs_check"]))
     for f, keys in s["not_covered"].items():
