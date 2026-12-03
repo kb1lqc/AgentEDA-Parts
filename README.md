@@ -79,15 +79,18 @@ Equation hashes and stamps (`docs/spec/equations.md`) need exactly Python 3.12, 
 accept 3.11+, but on any other version equation states read `UNKNOWN` and `tools/equations.py stamp` refuses.
 A virtual environment keeps this separate from the system Python:
 
+Easiest: [`uv`](https://docs.astral.sh/uv/) downloads Python 3.12 if the machine lacks it (install once with
+`brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`):
+
 ```
-python3.12 -m venv .venv
+uv venv --python 3.12 .venv && uv pip install --python .venv matplotlib
 source .venv/bin/activate        # Linux and macOS
 .venv\Scripts\activate           # Windows (cmd or PowerShell)
-python -m pip install matplotlib
 python --version                 # must print Python 3.12.x
 ```
 
-Alternatives (not run here): `uv venv --python 3.12`, or `conda create -n agenteda python=3.12 matplotlib`.
+Without `uv`, if 3.12 is already installed: `python3.12 -m venv .venv`, activate, `python -m pip install matplotlib`.
+Or `conda create -n agenteda python=3.12 matplotlib`.
 Run every `python3 tools/...` command from the activated environment.
 
 ## Use in a Zener module
