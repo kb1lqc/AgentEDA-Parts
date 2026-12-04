@@ -290,7 +290,7 @@ class TestLedger(unittest.TestCase):
         table = {k: {"state": "NEW", "hash": row_hash(t)} for k, t in params.items()}
         for k, stamp in (stamps or {}).items():
             table[k].update(state="MACHINE_CHECKED", stamp=stamp, stamp_hash=table[k]["hash"])
-        ledger_fields = ("state", "hash", "stamp", "stamp_hash", "pdf_sha256", "sheet", "pdf_page", "printed_page")
+        ledger_fields = ("state", "hash", "stamp", "stamp_hash", "sheet", "pdf_page", "printed_page")
         evidence = {}  # what the local PDF decided goes to the cache's evidence.toml (docs/spec/review.md)
         for k, extra in (rows or {}).items():
             table.setdefault(k, {}).update({f: v for f, v in extra.items() if f in ledger_fields})

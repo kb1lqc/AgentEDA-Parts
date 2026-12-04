@@ -32,7 +32,6 @@ class Stamp(Base):
         super().setUp()
         rc, out = self.run_r()
         self.assertEqual(rc, 0, out)
-        self.sha = self.ledger()["inputs"]["pdf_sha256"][:12]
 
     def toml(self):
         return (self.root / COMP / "component.toml").read_text()
@@ -218,7 +217,6 @@ class StampPinout(PinBase):
         no_agent(self)
         super().setUp()
         self.assertEqual(self.run_r()[0], 0)
-        self.sha = self.ledger()["inputs"]["pdf_sha256"][:12]
 
     def toml(self):
         return (self.root / COMP / "component.toml").read_text()
@@ -356,17 +354,14 @@ class HumanCurrent(Base):
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
         self.assertEqual(self.reasons(), [])  # on disk, ledger not rerun
         pdf.unlink()
-        led = self.rdir / "review.toml"
-        sha = self.ledger()["inputs"]["pdf_sha256"]
-        led.write_text(led.read_text().replace(sha, "0" * 64))
-        self.assertEqual(self.reasons(), [])  # ledger SHA differs, PDF absent
+        self.assertEqual(self.reasons(), [])  # PDF absent
         self.assertEqual(self.run_r()[0], 0)
         self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
 
     def test_malformed_and_no_record(self):
         t = self.toml()
         stamp = tomllib.loads(t)["param"]["iq"]["verified"]
-        for bad in ("human:", "human:alice 2026-11-20 page-image ds_review " + self.ledger()["inputs"]["pdf_sha256"][:12],
+        for bad in ("human:", "human:alice 2026-11-20 page-image ds_review " + "0" * 12,
                     stamp + " extra"):
             (self.root / COMP / "component.toml").write_text(t.replace(stamp, bad))
             self.assertEqual(self.reasons(), ["human stamp: malformed"], bad)

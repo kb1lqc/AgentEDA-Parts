@@ -645,8 +645,7 @@ def check_ledger(folder):
         elif (r.get("stamp") or "") != (own.get("verified") or ""):
             out.append(("ERROR", f"review/review.toml row {key}: stamp differs from its verified line: {rerun}"))
         else:  # the state follows from the stamp, the row hash and the ledger's pins; never trust the written word
-            P = (inp.get("sheets") or {}).get(r.get("sheet") or main, "")
-            want = ledger_state_of(r["hash"], r.get("stamp") or "", r.get("stamp_hash") or "", r.get("pdf_sha256") or "", P)
+            want = ledger_state_of(r["hash"], r.get("stamp") or "", r.get("stamp_hash") or "")
             if r.get("state") != want:
                 out.append(("ERROR", f"review/review.toml row {key}: state {r.get('state')!r} but the stamp and pins give "
                                      f"{want!r}: {rerun}"))
@@ -658,8 +657,7 @@ def check_ledger(folder):
         elif (pr.get("stamp") or "") != stamp:
             out.append(("ERROR", f"review/review.toml pinout: stamp differs from its verified line: {rerun}"))
         else:
-            P = (inp.get("sheets") or {}).get(main, "")  # the pinout stamp binds the main PDF
-            want = ledger_state_of(pr["hash"], stamp, pr.get("stamp_hash") or "", pr.get("pdf_sha256") or "", P, pinout=True)
+            want = ledger_state_of(pr["hash"], stamp, pr.get("stamp_hash") or "", pinout=True)
             if pr.get("state") != want:
                 out.append(("ERROR", f"review/review.toml pinout: state {pr.get('state')!r} but the stamp and pins give "
                                      f"{want!r}: {rerun}"))

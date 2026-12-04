@@ -4,15 +4,13 @@
 datasheet_url = "https://www.vishay.com/doc?30108"
 datasheet_file = "docs/datasheets/wsk2512.pdf"
 datasheet_rev = "11-Dec-2023 (Document 30108)"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 component_sha256 = "c9720c16db02025301c89d06e9d20d6ecc42d06e80a037b2c86198c7d2127a4f"
 backfill = "git blame"
-sheets = { "wsk2512.pdf" = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff" }
+sheets = ["wsk2512.pdf"]
 
 [pinout]
 state = "NEW"
 hash = "9ac15ff224f59a3e8365ee3969b932931b5fe72237da395f3b7c5e4cbdbb31b8"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 
 [[pinout.page]]
 pdf_page = 3
@@ -22,7 +20,6 @@ state = "MACHINE_CHECKED"
 hash = "636edcf8c5eee943de31565b20896d7d81b40bd33fa607660c85eab0cc6b40a2"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "636edcf8c5eee943de31565b20896d7d81b40bd33fa607660c85eab0cc6b40a2"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -31,14 +28,12 @@ stamped_toml = "[param.res_range]\nname       = \"Series resistance range (this 
 [row.r_range_d]
 state = "NEW"
 hash = "3799f9540a23f519f36b377491f2af0b84fa05d983330afa3796521800436a7a"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.r_range_f]
 state = "NEW"
 hash = "be1766f13389360a01947a968ac1845fa21c4892f01df86fbe8ea2965c092bc1"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
@@ -47,7 +42,6 @@ state = "MACHINE_CHECKED"
 hash = "6e93e3dcc4013433b1a73bea19bedc413d54ab203b6385a4b8842c9b4a0850ce"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "6e93e3dcc4013433b1a73bea19bedc413d54ab203b6385a4b8842c9b4a0850ce"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 1
 pdf_page = 1
@@ -56,14 +50,12 @@ stamped_toml = "[param.tol_d]\nname       = \"Resistance tolerance, code D\"\nsy
 [row.tol_f]
 state = "NEW"
 hash = "4796894b0e05409dce4450a8f764cae6a48ff1831aa5fe07e118043e2cfd8d6d"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.tcr_500u_990u]
 state = "NEW"
 hash = "8b203000e54f6c5fe1aaed8b042656224bc90ac50fbd1cfa5dda52681386cc78"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
@@ -72,7 +64,6 @@ state = "MACHINE_CHECKED"
 hash = "c3e1c42f9bc3756d3a56f0197010a8d61112d4537f7ecfba446b63e76b3ee3d6"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "c3e1c42f9bc3756d3a56f0197010a8d61112d4537f7ecfba446b63e76b3ee3d6"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -81,7 +72,6 @@ stamped_toml = "[param.tcr_500u_990u_range]\nname       = \"TCR range: 0.5 mohm 
 [row.tcr_1m_2m9]
 state = "NEW"
 hash = "fb22f6810ae214962623871221662291d52b7c00e12eea4e4fd78f3be30438e4"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
@@ -90,7 +80,6 @@ state = "MACHINE_CHECKED"
 hash = "46ccf7d1b7b2fc67ac5f65fa21024828f924375b16225161740f9316096580d0"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "46ccf7d1b7b2fc67ac5f65fa21024828f924375b16225161740f9316096580d0"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -101,7 +90,6 @@ state = "MACHINE_CHECKED"
 hash = "c81c15cf9c21f429403c44e34f84fe41d9ba5dbe3ec84d28b243d2e809b627f7"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "c81c15cf9c21f429403c44e34f84fe41d9ba5dbe3ec84d28b243d2e809b627f7"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -112,7 +100,6 @@ state = "MACHINE_CHECKED"
 hash = "9a82d24d7b235c7957dfef3a205ff5eba709495ae2933053193bb2f3f6ef38ae"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "9a82d24d7b235c7957dfef3a205ff5eba709495ae2933053193bb2f3f6ef38ae"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -123,7 +110,6 @@ state = "HUMAN_VERIFIED"
 hash = "fe32af6faf28061535e69c863047e7cc91ebd38547f1d04250b41233b056e8b1"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row fe32af6faf28"
 stamp_hash = "fe32af6faf28061535e69c863047e7cc91ebd38547f1d04250b41233b056e8b1"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 stamped_toml = "[param.p70]\nname       = \"Power rating at 70 degC ambient\"\nsymbol     = \"P70 degC\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmax        = 1.0\nunit       = \"W\"\nconditions = \"Ambient 70 degC; one rating for every value of the WSK2512 model\"\ncite       = \"DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row fe32af6faf28\"\nnote       = \"Rating: a maximum, stored as max. No abs-max table. Rated against AMBIENT (DS p.3 DERATING axis); self-heating is not given.\"\nunchecked  = \"dissipation depends on the load current; owner: module (calc.dissipation vs calc.rated_power)\""
@@ -133,7 +119,6 @@ state = "MACHINE_CHECKED"
 hash = "0942a3930372b79780e13e7d766b47473a82e5335e7959231cf542bb719078fb"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "0942a3930372b79780e13e7d766b47473a82e5335e7959231cf542bb719078fb"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -144,7 +129,6 @@ state = "MACHINE_CHECKED"
 hash = "e2e3360a4008c4af8763bf1229e5159a2c5b32f4824f4d932c69a466a3a25e73"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "e2e3360a4008c4af8763bf1229e5159a2c5b32f4824f4d932c69a466a3a25e73"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -155,7 +139,6 @@ state = "HUMAN_VERIFIED"
 hash = "95c5c286de7e8a4f65d47d2528f943ae0e63657c713f0e38272fdf1c3196fc83"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row 95c5c286de7e"
 stamp_hash = "95c5c286de7e8a4f65d47d2528f943ae0e63657c713f0e38272fdf1c3196fc83"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 stamped_toml = "[param.derate_knee]\nname       = \"Derating knee: 100 % rated power up to\"\nsymbol     = \"TA knee\"\nkind       = \"rec_op\"\nscope      = \"na\"\ntyp        = 70\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, 100 % line ends at 70 degC); coincides with DS p.1 P70 degC\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row 95c5c286de7e\"\ncurve      = true\nnote       = \"Read off the graph. Not a worst-case bound (curve).\"\nunchecked  = \"curve value; used by calc.rated_power\""
@@ -165,7 +148,6 @@ state = "HUMAN_VERIFIED"
 hash = "d8484fe64f5e565c4799acc8b559baa00cbdc3cc1b14ca1c2fc4a9b323e6eeec"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row d8484fe64f5e"
 stamp_hash = "d8484fe64f5e565c4799acc8b559baa00cbdc3cc1b14ca1c2fc4a9b323e6eeec"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 stamped_toml = "[param.derate_zero]\nname       = \"Derating: 0 % rated power at\"\nsymbol     = \"TA zero\"\nkind       = \"rec_op\"\nscope      = \"na\"\ntyp        = 170\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.3, Figure: DERATING graph (unnumbered; rated power vs ambient, line reaches 0 % at 170 degC)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row d8484fe64f5e\"\ncurve      = true\nnote       = \"Read off the graph (no printed number). Coincides with the top of the operating range (DS p.2). Linear between knee and zero (graph shape).\"\n\n# Performance test limits (DS p.3, PERFORMANCE, TEST LIMITS), printed as \"\u00b1 X % + 0.0005 ohm\".\n# Total limit for each row: \u00b1(X % of R + 0.0005 ohm). The percent term is stored as min = -X, max = X; the additive\n# 0.0005 ohm is stored once in perf_offset_ohm (the printed \"+\" is one-sided, so it is max only).\n# The DS gives no end-of-life guarantee outside these conditions; typical performance is better (DS p.3 note).\nunchecked  = \"curve value; used by calc.rated_power\""
@@ -175,7 +157,6 @@ state = "HUMAN_VERIFIED"
 hash = "d61fe9b7a6fcc719ada3853cf73b478cb7c5a3d1820d1ffcfdaa3f41a9d3f969"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row d61fe9b7a6fc"
 stamp_hash = "d61fe9b7a6fcc719ada3853cf73b478cb7c5a3d1820d1ffcfdaa3f41a9d3f969"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 stamped_toml = "[param.perf_offset_ohm]\nname       = \"Performance test limit, additive term (all PERFORMANCE rows)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -0.0005\nmax        = 0.0005\nunit       = \"ohm\"\nconditions = \"Added to the percent term of every PERFORMANCE row: total limit \u00b1(X % of R + 0.0005 ohm)\"\ncite       = \"DS p.3, PERFORMANCE, TEST LIMITS column, '+ 0.0005 ohm' (all rows)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review 2ee8a9067539 row d61fe9b7a6fc\"\nnote       = \"Printed '\u00b1 X % + 0.0005 \u03a9' with no brackets. Stored symmetric, \u00b1(X % of R + 0.0005 ohm): the conservative worst-case reading (a one-sided +0.0005 would understate the low side). Open item: confirm the reading with Vishay.\""
@@ -183,56 +164,48 @@ stamped_toml = "[param.perf_offset_ohm]\nname       = \"Performance test limit, 
 [row.perf_thermal_shock]
 state = "NEW"
 hash = "8a2f2315dc27bc8813cefb5019e619edf3d4f3d1f1fbf65cc6546ba554a4ff22"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_short_time_overload]
 state = "NEW"
 hash = "ac3cdd160397175a939ba9d7db644e724e6b4d4a2447c2466de66727795647dd"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_low_temp_operation]
 state = "NEW"
 hash = "38bcf9005abb1b66bd788e250768a62180518f840d086f3677dd60bddc66099e"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_high_temp_exposure]
 state = "NEW"
 hash = "c0eee33edb5afc77d0492ef05c1c4ba95dc3048a2da5ca21d73ca85e813d182c"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_bias_humidity]
 state = "NEW"
 hash = "ffddee5ce52c1daf1975f46d5f68ce80034ae720c7eaebf44fadbb17662d9f98"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_mechanical_shock]
 state = "NEW"
 hash = "8b2d92066da05f7f707b8521c0fd4297c11ea6eaa43491075a3645249ceac2e3"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_vibration]
 state = "NEW"
 hash = "6d0acabde054927397aef5ae8d6ce0e20bc8fc3c9968e9c6f55437bcae636476"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_load_life]
 state = "NEW"
 hash = "73ea94ab5ca73e50f329afe10506eaf5392ff85e0582ea0b41f096d911f2f54a"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
@@ -241,7 +214,6 @@ state = "MACHINE_CHECKED"
 hash = "ae3f0c3e1266e83118d5dce72a74f3c7c2591792a5b0510f0c4c67b1afd25af1"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "ae3f0c3e1266e83118d5dce72a74f3c7c2591792a5b0510f0c4c67b1afd25af1"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 3
 pdf_page = 3
@@ -250,7 +222,6 @@ stamped_toml = "[param.perf_solder_heat]\nname       = \"Resistance change, resi
 [row.perf_moisture]
 state = "NEW"
 hash = "c8a175ebb26c87bcc0a58bba719f5715aca5a85cfaa768540ea3c80c1f70f8cb"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
@@ -259,7 +230,6 @@ state = "MACHINE_CHECKED"
 hash = "f9fbcbd77ab01338ce28ee0ef93a4aeac50cc7a4f12fe5e2d73ea16c0f6bd005"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "f9fbcbd77ab01338ce28ee0ef93a4aeac50cc7a4f12fe5e2d73ea16c0f6bd005"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -270,7 +240,6 @@ state = "MACHINE_CHECKED"
 hash = "da2e0ec6466903512ef5f930e108e0bc532db2f528b799b91c32408969bf7b64"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "da2e0ec6466903512ef5f930e108e0bc532db2f528b799b91c32408969bf7b64"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -281,7 +250,6 @@ state = "MACHINE_CHECKED"
 hash = "a5bde6636743a40fffe84be7f9752e12a7bb13ddb7b4dfe511c94bd3b68d26b8"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "a5bde6636743a40fffe84be7f9752e12a7bb13ddb7b4dfe511c94bd3b68d26b8"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -292,7 +260,6 @@ state = "MACHINE_CHECKED"
 hash = "fb81c7cc87aaac24c2927b2127ec5a08b5eadff305db7ae9cc50467c460478f3"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "fb81c7cc87aaac24c2927b2127ec5a08b5eadff305db7ae9cc50467c460478f3"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -303,7 +270,6 @@ state = "MACHINE_CHECKED"
 hash = "09d0984b486f861399ec21f2302a69819a04dd53d89c84e3d7d92944ea28ba4f"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "09d0984b486f861399ec21f2302a69819a04dd53d89c84e3d7d92944ea28ba4f"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -314,7 +280,6 @@ state = "MACHINE_CHECKED"
 hash = "4434b815d1b2f270234e68a3652557d79a67919e252304267c1ca701f99168c2"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "4434b815d1b2f270234e68a3652557d79a67919e252304267c1ca701f99168c2"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -325,7 +290,6 @@ state = "MACHINE_CHECKED"
 hash = "9c69c3a2113cb526b85c049ff2d198a4b315d7194ad43b950a6b2fc3cbcf9b23"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "9c69c3a2113cb526b85c049ff2d198a4b315d7194ad43b950a6b2fc3cbcf9b23"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -336,7 +300,6 @@ state = "MACHINE_CHECKED"
 hash = "68bbe78bf604f542fb4e97405a61c2eef7804cf387bf6f64ce57e36851df584d"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "68bbe78bf604f542fb4e97405a61c2eef7804cf387bf6f64ce57e36851df584d"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -347,7 +310,6 @@ state = "MACHINE_CHECKED"
 hash = "19ff2495a35585e18eaf25bef5a9cb645748b215dc0b397e4365271ed0e24c1e"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "19ff2495a35585e18eaf25bef5a9cb645748b215dc0b397e4365271ed0e24c1e"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -358,7 +320,6 @@ state = "MACHINE_CHECKED"
 hash = "df9631811ebbfec6cfe3fcf17d069e033da1f5f7eecffdc6e18c7027e82256a2"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "df9631811ebbfec6cfe3fcf17d069e033da1f5f7eecffdc6e18c7027e82256a2"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -369,7 +330,6 @@ state = "MACHINE_CHECKED"
 hash = "b94367124c4ec1cb31296ab16c92eff851e2a917fe7271e00cb74258ae6bf07c"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "b94367124c4ec1cb31296ab16c92eff851e2a917fe7271e00cb74258ae6bf07c"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -380,7 +340,6 @@ state = "MACHINE_CHECKED"
 hash = "a97da54853d608cccb8c56de1aea392acb7c6d0f141f3fbbcaa4f6dfc9842111"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "a97da54853d608cccb8c56de1aea392acb7c6d0f141f3fbbcaa4f6dfc9842111"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -391,7 +350,6 @@ state = "MACHINE_CHECKED"
 hash = "4e4f7037a292573ede89a5881f31b79f18a8ac266a1e27ab3c2fce92a8a18f7a"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "4e4f7037a292573ede89a5881f31b79f18a8ac266a1e27ab3c2fce92a8a18f7a"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 2
 pdf_page = 2
@@ -402,7 +360,6 @@ state = "MACHINE_CHECKED"
 hash = "ffed09cfe47e7d996edaf1ce0d384f4d07de658bad413032d08a517862b0e4bf"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "ffed09cfe47e7d996edaf1ce0d384f4d07de658bad413032d08a517862b0e4bf"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 baseline = true
 printed_page = 1
 pdf_page = 1

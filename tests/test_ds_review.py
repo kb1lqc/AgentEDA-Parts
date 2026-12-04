@@ -224,7 +224,8 @@ class TestRecords(Base):
         self.run_r()
         self.assertEqual(ct.read_bytes(), before)
         inp = self.ledger()["inputs"]
-        self.assertEqual(inp["pdf_sha256"], hashlib.sha256(self.PDF).hexdigest())
+        self.assertNotIn("pdf_sha256", inp)  # the ledger records no PDF hash; the PDF decides no state
+        self.assertEqual(inp["sheets"], ["x.pdf"])
         self.assertEqual(inp["component_sha256"], hashlib.sha256(before).hexdigest())
         for k, r in self.rows().items():
             if r.get("image"):
@@ -750,8 +751,8 @@ class TestStates(unittest.TestCase):
     H, P = "a" * 64, "b" * 64
 
     def state(self, stamp, h=None, P=None):
-        h, P = h or self.H, P or self.P
-        return R.ledger_state(h, stamp, P, {}, lambda: (h, "", True))["state"]
+        h = h or self.H
+        return R.ledger_state(h, stamp, {}, lambda: (h, "", True))["state"]
 
     def human(self, row=None, pdf=None):
         return "human:alice 2026-11-20 page-image ds_review %s row %s" % ((pdf or self.P)[:12], (row or self.H)[:12])
@@ -872,7 +873,7 @@ class PinBase(Pins, Base):
         return hashlib.sha256(json.dumps(pins, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
     def pinout_stamp(self, pins=None, pdf=None, who="alice"):
-        sha = pdf or self.ledger()["inputs"]["pdf_sha256"]
+        sha = pdf or hashlib.sha256(self.PDF).hexdigest()
         return "human:%s 2026-11-20 page-image pinout %s pins %s" % (who, sha[:12], (pins or self.pins_hash())[:12])
 
     def put_stamp(self, stamp):
@@ -891,7 +892,7 @@ class TestPinout(PinBase):
         self.assertEqual(p["hash"], self.pins_hash())
         self.assertEqual(p["state"], "NEW")
         self.assertNotIn("image", p)  # the images are [[pinout.page]] entries
-        self.assertEqual(p["pdf_sha256"], self.ledger()["inputs"]["pdf_sha256"])
+        self.assertNotIn("pdf_sha256", p)  # no PDF hash in the committed ledger
         (pg,) = p["page"]
         self.assertEqual((pg["pdf_page"], pg["image"], pg["dpi"]), (4, "evidence/pinout_p4.png", 150))
         self.assertNotIn("sheet", pg)  # only when not the main file
@@ -1081,11 +1082,11 @@ class TestPinout(PinBase):
         other.write_bytes(self.PDF)
         led = self.ledger()
         led["pinout"]["page"] = [{"sheet": "other.pdf", "pdf_page": 1}]
-        led["inputs"]["sheets"]["other.pdf"] = hashlib.sha256(self.PDF).hexdigest()
+        led["inputs"]["sheets"] = ["other.pdf"]
         self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
         other.write_bytes(self.PDF + b"\n% changed\n")
         self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
-        del led["inputs"]["sheets"]["other.pdf"]  # a cited sheet the ledger does not pin
+        led["inputs"]["sheets"] = []  # a cited sheet the ledger does not list
         self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
 
     def test_human_review_reads_the_pinout_stamp(self):
