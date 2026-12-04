@@ -225,6 +225,35 @@ class Stamp(Base):
         f.write_text(self.toml() + "\n[param.broken\n")
         self.refused("X:vos", why="not valid TOML")
 
+    def main_with_verify(self, verify_body, *extra):
+        """S.main on this root with a fake tools/verify.py (python source); returns (rc, printed text)."""
+        import contextlib, io
+        (self.root / "tools").mkdir(exist_ok=True)
+        (self.root / "tools" / "verify.py").write_text(verify_body)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = S.main(["--root", str(self.root), "--who", "alice", *extra, "X:iq"])
+        return rc, buf.getvalue()
+
+    def test_regen_runs_on_the_stamped_dirs_and_replaces_the_next_line(self):
+        body = "import sys\nprint('noise')\nprint('PASS: regenerated ' + ' '.join(sys.argv[1:]))\n"
+        rc, out = self.main_with_verify(body)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("regen: PASS: regenerated --regen " + COMP, out)
+        self.assertNotIn("next:", out)
+        self.assertNotIn("noise", out)  # one verdict line, not the whole output
+
+    def test_regen_failure_exits_2_with_the_rerun_line_and_stamps_stay(self):
+        rc, out = self.main_with_verify("import sys\nprint('FAIL: lib.check')\nsys.exit(1)\n")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("regen: FAIL: lib.check; stamps are written, rerun: python3 tools/verify.py --regen " + COMP, out)
+        self.assertRegex(self.toml(), r'verified = "human:alice [^"]+ row ')
+
+    def test_no_regen_flag_keeps_the_next_line(self):
+        rc, out = self.main_with_verify("raise SystemExit('must not run')\n", "--no-regen")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("next: python3 tools/verify.py --regen " + COMP, out)
+
 
 class StampPinout(PinBase):
     """`<Value>:pinout` (docs/spec/review-view.md "Pinout stamp"): same refusals as a row."""
