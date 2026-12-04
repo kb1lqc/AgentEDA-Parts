@@ -17,7 +17,9 @@ against the datasheet. All or nothing; refused: unknown component or key, unread
 that does not matter (REFERENCE), or CLAUDECODE set (an agent's shell) without --approved-in-claude-code (the person approved
 the exact command at Claude Code's permission prompt; the stamp line then ends with a comment saying so). Line endings and a comment on a replaced
 verified line are kept.
-Exit 0 = written, 1 = refused. Then run tools/verify.py --regen on the part (it re-pins the stamp in review.toml).
+Exit 0 = written and regenerated, 1 = refused, 2 = written but the regeneration failed. After writing, this tool runs
+`tools/verify.py --regen <the stamped component dirs>` itself: it re-pins the stamp in review.toml and rewrites the README,
+so the stamp PR does not fail CI's lib.readme staleness check. --no-regen skips it (then run the line it prints).
 """
 
 import argparse
@@ -267,12 +269,21 @@ def stamp(root, who, refs, today=None, approved=False):
     return 0, out
 
 
+def regen(root, dirs, runner=subprocess.run):
+    """(exit code, one printed line): `tools/verify.py --regen <dirs>` run from root; its PASS or FAIL line, cut to 300 characters."""
+    p = runner([sys.executable, "tools/verify.py", "--regen", *dirs], cwd=root, capture_output=True, text=True)
+    lines = [ln for ln in (p.stdout or "").splitlines() if ln.strip()]
+    first = next((ln for ln in lines if ln.startswith(("PASS", "FAIL"))), lines[0] if lines else "(no output)")
+    return p.returncode, "regen: " + (first if len(first) <= 300 else first[:297] + "...")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="tools/stamp.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("refs", nargs="*", metavar="Value:key", help="row to stamp: component directory name and param key")
     ap.add_argument("--who", metavar="GITHUB_LOGIN", help="your GitHub login (default: gh api user --jq .login)")
     ap.add_argument("--from", dest="from_file", metavar="FILE", help="file with one Value:key per line (# comments ok)")
     ap.add_argument("--root", default=Path(__file__).resolve().parent.parent, help="library repo root (default: this repo)")
+    ap.add_argument("--no-regen", action="store_true", help="do not run tools/verify.py --regen on the stamped components")
     ap.add_argument("--approved-in-claude-code", action="store_true",
                     help="inside Claude Code only: set by the command the person approved at the permission prompt")
     a = ap.parse_args(argv)
@@ -285,7 +296,13 @@ def main(argv=None):
         if why:
             print(f"refused: no --who and {why}")
             return 1
-    rc, lines = stamp(Path(a.root).resolve(), who, read_refs(a.refs, a.from_file), approved=a.approved_in_claude_code)
+    root = Path(a.root).resolve()
+    rc, lines = stamp(root, who, read_refs(a.refs, a.from_file), approved=a.approved_in_claude_code)
+    if rc == 0 and not a.no_regen and (root / "tools" / "verify.py").is_file() and lines and lines[-1].startswith("next: "):
+        dirs = lines.pop().split()[4:]  # "next: python3 tools/verify.py --regen <dirs>"
+        rrc, line = regen(root, dirs)
+        lines.append(line if rrc == 0 else line + "; stamps are written, rerun: python3 tools/verify.py --regen " + " ".join(dirs))
+        rc = 0 if rrc == 0 else 2
     print("\n".join(lines))
     return rc
 
