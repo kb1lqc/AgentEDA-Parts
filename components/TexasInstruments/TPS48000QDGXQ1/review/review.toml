@@ -4,17 +4,15 @@
 datasheet_url = "https://www.ti.com/lit/ds/symlink/tps4800-q1.pdf"
 datasheet_file = "docs/datasheets/tps4800-q1.pdf"
 datasheet_rev = "SLUSEZ1B Rev. B"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 component_sha256 = "e2bfeaa06a3a6b6c11161ad7720d1f2cb6a18db52131dc06894573520fc46e7c"
 backfill = "git blame"
-sheets = { "tps4800-q1.pdf" = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839" }
+sheets = ["tps4800-q1.pdf"]
 
 [pinout]
 state = "HUMAN_VERIFIED"
 hash = "285bf2bbd55af7b02edd7de70d370f90b0d912cf6dee6e76b4decfd7078326e0"
 stamp = "human:kb1lqc 2026-11-26 page-image pinout f4566ecc335e pins 285bf2bbd55a"
 stamp_hash = "285bf2bbd55af7b02edd7de70d370f90b0d912cf6dee6e76b4decfd7078326e0"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 
 [[pinout.page]]
 pdf_page = 3
@@ -27,7 +25,6 @@ state = "HUMAN_VERIFIED"
 hash = "bb80c25725b183a10701a4e34bd41c697c9d4cf786b8667212a595899712bd2b"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row bb80c25725b1"
 stamp_hash = "bb80c25725b183a10701a4e34bd41c697c9d4cf786b8667212a595899712bd2b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_vs_cs_gnd]\nname       = \"VS, CS+, CS- voltage to GND\"\nsymbol     = \"VS, CS+, CS-\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -65\nmax        = 100\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to GND\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, VS, CS+, CS- to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row bb80c25725b1\"\nnote       = \"Reference GND from the row title ('to GND'). Pin-pair rows (CS+ to CS-) are a separate row below.\"\ncheck_pins = [\"VS\", \"CS+\", \"CS-\"]"
@@ -37,7 +34,6 @@ state = "HUMAN_VERIFIED"
 hash = "d97ed9e284c2829a147e46f28074d63be1771783dce032e8e417b7ea2a6355a1"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d97ed9e284c2"
 stamp_hash = "d97ed9e284c2829a147e46f28074d63be1771783dce032e8e417b7ea2a6355a1"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_src_gnd]\nname       = \"SRC voltage to GND\"\nsymbol     = \"SRC\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -65\nmax        = 100\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to GND\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, SRC to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d97ed9e284c2\"\nnote       = \"Reference GND from the row title ('to GND').\"\nunchecked  = \"SRC is the external FET source node; its voltage is set by the external MOSFET and load; owner: module\""
@@ -47,7 +43,6 @@ state = "HUMAN_VERIFIED"
 hash = "9fd02675c735dc993a9ce3b24c1230c32990352f5eb60ab1ae9b3c24dace489c"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 9fd02675c735"
 stamp_hash = "9fd02675c735dc993a9ce3b24c1230c32990352f5eb60ab1ae9b3c24dace489c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_gate_bst_src]\nname       = \"PU, PD, BST voltage to SRC\"\nsymbol     = \"PU, PD, BST\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -0.3\nmax        = 19\nmin_ref    = \"SRC\"\nmax_ref    = \"SRC\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to SRC\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, PU, PD, BST to SRC\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 9fd02675c735\"\nnote       = \"Reference SRC from the row title ('to SRC'). The DS prints the same -0.3 V to 19 V for each of the three pins.\"\nunchecked  = \"PU, PD and BST are driven by the part (gate driver and charge pump); owner: module\""
@@ -57,7 +52,6 @@ state = "HUMAN_VERIFIED"
 hash = "a105d120499575ec3dda46c409cafa1f09f02a7bcd21c511815e2f0b76143886"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a105d1204995"
 stamp_hash = "a105d120499575ec3dda46c409cafa1f09f02a7bcd21c511815e2f0b76143886"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_iscp_tmr_scp_test]\nname       = \"ISCP, TMR, SCP_TEST voltage to GND\"\nsymbol     = \"ISCP, TMR, SCP_TEST\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -0.3\nmax        = 5.5\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to GND\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, ISCP, TMR, SCP_TEST to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a105d1204995\"\nnote       = \"Reference GND from the row title ('to GND'). SCP_TEST is checked; ISCP and TMR are not (below).\"\ncheck_pins = [\"SCP_TEST\"]\nunchecked  = \"ISCP and TMR voltages are set by the internal sources and the external RISCP / CTMR components (an external ISCP bias, if used, must stay <= 3 V: rec_iscp_bias); owner: module\""
@@ -67,7 +61,6 @@ state = "HUMAN_VERIFIED"
 hash = "4cda5660f884ee948f3813d61521c9ccaeeeb0f76ecc9d099e0c09c5e0ca331b"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 4cda5660f884"
 stamp_hash = "4cda5660f884ee948f3813d61521c9ccaeeeb0f76ecc9d099e0c09c5e0ca331b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_input_vs_pos]\nname       = \"EN/UVLO, OV, INP, CS_SEL voltage (V(VS) > 0 V)\"\nsymbol     = \"EN/UVLO, OV, INP, CS_SEL\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -1\nmax        = 70\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"V(VS) > 0 V\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) > 0 V\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 4cda5660f884\"\nnote       = \"Reference GND from the row title (the DS prints the range to GND only for VS > 0). The second row below is the VS <= 0 V case. The DS has no rec-op row for OV (EN/UVLO, INP, CS_SEL have 0-65 V, rec_en_inp_cs_sel); OV usually shares their divider, so 65 V is the practical module bound.\"\ncheck_pins = [\"EN/UVLO\", \"OV\", \"INP\", \"CS_SEL\"]"
@@ -77,7 +70,6 @@ state = "HUMAN_VERIFIED"
 hash = "24eb3f4c39886e1edf1047fa96133847ab18cc178967b0a693adc722c491d45f"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 24eb3f4c3988"
 stamp_hash = "24eb3f4c39886e1edf1047fa96133847ab18cc178967b0a693adc722c491d45f"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_input_vs_neg]\nname       = \"EN/UVLO, OV, INP, CS_SEL voltage (V(VS) <= 0 V)\"\nsymbol     = \"EN/UVLO, OV, INP, CS_SEL\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = 0\nmin_ref    = \"VS\"\nmax        = 70\nmax_ref    = \"VS\"\nunit       = \"V\"\nconditions = \"V(VS) <= 0 V\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) <= 0 V (V(VS) to (70 + V(VS)))\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 24eb3f4c3988\"\nnote       = \"Printed as V(VS) (MIN) and (70 + V(VS)) (MAX): min = 0 V and max = 70 V, both relative to VS (min_ref/max_ref = VS). Rail-relative row (Defaults table).\"\nunchecked  = \"Reverse-polarity condition (V(VS) <= 0 V) is not the normal operating point; the module must keep the input pins within V(VS)..V(VS)+70 V; owner: module\""
@@ -87,7 +79,6 @@ state = "HUMAN_VERIFIED"
 hash = "dc7bff64c9dc01bdd91d8c96eb91129a39726b875b3ad600f0d51e110754b806"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row dc7bff64c9dc"
 stamp_hash = "dc7bff64c9dc01bdd91d8c96eb91129a39726b875b3ad600f0d51e110754b806"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_cs_pair]\nname       = \"CS+ to CS- voltage\"\nsymbol     = \"CS+ - CS-\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -1\nmax        = 100\nmin_ref    = \"CS-\"\nmax_ref    = \"CS-\"\nunit       = \"V\"\nconditions = \"Absolute maximum, pin pair\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, CS+ to CS-\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row dc7bff64c9dc\"\nnote       = \"Pin-pair row: the second pin (CS-) is the reference (Defaults table). Checked on the CS+ net. Zener checks each net range independently: declare CS+ and CS- with a correlated (tight) tolerance, or the real mV drop shows as a large worst-case difference (open item).\"\ncheck_pins = [\"CS+\"]"
@@ -97,7 +88,6 @@ state = "HUMAN_VERIFIED"
 hash = "500ea2de802507bb0e15bcad8957ecbd6b0e51201e0f3affa1e19258ca5adee7"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 500ea2de8025"
 stamp_hash = "500ea2de802507bb0e15bcad8957ecbd6b0e51201e0f3affa1e19258ca5adee7"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_flt_gnd]\nname       = \"FLT, FLT_GD voltage to GND\"\nsymbol     = \"FLT, FLT_GD\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -1\nmax        = 20\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to GND\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, FLT, FLT_GD to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 500ea2de8025\"\nnote       = \"Reference GND from the row title. Open drain: the high level is set by the circuit's pull-up rail, so both pins are checked.\"\ncheck_pins = [\"FLT\", \"FLT_GD\"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)"
@@ -107,7 +97,6 @@ state = "HUMAN_VERIFIED"
 hash = "a130a04b9198cd0856ba82e7e0ee0f916867c3e7f582254e848ff9ea3a110fb6"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a130a04b9198"
 stamp_hash = "a130a04b9198cd0856ba82e7e0ee0f916867c3e7f582254e848ff9ea3a110fb6"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_i_flt_sink]\nname       = \"FLT sink current\"\nsymbol     = \"I(FLT)\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmax        = 10\nunit       = \"mA\"\nconditions = \"\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(FLT)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a130a04b9198\"\nnote       = \"Printed MAX only (no MIN column value). A sink-current rating, not a voltage.\"\nunchecked  = \"Current rating, not a voltage check; module must keep V(pull-up) / R(pull-up) < 10 mA; owner: module\""
@@ -117,7 +106,6 @@ state = "HUMAN_VERIFIED"
 hash = "33bc6ad85fe25ca24f2d8acfbed9b4fcbf4860bcbc9255e9d8998716df7ffd8e"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 33bc6ad85fe2"
 stamp_hash = "33bc6ad85fe25ca24f2d8acfbed9b4fcbf4860bcbc9255e9d8998716df7ffd8e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_i_cs_1ms]\nname       = \"CS+, CS- current, 1 ms\"\nsymbol     = \"I(CS+), I(CS-)\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -100\nmax        = 100\nunit       = \"mA\"\nconditions = \"1 ms\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(CS+), I(CS-), 1 msec\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 33bc6ad85fe2\"\nnote       = \"Printed MIN -100 and MAX 100 mA. Stored numerically (min <= max). Current rating, not a voltage.\"\nunchecked  = \"Current rating over 1 ms, not a voltage check; owner: module\""
@@ -127,7 +115,6 @@ state = "HUMAN_VERIFIED"
 hash = "fe1ff0a636e50572ed3b385fc5bc846a2ea639b05870cba5546c5551168f0e47"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row fe1ff0a636e5"
 stamp_hash = "fe1ff0a636e50572ed3b385fc5bc846a2ea639b05870cba5546c5551168f0e47"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.abs_gate_out_gnd]\nname       = \"PU, PD, G2, BST voltage to GND\"\nsymbol     = \"PU, PD, G2, BST\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -65\nmax        = 112\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Absolute maximum, referenced to GND\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Output Pins, PU, PD, G2, BST to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row fe1ff0a636e5\"\nnote       = \"The DS prints G2 in this row; G2 is not in the DGX pin table (Table 4-1). Stored as printed; G2 is not a pin of this package.\"\nunchecked  = \"PU, PD and BST are driven by the part (see abs_gate_bst_src); owner: module\""
@@ -137,7 +124,6 @@ state = "HUMAN_VERIFIED"
 hash = "af8d2f84af063b00325156924e46b91d8d1bc2e150017d57c9b706bcd3793f6e"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row af8d2f84af06"
 stamp_hash = "af8d2f84af063b00325156924e46b91d8d1bc2e150017d57c9b706bcd3793f6e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.tj_abs]\nname       = \"Operating junction temperature, Tj (absolute maximum)\"\nsymbol     = \"Tj\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -40\nmax        = 150\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Operating junction temperature, Tj\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row af8d2f84af06\"\nnote       = \"Junction temperature, not ambient. TJ = TA + P x RthJA (RthJA DS p.6, 92.3 degC/W). The module must check the dissipation.\"\nunchecked  = \"TJ rating; needs dissipation; owner: module\""
@@ -147,7 +133,6 @@ state = "HUMAN_VERIFIED"
 hash = "83b1804835be7ba3027f6dcb205c6fead41e082fe0b564d9926284380330f724"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 83b1804835be"
 stamp_hash = "83b1804835be7ba3027f6dcb205c6fead41e082fe0b564d9926284380330f724"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.tstg_abs]\nname       = \"Storage temperature, Tstg\"\nsymbol     = \"Tstg\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -55\nmax        = 150\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.5, 5.1 Absolute Maximum Ratings, Storage temperature, Tstg\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 83b1804835be\"\nunchecked  = \"Storage temperature; owner: assembly\""
@@ -157,7 +142,6 @@ state = "HUMAN_VERIFIED"
 hash = "2b58c0662630c404bd3c9f7253c87eb6c654ef84d9c7b668bbf1ace644e9cd35"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 2b58c0662630"
 stamp_hash = "2b58c0662630c404bd3c9f7253c87eb6c654ef84d9c7b668bbf1ace644e9cd35"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.esd_hbm]\nname       = \"ESD, human body model\"\nsymbol     = \"V(ESD) HBM\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -2000\nmax        = 2000\nunit       = \"V\"\nconditions = \"HBM per AEC Q100-002\"\ncite       = \"DS p.5, 5.2 ESD Ratings, Human body model (HBM), per AEC Q100-002\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 2b58c0662630\"\nnote       = \"Printed +/-2000 V; min = -2000, max = 2000 (Defaults table, +/- limit).\"\nunchecked  = \"ESD rating; owner: assembly\""
@@ -167,7 +151,6 @@ state = "HUMAN_VERIFIED"
 hash = "1050eb3e3806e9d826373c7be33af69898300fa5d79175da266db5ad8a3e8904"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 1050eb3e3806"
 stamp_hash = "1050eb3e3806e9d826373c7be33af69898300fa5d79175da266db5ad8a3e8904"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.esd_cdm_corner]\nname       = \"ESD, charged device model, corner pins\"\nsymbol     = \"V(ESD) CDM\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -750\nmax        = 750\nunit       = \"V\"\nconditions = \"CDM per AEC Q100-011, corner pins EN/UVLO, VS, SCP_TEST\"\ncite       = \"DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Corner pins (EN/UVLO, VS, SCP_TEST)\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 1050eb3e3806\"\nnote       = \"Printed +/-750 V; min = -750, max = 750.\"\nunchecked  = \"ESD rating; owner: assembly\""
@@ -177,7 +160,6 @@ state = "HUMAN_VERIFIED"
 hash = "7165fd719ac2160a65069beca81bbb377d342f8b828365b5f6220cac344221f6"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 7165fd719ac2"
 stamp_hash = "7165fd719ac2160a65069beca81bbb377d342f8b828365b5f6220cac344221f6"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.esd_cdm_other]\nname       = \"ESD, charged device model, other pins\"\nsymbol     = \"V(ESD) CDM\"\nkind       = \"abs_max\"\nscope      = \"na\"\nmin        = -500\nmax        = 500\nunit       = \"V\"\nconditions = \"CDM per AEC Q100-011, other pins\"\ncite       = \"DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Other pins\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 7165fd719ac2\"\nnote       = \"Printed +/-500 V; min = -500, max = 500.\"\nunchecked  = \"ESD rating; owner: assembly\""
@@ -187,7 +169,6 @@ state = "HUMAN_VERIFIED"
 hash = "adfafd30424dacd37d0436ebccca5c1c4230c49291673a4874ebccb292fbfe8e"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row adfafd30424d"
 stamp_hash = "adfafd30424dacd37d0436ebccca5c1c4230c49291673a4874ebccb292fbfe8e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.rec_vs]\nname       = \"VS voltage to GND, operating\"\nsymbol     = \"VS\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = 3.5\nmax        = 95\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Recommended operating, to GND\"\ncite       = \"DS p.5, 5.3 Recommended Operating Conditions, Input Pins, VS to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row adfafd30424d\"\nnote       = \"Same span as the electrical row vs_op (DS p.6, 5.5 Supply voltage, VS 3.5 to 95 V). Checked here once.\"\ncheck_pins = [\"VS\"]"
@@ -197,7 +178,6 @@ state = "HUMAN_VERIFIED"
 hash = "3126844efdd78fbb9b241a522a8c61ce73bb0a3c14b0ae04446778eb3d9d5ee5"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 3126844efdd7"
 stamp_hash = "3126844efdd78fbb9b241a522a8c61ce73bb0a3c14b0ae04446778eb3d9d5ee5"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.rec_vs_scp_min]\nname       = \"VS minimum for short-circuit protection\"\nsymbol     = \"VS\"\nkind       = \"rec_op\"\nscope      = \"partial\"\nmin        = 4\nmin_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Minimum voltage on the VS pin for short circuit protection\"\ncite       = \"DS p.5, 5.3 Recommended Operating Conditions, Input Pins, Minimum voltage on VS pin for Short Circuit Protection\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 3126844efdd7\"\nnote       = \"Printed MIN only. Reference GND assumed as for the VS row (the DS gives none here). Scope partial (waivable): applies only with short-circuit protection in use; below 4 V the part still operates per rec_vs (3.5 V). A module that disables SCP (CS+, CS-, VS tied; ISCP and TMR to GND, DS p.4 Table 4-1) waives it with waive_rec_vs_scp_min.\"\ncheck_pins = [\"VS\"]"
@@ -205,7 +185,6 @@ stamped_toml = "[param.rec_vs_scp_min]\nname       = \"VS minimum for short-circ
 [row.rec_iscp_bias]
 state = "NEW"
 hash = "c0ff42b31ed7f4f512b129c05e2c4b0fe41311a79f9e8042b7dcd9ad1a849f05"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 17
 pdf_page = 17
 
@@ -214,7 +193,6 @@ state = "HUMAN_VERIFIED"
 hash = "848b1e834c6655ba07095228decbf3ae13059afdda81f89a94b04466b17fd70f"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 848b1e834c66"
 stamp_hash = "848b1e834c6655ba07095228decbf3ae13059afdda81f89a94b04466b17fd70f"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.rec_en_inp_cs_sel]\nname       = \"EN/UVLO, INP, CS_SEL voltage to GND, operating\"\nsymbol     = \"EN/UVLO, INP, CS_SEL\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = 0\nmax        = 65\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Recommended operating, to GND\"\ncite       = \"DS p.5, 5.3 Recommended Operating Conditions, Input Pins, EN/UVLO, INP, CS_SEL to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 848b1e834c66\"\nnote       = \"Reference GND from the row title.\"\ncheck_pins = [\"EN/UVLO\", \"INP\", \"CS_SEL\"]"
@@ -224,7 +202,6 @@ state = "HUMAN_VERIFIED"
 hash = "d8ec42ad7f9ac47565a56425face29de6042e0d3d853878032e3de4dbab13c51"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d8ec42ad7f9a"
 stamp_hash = "d8ec42ad7f9ac47565a56425face29de6042e0d3d853878032e3de4dbab13c51"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 stamped_toml = "[param.rec_flt]\nname       = \"FLT voltage to GND, operating\"\nsymbol     = \"FLT\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = 0\nmax        = 15\nmin_ref    = \"GND\"\nmax_ref    = \"GND\"\nunit       = \"V\"\nconditions = \"Recommended operating, to GND\"\ncite       = \"DS p.5, 5.3 Recommended Operating Conditions, Output Pins, FLT to GND\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d8ec42ad7f9a\"\nnote       = \"Open-drain output of the part; the pull-up rail is set by the module.\"\ncheck_pins = [\"FLT\"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)"
@@ -232,7 +209,6 @@ stamped_toml = "[param.rec_flt]\nname       = \"FLT voltage to GND, operating\"\
 [row.rec_cap_vs_src]
 state = "NEW"
 hash = "75eeabbae68e5bde8c2be869cc3cedc02f68130dc5c65d7e52c61607e4b63fdc"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 
@@ -241,7 +217,6 @@ state = "MACHINE_CHECKED"
 hash = "f63c6fcd8d3cb181a517b6da28aff0adc4a09610b86786cade875367b22a00a0"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "f63c6fcd8d3cb181a517b6da28aff0adc4a09610b86786cade875367b22a00a0"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 5
 pdf_page = 5
@@ -250,7 +225,6 @@ stamped_toml = "[param.rec_cap_bst_src]\nname       = \"External capacitor, BST 
 [row.rec_tj]
 state = "NEW"
 hash = "5a1bf6925eec21531418d8ffeb443c6d0ed650adf92c413cea68c3e773f5a2ba"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 5
 pdf_page = 5
 
@@ -259,7 +233,6 @@ state = "MACHINE_CHECKED"
 hash = "7d81a34b5bc946827bd8dd57c07a365cc155622c40f832cdbc337bc134cdac6a"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "7d81a34b5bc946827bd8dd57c07a365cc155622c40f832cdbc337bc134cdac6a"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 stamped_toml = "[param.ta_grade_1]\nname       = \"Operating ambient temperature range, grade 1\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = -40\nmax        = 125\nunit       = \"degC\"\nconditions = \"Device temperature grade 1, ambient operating temperature range\"\ncite       = \"DS p.1, Features, AEC-Q100 bullet 'Device temperature grade 1: -40 degC to +125 degC ambient operating temperature range'\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"From a Features bullet, not a table row. The only ambient range printed; the grade is AEC-Q100 grade 1. Checked through the ambient config.\"\ncheck_ambient = true"
 
@@ -268,7 +241,6 @@ state = "MACHINE_CHECKED"
 hash = "171d21a6bde3938c6cc277f4996cac7870433fe8e315f9282855309df2d399af"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "171d21a6bde3938c6cc277f4996cac7870433fe8e315f9282855309df2d399af"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -279,7 +251,6 @@ state = "HUMAN_VERIFIED"
 hash = "68f5bfc836c6c2c9f53d2b50880db8e1c081bec3b7b37d77bfc7d0b8e88f0afd"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 68f5bfc836c6"
 stamp_hash = "68f5bfc836c6c2c9f53d2b50880db8e1c081bec3b7b37d77bfc7d0b8e88f0afd"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 stamped_toml = "[param.rth_jc_top]\nname       = \"Junction-to-case (top) thermal resistance\"\nsymbol     = \"RthJC(top)\"\nkind       = \"thermal\"\nscope      = \"na\"\ntyp        = 28.6\nunit       = \"degC/W\"\nconditions = \"DGX, 19 pins\"\ncite       = \"DS p.6, 5.4 Thermal Information, RthJC(top), DGX 19 PINS\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 68f5bfc836c6\"\nnote       = \"Single printed value; typ only.\""
@@ -287,42 +258,36 @@ stamped_toml = "[param.rth_jc_top]\nname       = \"Junction-to-case (top) therma
 [row.rth_jb]
 state = "NEW"
 hash = "d65d70acf0521e9a765f0db98cf3c738c96d7615de38b9e2abc7bb58686bc674"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.psi_jt]
 state = "NEW"
 hash = "1e802c684b1ef1e904352976a8a4cad85f1f543870f3dda71ad6c81345407a2d"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.psi_jb]
 state = "NEW"
 hash = "9ec0d9e05484602d01d8b83406bfb7e44e9ed02a84718d7055debb75177e8404"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.vs_op]
 state = "NEW"
 hash = "7261d6b5dc91fad4bf9729ce7f1dda7a3a5d70ff20c70dd92951a74c9c3f4153"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.vs_porr]
 state = "NEW"
 hash = "dfd641500303a1f181418962131a86026180cffc23ecdfd24a3da2904770e480"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.vs_porf]
 state = "NEW"
 hash = "6fed674ed7a58622d4862df7f6796787f5d1ab471c50dec299dc10d703d8e8b3"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -331,7 +296,6 @@ state = "MACHINE_CHECKED"
 hash = "c40fad5948d3c4188711d1bc52a5be02b16f6d7238967ba5c1b664c8ec5bb79a"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "c40fad5948d3c4188711d1bc52a5be02b16f6d7238967ba5c1b664c8ec5bb79a"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -340,7 +304,6 @@ stamped_toml = "[param.i_gnd_full]\nname       = \"Total system quiescent curren
 [row.i_gnd_m40_85]
 state = "NEW"
 hash = "f049570c83c132a02e679f8573e7965c967b5c9a796fca8eccfc1b00703a60cd"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -349,7 +312,6 @@ state = "MACHINE_CHECKED"
 hash = "5ea8eb1de1344f92c7aad256a31a05e6f1ec9e358b0162ad0065d412f08a62bb"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "5ea8eb1de1344f92c7aad256a31a05e6f1ec9e358b0162ad0065d412f08a62bb"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -358,7 +320,6 @@ stamped_toml = "[param.i_shdn]\nname       = \"Shutdown supply current, I(GND)\"
 [row.i_rev]
 state = "NEW"
 hash = "8da22bc2e19e6e8fdf7ac96ac77565f714743f61ba3b48fdacf890284eb6c4a3"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -367,7 +328,6 @@ state = "HUMAN_VERIFIED"
 hash = "ff24a9526c3412eae481448817be75f61e554f4172278e0731a9d20a9adf907f"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row ff24a9526c34"
 stamp_hash = "ff24a9526c3412eae481448817be75f61e554f4172278e0731a9d20a9adf907f"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 stamped_toml = "[param.v_uvlor]\nname       = \"UVLO threshold voltage, rising (EN/UVLO)\"\nsymbol     = \"V(UVLOR)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 1.17\ntyp        = 1.23\nmax        = 1.29\nunit       = \"V\"\nconditions = \"\"\ncite       = \"DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOR)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row ff24a9526c34\""
@@ -377,7 +337,6 @@ state = "MACHINE_CHECKED"
 hash = "724cdba06af38498242766fb9995cd64a40447b8d1dc9c1df3a167aee9ca153f"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "724cdba06af38498242766fb9995cd64a40447b8d1dc9c1df3a167aee9ca153f"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -386,14 +345,12 @@ stamped_toml = "[param.v_uvlof]\nname       = \"UVLO threshold voltage, falling 
 [row.v_enr]
 state = "NEW"
 hash = "c131f38508aad6218b7843058eeccd0f5f14a29719dbe266ae2321010ed8ec2d"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.v_enf]
 state = "NEW"
 hash = "5642dfa177cec4a3e22af0f90735502605b650b0f4edb98a6c399ea52c9a02f3"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -402,7 +359,6 @@ state = "MACHINE_CHECKED"
 hash = "846804f4674a7d7bb85c25bc5c1e4bf58a1e871b6ec63f923b8b367193fa400b"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "846804f4674a7d7bb85c25bc5c1e4bf58a1e871b6ec63f923b8b367193fa400b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -413,7 +369,6 @@ state = "MACHINE_CHECKED"
 hash = "28e06e47e597a30f8d64e13b89c407586b954f46a29c9d7f8d86f6d22d630493"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "28e06e47e597a30f8d64e13b89c407586b954f46a29c9d7f8d86f6d22d630493"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -422,14 +377,12 @@ stamped_toml = "[param.v_scp_test_h]\nname       = \"SCP test mode rising thresh
 [row.v_scp_test_l]
 state = "NEW"
 hash = "86919adf37b00c7e4a36a1d2f09647ede530db75482c6e1e89a6b24cbaf33c1c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.i_scp_test]
 state = "NEW"
 hash = "78faffbaebba0a18b2aa77dc29c4130415a684a251385f2b025f600160a9c90a"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -438,7 +391,6 @@ state = "HUMAN_VERIFIED"
 hash = "a6f71f4ee0da9af988dad409a3a7805c47165bb4134a56e5b65bfd756efb5b64"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a6f71f4ee0da"
 stamp_hash = "a6f71f4ee0da9af988dad409a3a7805c47165bb4134a56e5b65bfd756efb5b64"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 stamped_toml = "[param.v_ovr]\nname       = \"Overvoltage threshold input, rising (OV)\"\nsymbol     = \"V(OVR)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 1.17\ntyp        = 1.23\nmax        = 1.28\nunit       = \"V\"\nconditions = \"\"\ncite       = \"DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVR)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a6f71f4ee0da\"\nnote       = \"The design example text (DS p.24) uses V(OVR) = 1.225 V; that value is not in this row (see the decision log).\""
@@ -448,7 +400,6 @@ state = "MACHINE_CHECKED"
 hash = "4febcfd751d091b8dff1625459caeaf32ecf84ca757a8f162b088364cc7c866c"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "4febcfd751d091b8dff1625459caeaf32ecf84ca757a8f162b088364cc7c866c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -459,7 +410,6 @@ state = "MACHINE_CHECKED"
 hash = "d2fe5f2b7cd68b0f2cc4cc4758263c6bd2042531756602d8962a42b9a41dd58b"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "d2fe5f2b7cd68b0f2cc4cc4758263c6bd2042531756602d8962a42b9a41dd58b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -470,7 +420,6 @@ state = "HUMAN_VERIFIED"
 hash = "d487d326072baebe2f48812c1618b5521e816de5717de4abe173aae1295df80e"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d487d326072b"
 stamp_hash = "d487d326072baebe2f48812c1618b5521e816de5717de4abe173aae1295df80e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 stamped_toml = "[param.i_bst]\nname       = \"Charge pump supply current\"\nsymbol     = \"I(BST)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 100\ntyp        = 345\nmax        = 555\nunit       = \"uA\"\nconditions = \"V(BST-SRC) = 10 V, V(EN/UVLO) = 2 V\"\ncite       = \"DS p.6, 5.5 Electrical Characteristics, Charge Pump, I(BST)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d487d326072b\"\nnote       = \"Used by the bootstrap delay equation (DS p.14 eq. 1; DS p.14 text quotes 345 uA).\""
@@ -480,7 +429,6 @@ state = "HUMAN_VERIFIED"
 hash = "8c3d5234eb792d065c216ee053f848193c97a925705a6df7d3cb9d3cd665b8f1"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 8c3d5234eb79"
 stamp_hash = "8c3d5234eb792d065c216ee053f848193c97a925705a6df7d3cb9d3cd665b8f1"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 stamped_toml = "[param.v_bst_uvlor]\nname       = \"V(BST-SRC) UVLO threshold voltage, rising\"\nsymbol     = \"V(BST_UVLOR)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 7.19\ntyp        = 9\nmax        = 10.81\nunit       = \"V\"\nconditions = \"V(EN/UVLO) = 2 V\"\ncite       = \"DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST_UVLOR)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 8c3d5234eb79\"\nnote       = \"DS p.14 text: 'V(BST_UVLOR) = 10.81 V (max)' is used in eq. 1.\""
@@ -488,7 +436,6 @@ stamped_toml = "[param.v_bst_uvlor]\nname       = \"V(BST-SRC) UVLO threshold vo
 [row.v_bst_uvlof]
 state = "NEW"
 hash = "a8bff4c1469f7eb081c48d0bce100df35236dc10378bbc014d969ecaeb1d1ffe"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
@@ -497,7 +444,6 @@ state = "MACHINE_CHECKED"
 hash = "b1ecda79a649f4d4fa15be358ca3cda038f154ce0b5a3de50189996ceb8b4ea0"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "b1ecda79a649f4d4fa15be358ca3cda038f154ce0b5a3de50189996ceb8b4ea0"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -508,7 +454,6 @@ state = "MACHINE_CHECKED"
 hash = "539f6cb4ba435e47352aeb95f96ca9eef846b69138b13aad8e81e279f173c19b"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "539f6cb4ba435e47352aeb95f96ca9eef846b69138b13aad8e81e279f173c19b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 6
 pdf_page = 6
@@ -517,21 +462,18 @@ stamped_toml = "[param.v_bst_src_off]\nname       = \"Charge pump turn OFF volta
 [row.v_bst_src_3v5]
 state = "NEW"
 hash = "cf48cd0edfbb29429f00ff420cbc9d9727b860307ed90a53ff550bf20fb145c1"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 6
 pdf_page = 6
 
 [row.i_pu_peak]
 state = "NEW"
 hash = "b68880a25fe984ed52e46d405856ab0675a71b24f7d190ceaa78349e5901afc4"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.i_pd_peak]
 state = "NEW"
 hash = "b7961c6473b6df2fa3d9469e8148a510f51e3c37922549d61fbf6a38bfaf2f1b"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -540,7 +482,6 @@ state = "MACHINE_CHECKED"
 hash = "1919544fc511b9640ad7a20c481cba8f59f8a2a478184f41669ef0e9d16e956c"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "1919544fc511b9640ad7a20c481cba8f59f8a2a478184f41669ef0e9d16e956c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -551,7 +492,6 @@ state = "MACHINE_CHECKED"
 hash = "44fee0ed0e096c73947b7e147df99287fd5a5c0f0a0b8def5eb1c6821250ff64"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "44fee0ed0e096c73947b7e147df99287fd5a5c0f0a0b8def5eb1c6821250ff64"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -562,7 +502,6 @@ state = "HUMAN_VERIFIED"
 hash = "9b710edc2ec19fa8d04357917346a44b028c2df85a7cc6910e9fc4c51ac5b701"
 stamp = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 9b710edc2ec1"
 stamp_hash = "9b710edc2ec19fa8d04357917346a44b028c2df85a7cc6910e9fc4c51ac5b701"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 stamped_toml = "[param.v_scp_r140k5]\nname       = \"SCP threshold, R(ISCP) = 140.5 kohm\"\nsymbol     = \"V(SCP)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 283\ntyp        = 300\nmax        = 318\nunit       = \"mV\"\nconditions = \"R(ISCP) = 140.5 kohm\"\ncite       = \"DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 140.5 kohm\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 9b710edc2ec1\""
@@ -572,7 +511,6 @@ state = "MACHINE_CHECKED"
 hash = "9d92fd535f82a070ab011face0cc85db47becc10027f3f67e93022ece42f55da"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "9d92fd535f82a070ab011face0cc85db47becc10027f3f67e93022ece42f55da"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -583,7 +521,6 @@ state = "MACHINE_CHECKED"
 hash = "5105ba7da0ef7b5cc3c2c136cccff08c7b5ba2f7c3fa1af9508b2079e433a233"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "5105ba7da0ef7b5cc3c2c136cccff08c7b5ba2f7c3fa1af9508b2079e433a233"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -594,7 +531,6 @@ state = "MACHINE_CHECKED"
 hash = "544cb2734e2e0020961d291ec7c7d586672755c850ba22c284c567a62b6187df"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "544cb2734e2e0020961d291ec7c7d586672755c850ba22c284c567a62b6187df"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -603,35 +539,30 @@ stamped_toml = "[param.v_scp_r500]\nname       = \"SCP threshold, R(ISCP) = 500 
 [row.v_scp_r_open]
 state = "NEW"
 hash = "373dfc7067c3d8bed797bb28fe9aef110ca348db6cbba422de1f9332c1c6413c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_scp_viscp_3v]
 state = "NEW"
 hash = "6191c34efd1797934abee575f907eac5310a67d22ef1cd92ce888dedc40a5552"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_scp_viscp_1405m]
 state = "NEW"
 hash = "ae842259db76b97e7936e2781a3259292a67d601cc9efa9f49da806c7df37da3"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_scp_viscp_280m]
 state = "NEW"
 hash = "43e4989782fd71ffd6b55f72f0cfddfcee7e92378d078256a0dc253e196921d3"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_scp_viscp_105m]
 state = "NEW"
 hash = "71c4eeb920307a4115d2363009af90084195c85c24b4cad564349006d6f54355"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -640,7 +571,6 @@ state = "HUMAN_VERIFIED"
 hash = "b15c098c04bd46472f06f7bc710be88b40f31099dae05649a3ade1e3f9eeea43"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row b15c098c04bd"
 stamp_hash = "b15c098c04bd46472f06f7bc710be88b40f31099dae05649a3ade1e3f9eeea43"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 stamped_toml = "[param.i_tmr_src_cb]\nname       = \"TMR source current, circuit breaker (charge) pull-up\"\nsymbol     = \"I(TMR_SRC_CB)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 65\ntyp        = 87\nmax        = 106\nunit       = \"uA\"\nconditions = \"\"\ncite       = \"DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), I(TMR_SRC_CB)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row b15c098c04bd\"\nnote       = \"DS p.19 eq. 8 and DS p.25 design eq. 11 use I(TMR_SRC_CB). Typ 87 uA is the value eq. 11 prints (see the decision log).\""
@@ -648,14 +578,12 @@ stamped_toml = "[param.i_tmr_src_cb]\nname       = \"TMR source current, circuit
 [row.i_tmr_src_flt]
 state = "NEW"
 hash = "4fd1c12df66fb56d3585d54cd2f82f40cebba7e46f864789d4435a5c509e5006"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.i_tmr_snk]
 state = "NEW"
 hash = "43dd479c59ea1374762e233c7794fd2d74a0dccd08bf32abdf146914f11e8676"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -664,7 +592,6 @@ state = "HUMAN_VERIFIED"
 hash = "c41b4ec8cdca8e6c8191f6a92f7ba84969462fb8b5eef433bdd103a387eb9f01"
 stamp = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row c41b4ec8cdca"
 stamp_hash = "c41b4ec8cdca8e6c8191f6a92f7ba84969462fb8b5eef433bdd103a387eb9f01"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 stamped_toml = "[param.v_tmr_sc]\nname       = \"TMR input clamp level\"\nsymbol     = \"V(TMR_SC)\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = 0.87\ntyp        = 1.1\nmax        = 1.26\nunit       = \"V\"\nconditions = \"\"\ncite       = \"DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), V(TMR_SC)\"\nverified   = \"human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row c41b4ec8cdca\""
@@ -672,14 +599,12 @@ stamped_toml = "[param.v_tmr_sc]\nname       = \"TMR input clamp level\"\nsymbol
 [row.v_tmr_low]
 state = "NEW"
 hash = "e53af8577713cac82c5872d3d7e965ded7793e4c67f0ce4b6faa7aa3bc172917"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.n_ar_count]
 state = "NEW"
 hash = "da52890dba03ac34c0568f116613454a34463b4116664844223edc61559dda32"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -688,7 +613,6 @@ state = "MACHINE_CHECKED"
 hash = "95c8d80d73825eb312a4b983e8bc1976fb9a257ffc9afb2ee03fffebf3958d63"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "95c8d80d73825eb312a4b983e8bc1976fb9a257ffc9afb2ee03fffebf3958d63"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -697,7 +621,6 @@ stamped_toml = "[param.r_flt_pd]\nname       = \"FLT, FLT_GD pull-down resistanc
 [row.i_flt_leak]
 state = "NEW"
 hash = "89d58c40a8a99bd2e0a5d88a77b2bc0e694a308de4cdf27933d605f24c72eb9f"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -706,7 +629,6 @@ state = "MACHINE_CHECKED"
 hash = "116836cf6c9c433921be6e31ec3aa773b9fe8943875312e85fe57061edef3641"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "116836cf6c9c433921be6e31ec3aa773b9fe8943875312e85fe57061edef3641"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -717,7 +639,6 @@ state = "MACHINE_CHECKED"
 hash = "b283c8ef5462222572e7282e218f4f4dc2a1196d999a214534c3d60b9b86ebba"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "b283c8ef5462222572e7282e218f4f4dc2a1196d999a214534c3d60b9b86ebba"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -726,28 +647,24 @@ stamped_toml = "[param.v_inp_l]\nname       = \"INP input logic low level\"\nsym
 [row.i_inp]
 state = "NEW"
 hash = "abdb55d3fc0fca56c09b2151497fe197785691dbea31509becac4c8b7b30c326"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_cs_sel_h]
 state = "NEW"
 hash = "3e3da14acae79f8f080aa5f837fd04f30fd7f45002e0056a3dae8cee96556e9c"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.v_cs_sel_l]
 state = "NEW"
 hash = "6eb95ba59ed2ce8c27dca298455fd673884bca78f5d7d95ab5dce47a9b9661bf"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.i_cs_sel]
 state = "NEW"
 hash = "7e7b4ada0c0c920d8e64234db019068716ef8ebad5ad2adfa09c4f353f33cf99"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -756,7 +673,6 @@ state = "MACHINE_CHECKED"
 hash = "35141452a2ed03014cb888cef7f19a9e9e09dd357b39f3faf0811a2e0465bde4"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "35141452a2ed03014cb888cef7f19a9e9e09dd357b39f3faf0811a2e0465bde4"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -765,7 +681,6 @@ stamped_toml = "[param.t_pu_inp_h]\nname       = \"INP turn-ON propagation delay
 [row.t_pd_inp_l]
 state = "NEW"
 hash = "06885968ae2af1ccbe101356eaacdb39ac97b4bd21908039a354eafb1c0ff4be"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -774,7 +689,6 @@ state = "MACHINE_CHECKED"
 hash = "e8c8b74fd024700438d186c98e2405b0698ddd2b0887d46083643ec72c1841cc"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "e8c8b74fd024700438d186c98e2405b0698ddd2b0887d46083643ec72c1841cc"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -783,14 +697,12 @@ stamped_toml = "[param.t_pd_en_off]\nname       = \"EN turn-OFF propagation dela
 [row.t_pd_uvlo_off]
 state = "NEW"
 hash = "aa69424a938dd5a55127cbadad88d399dcc6f625e099af9b1419db914e819d8e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
 [row.t_pd_ov_off]
 state = "NEW"
 hash = "623014495ee802611c700e1e60d3a706f53cdb103deb26cba2deb57977b685ce"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 7
 pdf_page = 7
 
@@ -799,7 +711,6 @@ state = "MACHINE_CHECKED"
 hash = "fb421a0d69de3f86004e4c48df5d2630f7cd5696d699964c099d1774f0c1bf12"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "fb421a0d69de3f86004e4c48df5d2630f7cd5696d699964c099d1774f0c1bf12"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 7
 pdf_page = 7
@@ -808,21 +719,18 @@ stamped_toml = "[param.t_sc_hard]\nname       = \"Hard short-circuit protection 
 [row.t_sc_pus]
 state = "NEW"
 hash = "832f5ed967f32dd65008d90fe773dcc1ab16c8cfdb90a610b13be86ca215aa39"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 8
 pdf_page = 8
 
 [row.t_pd_flt_sc]
 state = "NEW"
 hash = "a19c81e663df0ecfdce39b3cfc79ee730464d9315415b2351a57b4251aab81a8"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 8
 pdf_page = 8
 
 [row.f_iscp]
 state = "NEW"
 hash = "eb6e5e971758e285b414cf80f05e1b90f0cbae6a217cde0dec561cb221025c3d"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 8
 pdf_page = 8
 
@@ -831,7 +739,6 @@ state = "MACHINE_CHECKED"
 hash = "a2a2d334c3baf5fedf6edeed505e15cad76761e02540788911e0222f7a4b74dd"
 stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 stamp_hash = "a2a2d334c3baf5fedf6edeed505e15cad76761e02540788911e0222f7a4b74dd"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 baseline = true
 printed_page = 8
 pdf_page = 8
@@ -840,14 +747,12 @@ stamped_toml = "[param.t_pd_flt_gd_on]\nname       = \"FLT_GD assertion delay du
 [row.t_pd_flt_gd_off]
 state = "NEW"
 hash = "3185d5dfd0cd01fdaf9d5f83d1722f620323e4da269d61f18e4c83975f8826c8"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 8
 pdf_page = 8
 
 [row.i_tmr_pullup_text]
 state = "NEW"
 hash = "ee1f0da5f046960533211a59ba7a33121e75cbcdf8243b15f197ac23d8959f7e"
-pdf_sha256 = "f4566ecc335efc377bad43422c0b3c3955e0408f7ceea089c950c74388d2a839"
 printed_page = 18
 pdf_page = 18
 

@@ -37,7 +37,7 @@ Worst-case method (`wca`), stated so a human can check it by hand:
 - Verified inputs: every row read through `part.param` / `part.inputs` / `part.series` / `part.select` (and the helpers
   built on them) is recorded; read rows only through these, never `part.params[...]`. An unverified read stays listed even
   if the same row is read verified later; a selected capacitor records as `<Value>[<catalog value>]:<key>`, its `tc` as
-  the dielectric's own row. If `lib.unverified_inputs()` ("<Value>:<key>" of rows without `verified`, or whose `review/review.toml` state is STALE or PDF_CHANGED) is not empty when the report
+  the dielectric's own row. If `lib.unverified_inputs()` ("<Value>:<key>" of rows without `verified`, or whose `review/review.toml` state is STALE) is not empty when the report
   is written, the report lists those rows and its label is below REVIEWED. `lib.used_inputs()`
   lists all rows read; `lib.reset_inputs()` clears the record. `lib.verdict(ok)` gives PASS or FAIL;
   `lib.label_section(extra_draft, unstamped_formulas)` gives the report's "Label" section (`lib.label.composite` of

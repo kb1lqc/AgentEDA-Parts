@@ -224,7 +224,8 @@ class TestRecords(Base):
         self.run_r()
         self.assertEqual(ct.read_bytes(), before)
         inp = self.ledger()["inputs"]
-        self.assertEqual(inp["pdf_sha256"], hashlib.sha256(self.PDF).hexdigest())
+        self.assertNotIn("pdf_sha256", inp)  # the ledger records no PDF hash; the PDF decides no state
+        self.assertEqual(inp["sheets"], ["x.pdf"])
         self.assertEqual(inp["component_sha256"], hashlib.sha256(before).hexdigest())
         for k, r in self.rows().items():
             if r.get("image"):
@@ -628,14 +629,17 @@ class TestIncremental(Base):
         self.assertEqual(self.rows()["vos"]["state"], "UNVERIFIED")
         self.assertEqual(self.rows()["iq"]["state"], "NEW")
 
-    def test_pdf_change_makes_every_row_pdf_changed(self):
+    def test_pdf_change_changes_no_row_state(self):
+        """A new datasheet file is re-rendered, but it decides no stamp: every row keeps its state."""
         self.run_r()
+        before = {k: r["state"] for k, r in self.rows().items()}
         pages = fx.datasheet_pages()
         pages[0].append((40, 600, 9, "revised"))
         self.make(body=(self.root / COMP / "component.toml").read_text()[len(HEAD):], pdf=fx.build_pdf(pages))
         self.run_r()
-        located = {k: r for k, r in self.rows().items() if r["state"] != "NOT_COVERED" and k != "nocite"}
-        self.assertEqual({r["state"] for r in located.values()}, {"PDF_CHANGED"})
+        after = {k: r["state"] for k, r in self.rows().items()}
+        self.assertNotIn("PDF_CHANGED", after.values())
+        self.assertEqual(before, after)
 
     def test_missing_pdf_updates_ledger_only(self):
         self.run_r()
@@ -692,28 +696,33 @@ class TestIncremental(Base):
         self.run_r()
         self.assertEqual((self.rows()["vos"]["state"], self.rows()["vos"]["baseline"]), ("MACHINE_CHECKED", True))
 
-    def test_tampered_or_missing_image_fails_lib_check(self):
+    def test_tampered_or_missing_image_warns_but_does_not_fail_lib_check(self):
+        """The cache is a local convenience and decides no stamp: a bad image is a WARN, never an ERROR."""
         from lib import check
         self.run_r()
         img = self.cdir / self.rows()["vos"]["image"]
         img.write_bytes(img.read_bytes() + b"x")
-        msgs = [m for lvl, m in check.check_component(self.root / COMP) if lvl == "ERROR"]
-        self.assertTrue(any("sha256 differs" in m for m in msgs), msgs)
+        res = check.check_component(self.root / COMP)
+        self.assertTrue(any("sha256 differs" in m for lvl, m in res if lvl == "WARN"), res)
+        self.assertFalse(any("sha256 differs" in m for lvl, m in res if lvl == "ERROR"), res)
         img.unlink()
-        msgs = [m for lvl, m in check.check_component(self.root / COMP) if lvl == "ERROR"]
-        self.assertTrue(any("missing" in m and "vos" in m for m in msgs), msgs)
+        res = check.check_component(self.root / COMP)
+        self.assertTrue(any("missing" in m and "vos" in m for lvl, m in res if lvl == "WARN"), res)
+        self.assertFalse(any("missing" in m and "vos" in m for lvl, m in res if lvl == "ERROR"), res)
 
-    def test_lib_check_wants_evidence_describing_the_ledger_rows(self):
+    def test_lib_check_notes_evidence_not_describing_the_ledger_rows(self):
         from lib import check
         self.run_r()
         errs = lambda: [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]  # noqa: E731
-        self.assertEqual(errs(), [])
+        warns = lambda: [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "WARN"]  # noqa: E731
+        self.assertEqual((errs(), warns()), ([], []))
         ev = self.cdir / "evidence.toml"
         text = ev.read_text()
         ev.write_text(text.replace(self.rows()["vos"]["hash"], "0" * 64))
-        self.assertTrue(any("no evidence of vos for its current hash" in m for m in errs()), errs())
+        self.assertTrue(any("no evidence of vos for its current hash" in m for m in warns()), warns())
         ev.unlink()  # PDF here, cache gone: rerun ds_review
-        self.assertTrue(any("evidence of vos" in m for m in errs()), errs())
+        self.assertTrue(any("evidence of vos" in m for m in warns()), warns())
+        self.assertEqual(errs(), [])
 
     def test_tampered_image_is_not_relaundered(self):
         self.run_r()
@@ -742,8 +751,8 @@ class TestStates(unittest.TestCase):
     H, P = "a" * 64, "b" * 64
 
     def state(self, stamp, h=None, P=None):
-        h, P = h or self.H, P or self.P
-        return R.ledger_state(h, stamp, P, {}, lambda: (h, "", True))["state"]
+        h = h or self.H
+        return R.ledger_state(h, stamp, {}, lambda: (h, "", True))["state"]
 
     def human(self, row=None, pdf=None):
         return "human:alice 2026-11-20 page-image ds_review %s row %s" % ((pdf or self.P)[:12], (row or self.H)[:12])
@@ -754,10 +763,11 @@ class TestStates(unittest.TestCase):
                       "manufacturer-export 2026-11-14 product list", "human 2026-11-20 x", "Human:alice 2026-11-20 x"):
             self.assertEqual(self.state(stamp), "MACHINE_CHECKED", stamp)
 
-    def test_human_stamp_bound_to_row_and_pdf(self):
+    def test_human_stamp_bound_to_the_row_not_the_pdf(self):
         self.assertEqual(self.state(self.human()), "HUMAN_VERIFIED")
         self.assertEqual(self.state(self.human(row="c" * 64)), "STALE")
-        self.assertEqual(self.state(self.human(pdf="c" * 64)), "PDF_CHANGED")
+        self.assertEqual(self.state(self.human(pdf="c" * 64)), "HUMAN_VERIFIED")  # the PDF a stamp names is not checked
+        self.assertEqual(self.state(f"human:alice 2026-11-20 row {self.H[:12]}"), "HUMAN_VERIFIED")  # the short form
         for bad in ("human:", "human:alice 2026-11-20 x", self.human() + " ", "human:al_ice" + self.human()[11:]):
             self.assertEqual(self.state(bad), "UNVERIFIED", bad)
         self.assertEqual(self.state(""), "NEW")
@@ -863,7 +873,7 @@ class PinBase(Pins, Base):
         return hashlib.sha256(json.dumps(pins, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
     def pinout_stamp(self, pins=None, pdf=None, who="alice"):
-        sha = pdf or self.ledger()["inputs"]["pdf_sha256"]
+        sha = pdf or hashlib.sha256(self.PDF).hexdigest()
         return "human:%s 2026-11-20 page-image pinout %s pins %s" % (who, sha[:12], (pins or self.pins_hash())[:12])
 
     def put_stamp(self, stamp):
@@ -882,7 +892,7 @@ class TestPinout(PinBase):
         self.assertEqual(p["hash"], self.pins_hash())
         self.assertEqual(p["state"], "NEW")
         self.assertNotIn("image", p)  # the images are [[pinout.page]] entries
-        self.assertEqual(p["pdf_sha256"], self.ledger()["inputs"]["pdf_sha256"])
+        self.assertNotIn("pdf_sha256", p)  # no PDF hash in the committed ledger
         (pg,) = p["page"]
         self.assertEqual((pg["pdf_page"], pg["image"], pg["dpi"]), (4, "evidence/pinout_p4.png", 150))
         self.assertNotIn("sheet", pg)  # only when not the main file
@@ -921,7 +931,7 @@ class TestPinout(PinBase):
         self.assertNotIn("[[pin]] rows are not reviewed", (self.cdir / "unmapped.md").read_text())
         self.assertNotIn("[[pin]] rows are not reviewed", (self.rdir / "review.toml").read_text())
 
-    def test_human_pinout_stale_or_pdf_changed_is_in_delta_and_issue(self):
+    def test_human_pinout_stale_is_in_delta_and_issue_a_changed_pdf_is_not(self):
         self.run_r()
         self.put_stamp(self.pinout_stamp())
         self.run_r()
@@ -935,11 +945,11 @@ class TestPinout(PinBase):
         self.assertIn("STALE", (self.cdir / "DELTA.md").read_text())
         self.edit('function = "In"', 'function = "Input"')
         self.run_r()
-        self.put_stamp(self.pinout_stamp(pdf="c" * 64))
+        self.put_stamp(self.pinout_stamp(pdf="c" * 64))  # the PDF a stamp names is not checked
         self.run_r()
-        self.assertEqual(self.pinout["state"], "PDF_CHANGED")
-        self.assertIn("PDF_CHANGED", (self.cdir / "DELTA.md").read_text())
-        self.assertIn("pinout", (self.cdir / "github-issue.md").read_text())
+        self.assertEqual(self.pinout["state"], "HUMAN_VERIFIED")
+        self.assertNotIn("PDF_CHANGED", (self.cdir / "DELTA.md").read_text())
+        self.assertNotIn("pinout", (self.cdir / "github-issue.md").read_text())
 
     def test_cache_readme_counts_the_pinout(self):
         self.run_r()
@@ -978,9 +988,9 @@ class TestPinout(PinBase):
         self.put_stamp("human:alice 2026-11-20 pinout looks right")
         self.run_r()
         self.assertEqual(self.pinout["state"], "UNVERIFIED")
-        self.put_stamp(self.pinout_stamp(pdf="c" * 64))
+        self.put_stamp(self.pinout_stamp(pdf="c" * 64))  # the PDF a stamp names is not checked
         self.run_r()
-        self.assertEqual(self.pinout["state"], "PDF_CHANGED")
+        self.assertEqual(self.pinout["state"], "HUMAN_VERIFIED")
         self.put_stamp(self.pinout_stamp(pins="d" * 64))
         self.run_r()
         self.assertEqual(self.pinout["state"], "STALE")
@@ -1047,14 +1057,16 @@ class TestPinout(PinBase):
         self.assertTrue(any("pinout is missing or older" in m for m in errs()), errs())
         img = self.cdir / "evidence/pinout_p4.png"
         self.run_r()
-        img.write_bytes(img.read_bytes() + b"x")
-        self.assertTrue(any("sha256 differs" in m and "pinout" in m for m in errs()), errs())
+        img.write_bytes(img.read_bytes() + b"x")  # a cache image: a WARN, never an error
+        self.assertEqual(errs(), [])
+        self.assertTrue(any("sha256 differs" in m and "pinout" in m
+                            for lvl, m in check.check_ledger(self.root / COMP) if lvl == "WARN"))
 
     def test_lib_check_images_of_every_pinout_page(self):
         from lib import check
         self.two_pages()
         self.run_r()
-        errs = lambda: [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]  # noqa: E731
+        errs = lambda: [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "WARN"]  # noqa: E731  (a cache note)
         self.assertEqual(errs(), [])
         img = self.cdir / "evidence/pinout_p1.png"  # the first page, not the one a single-image record would name
         good = img.read_bytes()
@@ -1063,19 +1075,19 @@ class TestPinout(PinBase):
         img.unlink()
         self.assertTrue(any("pinout_p1.png missing" in m for m in errs()), errs())
 
-    def test_human_stamp_needs_every_cited_sheet_unchanged(self):
+    def test_cited_sheets_changing_or_unpinned_does_not_lapse_a_pinout_stamp(self):
         from lib import component as C
         self.run_r()
         d, other = self.root / COMP, self.root / "docs/datasheets/other.pdf"
         other.write_bytes(self.PDF)
         led = self.ledger()
         led["pinout"]["page"] = [{"sheet": "other.pdf", "pdf_page": 1}]
-        led["inputs"]["sheets"]["other.pdf"] = hashlib.sha256(self.PDF).hexdigest()
+        led["inputs"]["sheets"] = ["other.pdf"]
         self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
         other.write_bytes(self.PDF + b"\n% changed\n")
-        self.assertEqual(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1], "human stamp: PDF changed")
-        del led["inputs"]["sheets"]["other.pdf"]  # a cited sheet the ledger does not pin
-        self.assertEqual(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1], "human stamp: PDF changed")
+        self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
+        led["inputs"]["sheets"] = []  # a cited sheet the ledger does not list
+        self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(), ledger=led)[1])
 
     def test_human_review_reads_the_pinout_stamp(self):
         from lib import component as C
@@ -1086,7 +1098,8 @@ class TestPinout(PinBase):
         self.assertEqual(C._review(d, "pinout", stamp)[1], None)
         self.assertEqual(C._review(d, "pinout", None)[1], "no stamp")
         self.assertEqual(C._review(d, "pinout", self.pinout_stamp(pins="d" * 64))[1], "human stamp: row changed")
-        self.assertEqual(C._review(d, "pinout", self.pinout_stamp(pdf="c" * 64))[1], "human stamp: PDF changed")
+        self.assertIsNone(C._review(d, "pinout", self.pinout_stamp(pdf="c" * 64))[1])  # the PDF is not checked
+        self.assertIsNone(C._review(d, "pinout", f"human:alice 2026-11-20 pins {self.pins_hash()[:12]}")[1])  # the short form
         self.assertEqual(C._review(d, "pinout", "human:alice 2026-11-20 page-image ds_review " + "a" * 12 + " row " + "b" * 12)[1],
                          "human stamp: malformed")
         self.assertEqual(ledger["pinout"]["hash"], C.pinout_hash(tomllib.loads((d / "component.toml").read_text())["pin"]))

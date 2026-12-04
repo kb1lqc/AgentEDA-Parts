@@ -290,7 +290,7 @@ class TestLedger(unittest.TestCase):
         table = {k: {"state": "NEW", "hash": row_hash(t)} for k, t in params.items()}
         for k, stamp in (stamps or {}).items():
             table[k].update(state="MACHINE_CHECKED", stamp=stamp, stamp_hash=table[k]["hash"])
-        ledger_fields = ("state", "hash", "stamp", "stamp_hash", "pdf_sha256", "sheet", "pdf_page", "printed_page")
+        ledger_fields = ("state", "hash", "stamp", "stamp_hash", "sheet", "pdf_page", "printed_page")
         evidence = {}  # what the local PDF decided goes to the cache's evidence.toml (docs/spec/review.md)
         for k, extra in (rows or {}).items():
             table.setdefault(k, {}).update({f: v for f, v in extra.items() if f in ledger_fields})
@@ -321,13 +321,15 @@ class TestLedger(unittest.TestCase):
     def errors(self, copy):
         return "\n".join(m for m in messages(copy) if m.startswith("ERROR") and "review" in m)
 
+    def warnings(self, copy):
+        return "\n".join(m for m in messages(copy) if m.startswith("WARN") and "review" in m)
+
     def test_stale_note_not_counted(self):
         import contextlib
         import io
         from lib import check
         with tempfile.TemporaryDirectory() as d:
-            copy = self.ledger(d, {"vref": {"state": "STALE", "stamp_hash": "old"},
-                                   "vos": {"state": "PDF_CHANGED", "pdf_sha256": "pin"}},
+            copy = self.ledger(d, {"vref": {"state": "STALE", "stamp_hash": "old"}},
                                stamps={"vref": "bob 2026-01-01 page image", "vin_abs": "bob 2026-01-01 page image"},
                                raw_inputs='sheets = { "ldo1.pdf" = "now" }\n')
             self.assertEqual(self.errors(copy), "")
@@ -337,7 +339,6 @@ class TestLedger(unittest.TestCase):
                     check.main([str(copy)])
         text = out.getvalue()
         self.assertIn("REVIEW: LDO1: vref is STALE", text)
-        self.assertIn("REVIEW: LDO1: vos is PDF_CHANGED", text)
         self.assertNotIn("vin_abs", text)
         self.assertIn("review: evidence mode (PDF present) in 1 part(s)", text)
 
@@ -347,14 +348,17 @@ class TestLedger(unittest.TestCase):
         row = {"vref": {"image": "evidence/a.png", "image_sha256": good, "header_image": "evidence/h.png",
                         "header_sha256": good}}
         with tempfile.TemporaryDirectory() as d:
-            text = self.errors(self.ledger(d, row, {"evidence/h.png": b"png"}))
+            copy = self.ledger(d, row, {"evidence/h.png": b"png"})
+            text, errs = self.warnings(copy), self.errors(copy)  # a cache problem is a WARN, never an error
         self.assertIn(".review-cache/Acme/LDO1/evidence/a.png missing (vref; PDF present): rerun python3 tools/ds_review.py", text)
+        self.assertEqual(errs, "")
         with tempfile.TemporaryDirectory() as d:
-            text = self.errors(self.ledger(d, row, {"evidence/a.png": b"other", "evidence/h.png": b"png"}))
+            text = self.warnings(self.ledger(d, row, {"evidence/a.png": b"other", "evidence/h.png": b"png"}))
         self.assertIn("evidence/a.png sha256 differs from evidence.toml (vref): delete it and rerun", text)
         self.assertNotIn("h.png", text)
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(self.errors(self.ledger(d, row, {"evidence/a.png": b"png", "evidence/h.png": b"png"})), "")
+            copy = self.ledger(d, row, {"evidence/a.png": b"png", "evidence/h.png": b"png"})
+            self.assertEqual((self.errors(copy), self.warnings(copy)), ("", ""))
 
     def test_ledger_only_mode_without_pdf(self):
         from lib import check

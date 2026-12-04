@@ -89,7 +89,7 @@ class Overrides(Family):
         rc, out = S.stamp(self.root, "alice", [f"X:{KEY}"], today=DAY)
         self.assertEqual(rc, 0, out)
         v = tomllib.loads(self.vtext())["variant"]["X1"]["param"]["vos"]["verified"]
-        self.assertRegex(v, r"^human:alice 2026-11-27 page-image ds_review [0-9a-f]{12} row [0-9a-f]{12}$")
+        self.assertRegex(v, r"^human:alice 2026-11-27 row [0-9a-f]{12}$")
         self.assertNotIn("verified", tomllib.loads(self.vtext())["variant"]["X1"]["param"]["iq"])
         self.assertTrue(tomllib.loads((self.d / "component.toml").read_text())["param"]["vos"]["verified"].startswith("tester"))
         self.run_r()

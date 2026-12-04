@@ -163,14 +163,16 @@ rows, regenerates the affected parts, commits, pushes and opens the PR. If `stam
 branch and deletes the new one. If `verify` fails, it stops and leaves the changes uncommitted for you. `--dry-run`
 shows the commands and runs none.
 
-Each stamped row gets one line bound to the datasheet file and the row's numbers:
+Each stamped row gets one line: your GitHub account, the day, and the row's numbers as you saw them. No datasheet
+file hash is part of it, so it does not matter which copy of the PDF you compared against:
 
 ```toml
-verified   = "human:<github-login> <YYYY-MM-DD> page-image ds_review <pdf-sha256 first 12> row <row-hash first 12>"
+verified   = "human:<github-login> <YYYY-MM-DD> row <row-hash first 12>"
 ```
 
-The pinout has its own line under `[pinout]`. If the row, a pin or the PDF changes later, the stamp stops matching
-and the row needs a check again. CI (`tools/check_stamps.py`) fails a PR whose new human stamp names anyone other
+The pinout has its own line under `[pinout]` (`... pins <pins-hash first 12>`). If the row or a pin changes later,
+the stamp stops matching and the row needs a check again. A new datasheet revision does not lapse stamps; a person
+decides whether a revision changes a row. CI (`tools/check_stamps.py`) fails a PR whose new human stamp names anyone other
 than the PR author.
 
 Fallback, by hand: `python3 tools/stamp.py <Value>:<key>`, then `python3 tools/verify.py --regen <folder>`. Stamp

@@ -32,7 +32,6 @@ class Stamp(Base):
         super().setUp()
         rc, out = self.run_r()
         self.assertEqual(rc, 0, out)
-        self.sha = self.ledger()["inputs"]["pdf_sha256"][:12]
 
     def toml(self):
         return (self.root / COMP / "component.toml").read_text()
@@ -53,7 +52,7 @@ class Stamp(Base):
         rc, out = self.stamp("X:vos", "X:iq")
         self.assertEqual(rc, 0, out)
         hashes = {k: r["hash"][:12] for k, r in self.rows().items() if isinstance(r, dict) and r.get("hash")}
-        want_of = {k: f"human:alice 2026-11-20 page-image ds_review {self.sha} row {hashes[k]}" for k in ("vos", "iq")}
+        want_of = {k: f"human:alice 2026-11-20 row {hashes[k]}" for k in ("vos", "iq")}
         after = tomllib.loads(self.toml())
         self.assertEqual(after["param"]["vos"]["verified"], want_of["vos"])  # machine stamp replaced
         self.assertEqual(after["param"]["iq"]["verified"], want_of["iq"])    # inserted after cite
@@ -67,13 +66,14 @@ class Stamp(Base):
         rows = self.rows()
         self.assertEqual((rows["vos"]["state"], rows["iq"]["state"]), ("HUMAN_VERIFIED", "HUMAN_VERIFIED"))
 
-    def test_disagree_and_not_found_refused(self):
+    def test_text_check_status_does_not_block_a_person(self):
+        """DISAGREE and NOT_FOUND are a text-layer check, not a verdict: the person's eyes on the page decide."""
         self.assertEqual(self.rows()["vos_bad"]["status"], "DISAGREE")
-        self.refused("X:vos_bad", why="status DISAGREE")
-        self.refused("X:nocite", why="status NOT_FOUND")
+        rc, out = self.stamp("X:vos_bad", "X:nocite")
+        self.assertEqual(rc, 0, out)
 
     def test_all_or_nothing(self):
-        out = self.refused("X:vos", "X:vos_bad")
+        out = self.refused("X:vos", "X:nope", why="no [param.nope]")
         self.assertEqual(out[-1], "nothing written")
 
     def test_unknown_key_value_and_bad_refs(self):
@@ -95,34 +95,29 @@ class Stamp(Base):
         self.refused("X:iq", who="alice_s", why="not a GitHub login")
         self.refused("X:iq", who="", why="--who")
 
-    def test_pdf_changed_or_missing_refused(self):
+    def test_pdf_changed_or_missing_does_not_block(self):
+        """The stamp is a person's judgement of the row against the datasheet, not a binding to one PDF file."""
         pdf = self.root / "docs/datasheets/x.pdf"
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
-        self.refused("X:iq", why="differs from the PDF")
+        self.assertEqual(self.stamp("X:iq")[0], 0)
         pdf.unlink()
-        self.refused("X:iq", why="missing")
+        self.assertEqual(self.stamp("X:iq")[0], 0)
 
-    def test_row_changed_since_review_refused(self):
+    def test_row_changed_after_review_is_stamped_as_it_is_now(self):
         self.edit("max = 2", "max = 3")  # iq row edited after the ledger was written
-        self.refused("X:iq", why="older than the committed row")
+        rc, out = self.stamp("X:iq")
+        self.assertEqual(rc, 0, out)
+        table = tomllib.loads(self.toml())["param"]["iq"]
+        self.assertTrue(table["verified"].endswith(f" row {lib_component.row_hash(table)[:12]}"), table["verified"])
 
-    def test_no_review_record_refused(self):
-        img = self.cdir / self.rows()["iq"]["image"]
-        img.unlink()
-        self.refused("X:iq", why="no local evidence image")
+    def test_no_review_record_or_evidence_does_not_block(self):
+        """A clean clone (committed ledger, no cache) or no ledger at all still stamps; verify --regen re-pins after."""
+        (self.cdir / self.rows()["iq"]["image"]).unlink()
+        (self.cdir / "evidence.toml").unlink()
+        self.assertEqual(self.stamp("X:iq")[0], 0)
         import shutil
         shutil.rmtree(self.rdir)
-        self.refused("X:iq", why="no readable review/review.toml")
-
-    def test_no_evidence_record_or_one_of_another_row_refused(self):
-        ev = self.cdir / "evidence.toml"
-        text = ev.read_text()
-        ev.write_text(text.replace(self.rows()["iq"]["hash"], "0" * 64))  # the record describes another version of the row
-        self.refused("X:iq", why="no local evidence of the current row")
-        ev.unlink()  # a clean clone: committed ledger, no cache
-        self.refused("X:iq", why="no local evidence of the current row")
-        ev.write_text(text)
-        self.assertEqual(self.stamp("X:iq")[0], 0)
+        self.assertEqual(self.stamp("X:vos")[0], 0)
 
     def test_from_file(self):
         f = self.root / "refs.txt"
@@ -180,6 +175,9 @@ class Stamp(Base):
             self.assertRegex(ok, S.WHO_RE)
             self.assertRegex(f"human:{ok} 2026-11-20 page-image ds_review 0123456789ab row 0123456789ab",
                              lib_component.HUMAN_RE)
+        self.assertRegex("human:alice 2026-11-20 row 0123456789ab", lib_component.HUMAN_RE)  # the form stamp.py writes
+        self.assertRegex("human:alice 2026-11-20 pins 0123456789ab", lib_component.PINOUT_RE)
+        self.assertIsNone(lib_component.HUMAN_RE.match("human:alice 2026-11-20 0123456789ab"))  # the row must be named
         self.assertIsNone(S.WHO_RE.match("alice\n"))  # \\Z, not $: a trailing newline is not a login
         self.assertIsNone(lib_component.HUMAN_RE.match(
             "human:alice 2026-11-20 page-image ds_review 0123456789ab row 0123456789ab\n"))
@@ -203,10 +201,10 @@ class Stamp(Base):
         self.assertEqual(f.stat().st_mode & 0o777, 0o644)
         self.assertEqual([p.name for p in f.parent.iterdir() if p.name.startswith(".component")], [])
 
-    def test_bad_toml_and_changed_image_refused(self):
+    def test_bad_toml_refused_changed_image_not(self):
         img = self.cdir / self.rows()["iq"]["image"]
         img.write_bytes(img.read_bytes() + b"x")
-        self.refused("X:iq", why="image_sha256")
+        self.assertEqual(self.stamp("X:iq")[0], 0)  # a cache image is a convenience, not part of the stamp
         f = self.root / COMP / "component.toml"
         f.write_text(self.toml() + "\n[param.broken\n")
         self.refused("X:vos", why="not valid TOML")
@@ -219,7 +217,6 @@ class StampPinout(PinBase):
         no_agent(self)
         super().setUp()
         self.assertEqual(self.run_r()[0], 0)
-        self.sha = self.ledger()["inputs"]["pdf_sha256"][:12]
 
     def toml(self):
         return (self.root / COMP / "component.toml").read_text()
@@ -238,7 +235,7 @@ class StampPinout(PinBase):
         before = tomllib.loads(self.toml())
         rc, out = self.stamp("X:pinout", "X:iq")
         self.assertEqual(rc, 0, out)
-        want = f"human:alice 2026-11-20 page-image pinout {self.sha} pins {self.pins_hash()[:12]}"
+        want = f"human:alice 2026-11-20 pins {self.pins_hash()[:12]}"
         after = tomllib.loads(self.toml())
         self.assertEqual(after["pinout"], {"verified": want})
         self.assertRegex(want, lib_component.PINOUT_RE)
@@ -259,41 +256,30 @@ class StampPinout(PinBase):
         self.assertEqual(self.stamp("X:pinout")[0], 0)
         self.assertRegex(self.toml(), r'\[pinout\]\n# note\nverified = "human:alice [^"]+"  # keep\n')
 
-    def test_refusals_write_nothing(self):
+    def test_only_the_pins_are_bound_not_the_pdf_or_the_evidence(self):
+        """Pins edited after the record, a changed or missing image, PDF or ledger: the person's stamp still goes in, bound
+        to the pins as they are now."""
         pdf = self.root / "docs/datasheets/x.pdf"
         self.edit('function = "Input"', 'function = "In"')  # pins edited after the record
-        self.refused("X:pinout", why="older than the committed pins")
+        self.assertEqual(self.stamp("X:pinout")[0], 0)
+        self.assertTrue(tomllib.loads(self.toml())["pinout"]["verified"].endswith(f" pins {self.pins_hash()[:12]}"))
         self.run_r()
         img = self.cdir / self.ledger()["pinout"]["page"][0]["image"]
         img.write_bytes(img.read_bytes() + b"x")
-        self.refused("X:pinout", why="evidence image differs")
+        self.assertEqual(self.stamp("X:pinout")[0], 0)
         img.unlink()
-        self.refused("X:pinout", why="no local evidence image")
-        self.run_r()
+        self.assertEqual(self.stamp("X:pinout")[0], 0)
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
-        self.refused("X:pinout", why="differs from the PDF")
+        self.assertEqual(self.stamp("X:pinout")[0], 0)
         pdf.unlink()
-        self.refused("X:pinout", why="missing")
+        self.assertEqual(self.stamp("X:pinout")[0], 0)
         import shutil
         shutil.rmtree(self.rdir)
-        self.refused("X:pinout", why="no readable review/review.toml")
-
-    def test_every_pinout_page_image_is_checked(self):
-        self.edit('function = "Output"\ncite = "DS p.4, Pin Functions"', 'function = "Output"\ncite = "DS p.1, Pin Functions"')
-        self.run_r()
-        first, second = (self.cdir / g["image"] for g in self.ledger()["pinout"]["page"])
-        self.assertNotEqual(first, second)
-        good = second.read_bytes()
-        second.write_bytes(good + b"x")  # the second page only: a check of the first image alone would pass
-        self.refused("X:pinout", why="evidence image differs")
-        second.unlink()
-        self.refused("X:pinout", why="no local evidence image")
-        second.write_bytes(good)
         self.assertEqual(self.stamp("X:pinout")[0], 0)
 
     def test_no_pins_and_all_or_nothing_and_agent(self):
         import os
-        self.refused("X:pinout", "X:vos_bad", why="status DISAGREE")
+        self.refused("X:pinout", "X:nope", why="no [param.nope]")
         self.make(BODY)
         self.run_r()
         self.refused("X:pinout", why="no [[pin]]")
@@ -361,27 +347,21 @@ class HumanCurrent(Base):
         self.assertIn("-max = 2", t)
         self.assertIn("+max = 3", t)
         self.assertNotIn("## [vos]", t)  # machine-stamped
-        self.edit("typ = 1.2\nmax = 3", "typ = 1.2\nmax = 2")
-        led = self.rdir / "review.toml"
-        led.write_text(led.read_text().replace(self.ledger()["inputs"]["pdf_sha256"], "0" * 64))  # the PDF moved on
-        self.run_r()
-        self.assertEqual(self.rows()["iq"]["state"], "PDF_CHANGED")
-        self.assertIn("## [iq](params/iq.md): PDF_CHANGED", delta.read_text())
 
-    def test_pdf_changed_flags(self):
+    def test_a_changed_pdf_does_not_lapse_a_stamp(self):
+        """A human stamp binds the GitHub account and the row the person saw, not one PDF file."""
         pdf = self.root / "docs/datasheets/x.pdf"
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
-        self.assertEqual(self.reasons(), ["human stamp: PDF changed"])  # on disk, ledger not rerun
+        self.assertEqual(self.reasons(), [])  # on disk, ledger not rerun
         pdf.unlink()
-        led = self.rdir / "review.toml"
-        sha = self.ledger()["inputs"]["pdf_sha256"]
-        led.write_text(led.read_text().replace(sha, "0" * 64))
-        self.assertEqual(self.reasons(), ["human stamp: PDF changed"])  # ledger SHA differs, PDF absent
+        self.assertEqual(self.reasons(), [])  # PDF absent
+        self.assertEqual(self.run_r()[0], 0)
+        self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
 
     def test_malformed_and_no_record(self):
         t = self.toml()
         stamp = tomllib.loads(t)["param"]["iq"]["verified"]
-        for bad in ("human:", "human:alice 2026-11-20 page-image ds_review " + self.ledger()["inputs"]["pdf_sha256"][:12],
+        for bad in ("human:", "human:alice 2026-11-20 page-image ds_review " + "0" * 12,
                     stamp + " extra"):
             (self.root / COMP / "component.toml").write_text(t.replace(stamp, bad))
             self.assertEqual(self.reasons(), ["human stamp: malformed"], bad)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write a person's human stamp into checked rows. Run by the PERSON who checked the evidence; by convention agents
-never run it on real data (docs/spec/review.md "Runs").
+"""Write a person's human stamp into rows they checked against the datasheet. Run by the PERSON who checked; by convention
+agents never run it on real data (docs/spec/review.md "Runs").
 
 Usage (repo root):
   python3 tools/stamp.py [--who <github-login>] <Value>:<key> [...] [--from FILE] [--root R]
@@ -9,14 +9,13 @@ Usage (repo root):
 for a variants.toml override (stamped under its quoted [variant."<V>".param.<key>] header, hash of base row + override
 fields: docs/spec/review.md); FILE holds one
 <Value>:<key> per line (blank lines and # comments ignored). <Value>:pinout stamps the pin table: [pinout] verified =
-"human:<github-login> <YYYY-MM-DD> page-image pinout <pdf-sha256[:12]> pins <pins-hash[:12]>" (docs/spec/review-view.md),
-refused like a row (no [[pin]], record older than the pins, image or PDF missing or changed).
+"human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>" (docs/spec/review-view.md).
 
-Each row gets `verified = "human:<github-login> <YYYY-MM-DD> page-image ds_review <pdf-sha256[:12]> row <row-hash[:12]>"`
-(replacing any stamp; row hash as review.toml's). All or nothing; refused: unknown component or key, unreadable TOML,
-no review/review.toml row, ledger `hash` != the row's hash (re-run tools/verify.py), no local evidence record
-(.review-cache/<Mfr>/<Value>/evidence.toml) of that very hash, its status DISAGREE or NOT_FOUND, a missing or changed
-local cache image (the record's image_sha256), a local PDF missing or not the ledger's `sheets` SHA-256, or CLAUDECODE set (an agent's shell). Line endings and a comment on a replaced verified line are kept.
+Each row gets `verified = "human:<github-login> <YYYY-MM-DD> row <row-hash[:12]>"` (replacing any stamp): your GitHub
+account, the day, and the row you saw. No PDF, image or evidence hash is checked: the stamp is your judgement of the row
+against the datasheet. All or nothing; refused: unknown component or key, unreadable TOML, a variants override of a row
+that does not matter (REFERENCE), or CLAUDECODE set (an agent's shell). Line endings and a comment on a replaced
+verified line are kept.
 Exit 0 = written, 1 = refused. Then run tools/verify.py --regen on the part (it re-pins the stamp in review.toml).
 """
 
@@ -32,8 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ds_review import row_hash, sha256_file  # noqa: E402  (the ledger's own hash, so the comparison is exact)
-from lib.component import GITHUB_LOGIN, evidence_merge, override_rows, pinout_hash  # noqa: E402  (the stamp's name part, as lib checks it)
+from lib.component import GITHUB_LOGIN, override_rows, pinout_hash, row_hash  # noqa: E402  (the stamp's name part and hashes, as lib checks them)
 
 WHO_RE = re.compile(f"^{GITHUB_LOGIN}\\Z")
 AGENT = "refused: running inside Claude Code (CLAUDECODE is set); a person must run stamp.py in their own shell"
@@ -53,7 +51,6 @@ def github_login(timeout=20):
         detail = (r.stderr.strip().splitlines() or ["no login printed"])[-1]
         return None, f"gh api user failed ({detail}): {GH_FIX}"
     return login, None
-REFUSE_STATUS = ("DISAGREE", "NOT_FOUND")
 VERIFIED_LINE = re.compile(r'^(\s*verified\s*=\s*)("[^"\\]*"|\'[^\']*\')(.*)$', re.S)
 
 
@@ -63,8 +60,9 @@ def component_dir(root, value):
 
 
 def check_row(root, value, key):
-    """(component dir, stamp suffix "<pdf12> row <row12>", None) for a row that may be stamped, else (None, None, reason).
-    key "pinout": the pin list (suffix "<pdf12> pins <pins12>"; docs/spec/review-view.md "Pinout stamp")."""
+    """(component dir, stamp suffix "row <row12>", None) for a row that may be stamped, else (None, None, reason). The
+    suffix binds the row as it is now, so a later edit of the number lapses the stamp. key "pinout": the pin list (suffix
+    "pins <pins12>"; docs/spec/review-view.md "Pinout stamp"). Nothing about the PDF or local evidence is checked."""
     d = component_dir(root, value)
     if d is None:
         return None, None, f"no component directory components/*/{value}/ (use the directory name, not a variant)"
@@ -88,48 +86,12 @@ def check_row(root, value, key):
         with open(d / "review" / "review.toml", "rb") as f:
             ledger = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError):
-        return None, None, "no readable review/review.toml (no review record)"
-    cache = Path(root) / ".review-cache" / d.relative_to(Path(root) / "components")
-    ledger = evidence_merge(ledger, cache)  # the committed record + the cache's evidence (status, images, SHA-256)
+        ledger = {}  # no ledger yet: verify --regen creates it after the stamp
     row = ledger.get("pinout") if pin else ledger.get("row", {}).get(key)
     if isinstance(row, dict) and row.get("state") == "REFERENCE":
         return None, None, "reference row, nothing to stamp"
-    if not isinstance(row, dict) or not row.get("hash"):
-        return None, None, "no review record for this row"
     h = pinout_hash(table) if pin else row_hash(table)
-    if row["hash"] != h:
-        return None, None, ("review record is older than the committed " + ("pins" if pin else "row")
-                            + ": run tools/verify.py and check again")
-    if row.get("ev_hash") != h:
-        return None, None, (f"no local evidence of the current {'pins' if pin else 'row'}: "
-                            f"run python3 tools/ds_review.py {d.relative_to(root)}")
-    if row.get("status") in REFUSE_STATUS:
-        return None, None, f"status {row['status']}: fix the row before stamping"
-    inp = ledger.get("inputs", {})
-    dsf = inp.get("datasheet_file", "")
-    main = Path(dsf).name
-    recs = [pg for pg in row.get("page", []) if isinstance(pg, dict)] if pin else [row]  # the pinout: every cited page
-    if not recs:
-        return None, None, f"no local evidence image for this row: run python3 tools/ds_review.py {d.relative_to(root)}"
-    for rec in recs:
-        img = cache / rec["image"] if rec.get("image") else None
-        if img is None or not img.is_file():
-            return None, None, f"no local evidence image for this row: run python3 tools/ds_review.py {d.relative_to(root)}"
-        if sha256_file(img) != rec.get("image_sha256"):
-            return None, None, "evidence image differs from the cache record's image_sha256: run tools/verify.py"
-        sheet = rec.get("sheet") or main
-        want = inp.get("sheets", {}).get(sheet)
-        pdf = Path(root) / (dsf if dsf and sheet == main else f"docs/datasheets/{sheet}")
-        if not sheet or not want:
-            return None, None, "ledger names no PDF SHA-256 for this row's sheet"
-        if not pdf.is_file():
-            return None, None, f"local PDF {pdf.relative_to(root)} missing"
-        if sha256_file(pdf) != want:
-            return None, None, f"{pdf.relative_to(root)} differs from the PDF the evidence was rendered from (SHA-256)"
-    want = inp.get("sheets", {}).get(main if pin else recs[0].get("sheet") or main)  # the stamp binds the main PDF (a row: its sheet)
-    if not want:
-        return None, None, "ledger names no PDF SHA-256 for this row's sheet"
-    return d, f"{want[:12]} {'pins' if pin else 'row'} {h[:12]}", None
+    return d, f"{'pins' if pin else 'row'} {h[:12]}", None
 
 
 def override_ref(key):
@@ -239,8 +201,7 @@ def stamp(root, who, refs, today=None):
         if why:
             bad.append(f"refused {ref}: {why}")
         else:
-            method = "pinout" if key == "pinout" else "ds_review"
-            plan.setdefault(d, []).append((key, f"human:{who} {date} page-image {method} {suffix}"))
+            plan.setdefault(d, []).append((key, f"human:{who} {date} {suffix}"))
     if bad:
         return 1, bad + ["nothing written"]
     out, new = [], {}
