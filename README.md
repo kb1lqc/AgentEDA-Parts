@@ -36,13 +36,18 @@ The default way to work here is the AgentEDA Claude Code plugin. Setup and a tes
 |---|---|
 | "Is INA229AIDGS safe to use?" | `agenteda part status INA229AIDGS`: its label, release status, footprint findings |
 | "Where does the library stand?" | `agenteda status`: labels of every part (`python3 -m lib.label --all`) |
-| "Import part X quickly as a draft." | `agenteda part quick <Mfr> <Value> --datasheet-url <url>` (vendor symbol in `docs/vendor/<Value>/`) |
+| "Add part <Mfr> <Value>, datasheet <URL>." | `agenteda part quick <Mfr> <Value> --datasheet-url <url>` (vendor symbol in `docs/vendor/<Value>/`), then the rows the design needs |
 | "Which rows still need a person?" | `agenteda review list --by-cause` |
+| "Show me INA229AIDGS:vs_abs." | `agenteda review show INA229AIDGS:vs_abs`: the row's datasheet crop and one card; you reply `ok` or what is wrong |
+| "Stamp the ok rows." | one `tools/stamp.py --approved-in-claude-code <Value>:<key>...` command; your approval at the permission prompt is the stamp |
 | "Run the gates." | `agenteda verify` (`tools/verify.py`) |
 
+Work in a clone of this repo on a branch, not the pinned checkout a blocks repo reads. Worked examples (add a part,
+verify a parameter, release): [AgentEDA, "Examples"](https://github.com/kb1lqc/AgentEDA#examples-all-in-claude-code).
+
 Every part carries a computed label, such as `DRAFT · fp UNCHECKED`, defined in [docs/spec/labels.md](docs/spec/labels.md).
-Stamps stay human: the plugin refuses `tools/stamp.py` and `tools/review.py` to the agent. The commands below still
-work without the plugin.
+Stamps stay human: the plugin refuses `tools/review.py`, equation stamps and any `tools/stamp.py` run other than the one
+command you approve. The commands below still work without the plugin.
 
 ## Use a part
 
@@ -76,7 +81,8 @@ python3 tools/review.py --list-blocks                    # circuit blocks you ca
 python3 tools/review.py --block INA229HighSideMonitor    # only the rows that block reads
 ```
 
-- Run it in your own terminal. The page lists each row with its datasheet crop and one tick box.
+- Run it in your own terminal. The page lists each row with its datasheet crop and one tick box. (In Claude Code, the
+  same check runs one row per turn: see the table above.)
 - Tick a row only when it matches the page. Wrong: fix the TOML, run `python3 tools/verify.py --regen`. Unclear: leave it unticked and open an issue.
 - `--block` and `--list-blocks` read a blocks repo (AgentEDA-Blocks, or your own): pass `--blocks-repo <path>` or set `AGENTEDA_BLOCKS`. The one file read from it is described in [docs/spec/blocks.md](docs/spec/blocks.md).
 
