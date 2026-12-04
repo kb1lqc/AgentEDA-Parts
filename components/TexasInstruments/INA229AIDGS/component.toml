@@ -327,7 +327,7 @@ typ        = 177.6
 unit       = "degC/W"
 conditions = "DGS (VSSOP), 10 pins"
 cite       = "DS p.4, 6.4 Thermal Information, RthetaJA, DGS (VSSOP) 10 PINS"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 8233f0bea27d"
 note       = "Single printed value (no min or max), stored as typ."
 
 [param.rtheta_jc_top]
@@ -428,7 +428,7 @@ max        = 163.84
 unit       = "mV"
 conditions = "TA = -40 degC to +125 degC, ADCRANGE = 0"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt voltage input range VDIFF, ADCRANGE = 0"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 0a2565988e66"
 note       = "MIN -163.84 and MAX 163.84 printed with signs: stored as printed."
 
 [param.vdiff_adcr1_full]
@@ -470,7 +470,7 @@ max        = 1
 unit       = "uV"
 conditions = "VCM = 0 V, TCT > 280 us; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 0 V"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row ec33207b65b1"
 note       = "TYP printed +/-0.3 uV (typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC."
 
 [param.vos_drift_full]
@@ -514,7 +514,7 @@ max        = 2.5
 unit       = "mV"
 conditions = "VBUS = 20 mV; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage Vos_bus"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 5f4968dc463b"
 note       = "TYP printed +/-1 mV (typ_pm); MAX printed +/-2.5 mV: min = -2.5, max = 2.5. No temperature condition: header 25 degC."
 
 [param.vos_bus_drift_full]
@@ -529,7 +529,7 @@ max        = 20
 unit       = "uV/degC"
 conditions = "TA = -40 degC to +125 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage drift dVos/dT"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row b37bf7214167"
 note       = "TYP printed +/-4 uV/degC (typ_pm); MAX printed +/-20 uV/degC: min = -20, max = 20."
 
 [param.vos_bus_psrr_25c]
@@ -542,7 +542,7 @@ typ_pm     = true
 unit       = "mV/V"
 conditions = "VS = 2.7 V to 5.5 V; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage vs power supply PSRR"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 6fad0d56e579"
 note       = "Printed +/-0.25 mV/V in TYP (MAX blank); stored as printed (typ_pm). No temperature condition: header 25 degC."
 
 [param.ib_25c]
@@ -1028,7 +1028,7 @@ max        = 0.4
 unit       = "V"
 conditions = "IOL = 1 mA; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, low VOL, IOL = 1 mA"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 49a8e88ee649"
 note       = "Printed MIN GND (offset 0 from pin GND) and MAX 0.4 V."
 
 [param.voh_25c]
@@ -1043,7 +1043,7 @@ max_ref    = "VS"
 unit       = "V"
 conditions = "IOL = 1 mA; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, high VOH, IOL = 1 mA"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row a6ef999ceba7"
 note       = "Printed MIN VS - 0.4 V and MAX VS: stored as offsets from pin VS. The row's condition prints IOL = 1 mA (not IOH); stored as printed. DS ambiguity, open item."
 
 [param.io_leak_25c]
