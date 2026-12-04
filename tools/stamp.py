@@ -14,7 +14,8 @@ fields: docs/spec/review.md); FILE holds one
 Each row gets `verified = "human:<github-login> <YYYY-MM-DD> row <row-hash[:12]>"` (replacing any stamp): your GitHub
 account, the day, and the row you saw. No PDF, image or evidence hash is checked: the stamp is your judgement of the row
 against the datasheet. All or nothing; refused: unknown component or key, unreadable TOML, a variants override of a row
-that does not matter (REFERENCE), or CLAUDECODE set (an agent's shell). Line endings and a comment on a replaced
+that does not matter (REFERENCE), or CLAUDECODE set (an agent's shell) without --approved-in-claude-code (the person approved
+the exact command at Claude Code's permission prompt; the stamp line then ends with a comment saying so). Line endings and a comment on a replaced
 verified line are kept.
 Exit 0 = written, 1 = refused. Then run tools/verify.py --regen on the part (it re-pins the stamp in review.toml).
 """
@@ -34,7 +35,9 @@ sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib.component import GITHUB_LOGIN, override_rows, pinout_hash, row_hash  # noqa: E402  (the stamp's name part and hashes, as lib checks them)
 
 WHO_RE = re.compile(f"^{GITHUB_LOGIN}\\Z")
-AGENT = "refused: running inside Claude Code (CLAUDECODE is set); a person must run stamp.py in their own shell"
+AGENT = ("refused: running inside Claude Code (CLAUDECODE is set); a person runs stamp.py in their own shell, or approves "
+         "the Claude Code permission prompt for the exact command with --approved-in-claude-code")
+MARK = "# stamped via Claude Code, approved by the person at its permission prompt"
 GH_FIX = "run `gh auth login`, or pass --who <github-login>"
 
 
@@ -182,9 +185,25 @@ def read_refs(args_refs, from_file):
     return refs
 
 
-def stamp(root, who, refs, today=None):
-    """(exit code, printed lines). Writes only when every ref passes check_row; files replaced atomically."""
-    if os.environ.get("CLAUDECODE"):
+def mark_line(text, stamp):
+    """text with MARK appended to the line carrying `"<stamp>"` when that line has no comment (the stamp string itself,
+    and so every parser of it, is unchanged)."""
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        m = VERIFIED_LINE.match(ln)
+        if m and m.group(2)[1:-1] == stamp and "#" not in m.group(3):
+            cr = "\r" if ln.endswith("\r") else ""
+            lines[i] = ln.rstrip("\r") + "  " + MARK + cr
+            break
+    return "\n".join(lines)
+
+
+def stamp(root, who, refs, today=None, approved=False):
+    """(exit code, printed lines). Writes only when every ref passes check_row; files replaced atomically. Under
+    CLAUDECODE only with approved=True (the permission prompt showed the person this exact command); the stamp line then
+    carries MARK as a trailing comment."""
+    via = bool(os.environ.get("CLAUDECODE"))
+    if via and not approved:
         return 1, [AGENT]
     if not WHO_RE.match(who or ""):
         return 1, [f"refused: --who '{who}' is not a GitHub login (1-39 letters, digits or single inner hyphens)"]
@@ -215,8 +234,10 @@ def stamp(root, who, refs, today=None):
             try:
                 if key.startswith("variant."):
                     vtext = set_stamp(vtext, key, s)
+                    vtext = mark_line(vtext, s) if via else vtext
                 else:
                     text = set_pinout_stamp(text, s) if key == "pinout" else set_stamp(text, key, s)
+                    text = mark_line(text, s) if via else text
             except ValueError as e:
                 return 1, [f"refused {d.name}:{key}: {e}", "nothing written"]
             if key.startswith("variant."):
@@ -252,9 +273,11 @@ def main(argv=None):
     ap.add_argument("--who", metavar="GITHUB_LOGIN", help="your GitHub login (default: gh api user --jq .login)")
     ap.add_argument("--from", dest="from_file", metavar="FILE", help="file with one Value:key per line (# comments ok)")
     ap.add_argument("--root", default=Path(__file__).resolve().parent.parent, help="library repo root (default: this repo)")
+    ap.add_argument("--approved-in-claude-code", action="store_true",
+                    help="inside Claude Code only: set by the command the person approved at the permission prompt")
     a = ap.parse_args(argv)
     who = a.who
-    if os.environ.get("CLAUDECODE"):
+    if os.environ.get("CLAUDECODE") and not a.approved_in_claude_code:
         print(AGENT)
         return 1
     if who is None:
@@ -262,7 +285,7 @@ def main(argv=None):
         if why:
             print(f"refused: no --who and {why}")
             return 1
-    rc, lines = stamp(Path(a.root).resolve(), who, read_refs(a.refs, a.from_file))
+    rc, lines = stamp(Path(a.root).resolve(), who, read_refs(a.refs, a.from_file), approved=a.approved_in_claude_code)
     print("\n".join(lines))
     return rc
 

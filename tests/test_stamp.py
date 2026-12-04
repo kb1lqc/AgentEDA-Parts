@@ -90,6 +90,22 @@ class Stamp(Base):
         rc, out = self.gh('echo octo-cat')  # main refuses before asking gh
         self.assertEqual((rc, out.strip()), (1, S.AGENT))
 
+    def test_approved_in_claude_code_writes_marked_stamp(self):
+        import os
+        os.environ["CLAUDECODE"] = "1"
+        rc, out = S.stamp(self.root, "alice", ["X:iq"], today=DAY, approved=True)
+        self.assertEqual(rc, 0, out)
+        line = next(ln for ln in self.toml().splitlines() if ln.lstrip().startswith("verified") and "human:alice" in ln)
+        self.assertTrue(line.endswith(S.MARK), line)
+        table = tomllib.loads(self.toml())["param"]["iq"]
+        self.assertRegex(table["verified"], lib_component.HUMAN_RE)  # the stamp string itself is unchanged
+        self.assertEqual(self.run_r()[0], 0)
+        self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
+
+    def test_person_stamp_has_no_marker(self):
+        self.assertEqual(self.stamp("X:iq")[0], 0)
+        self.assertNotIn(S.MARK, self.toml())
+
     def test_who_must_be_one_word(self):
         self.refused("X:iq", who="Alice Smith", why="--who")
         self.refused("X:iq", who="alice_s", why="not a GitHub login")
