@@ -64,12 +64,12 @@ the page". Cached in `.review-cache/<Mfr>/<Value>/locate.json` per render_key. T
 a click shows the whole page.
 
 ## Pinout stamp
-`[pinout]` in component.toml holds `verified = "human:<github-login> <YYYY-MM-DD> page-image pinout <pdf-sha256[:12]>
-pins <pins-hash[:12]>"`. Pins hash: SHA-256 of `json.dumps([[pin]] list, sort_keys=True, separators=(",", ":"))`.
+`[pinout]` in component.toml holds `verified = "human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>"` (the earlier
+`page-image pinout <pdf12> pins <pins12>` form is still read; its pdf12 is ignored). Pins hash: SHA-256 of `json.dumps([[pin]] list, sort_keys=True, separators=(",", ":"))`.
 review.toml `[pinout]`: hash, stamp, stamp_hash, pdf_sha256, state; then one `[[pinout.page]]` per distinct page any
 pin cites, in page order: sheet (only when not the main file), pdf_page. The local evidence.toml adds the page's image
 (`evidence/pinout_p<n>.png`, full page render), image_sha256, image_bytes, dpi, render_key (docs/spec/review.md). Same states and checks as a row (`HUMAN_VERIFIED`, `STALE` when
-any pin changes, `PDF_CHANGED`, `NEW`); a STALE or PDF_CHANGED human pinout is listed in DELTA.md and github-issue.md
+any pin changes, `NEW`; `PDF_CHANGED` is retired); a STALE human pinout is listed in DELTA.md and github-issue.md
 like a row. `tools/stamp.py <Value>:pinout` writes it; `tools/check_stamps.py` checks it like a row stamp.
 
 ## PR comment (`tools/pr_status.py`, `.github/workflows/review-status.yml`)

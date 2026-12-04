@@ -22,8 +22,11 @@ _USED = {}  # "<Value>:<key>" -> verified (None = unverified), for every row an 
 _ROWS = {}  # same keys -> {dir, review_key, stamp, state, cite, reason} for lib.human_review_needed()
 HUMAN = "human:"  # a stamp whose who starts with this claims a human check (docs/spec/review.md); anything else is machine
 GITHUB_LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"  # 1-39 chars, alnum and single inner hyphens
-HUMAN_RE = re.compile(r"^human:" + GITHUB_LOGIN + r" \d{4}-\d{2}-\d{2} page-image ds_review (?P<pdf>[0-9a-f]{12}) row (?P<row>[0-9a-f]{12})\Z")
-PINOUT_RE = re.compile(r"^human:" + GITHUB_LOGIN + r" \d{4}-\d{2}-\d{2} page-image pinout (?P<pdf>[0-9a-f]{12}) pins (?P<row>[0-9a-f]{12})\Z")
+# A human stamp is `human:<login> <date> row <row12>` (the person who compared the row with the datasheet, and the row
+# they saw). The earlier form `... page-image ds_review <pdf12> row <row12>` is still read, so existing stamps stay
+# valid; its pdf12 is no longer checked against anything (docs/spec/review.md "Trust").
+HUMAN_RE = re.compile(r"^human:" + GITHUB_LOGIN + r" \d{4}-\d{2}-\d{2} (?:page-image ds_review (?P<pdf>[0-9a-f]{12}) )?row (?P<row>[0-9a-f]{12})\Z")
+PINOUT_RE = re.compile(r"^human:" + GITHUB_LOGIN + r" \d{4}-\d{2}-\d{2} (?:page-image pinout (?P<pdf>[0-9a-f]{12}) )?pins (?P<row>[0-9a-f]{12})\Z")
 
 
 def pinout_hash(pins):
@@ -82,17 +85,6 @@ def _read_toml(f):
         return None
 
 
-_SHA = {}  # (file, size, mtime_ns) -> SHA-256, one hash per PDF per process
-
-
-def _file_sha(f):
-    st = f.stat()
-    k = (str(f), st.st_size, st.st_mtime_ns)
-    if k not in _SHA:
-        _SHA[k] = hashlib.sha256(f.read_bytes()).hexdigest()
-    return _SHA[k]
-
-
 def row_hash(table):
     """The ledger's row hash (docs/spec/review.md): SHA-256 of the [param] table without `verified`, compact sorted JSON."""
     t = {k: v for k, v in table.items() if k != "verified"}
@@ -103,20 +95,17 @@ LEDGER_STATES = ("HUMAN_VERIFIED", "MACHINE_CHECKED", "STALE", "PDF_CHANGED", "N
 
 
 def ledger_state_of(h, stamp, stamp_hash, pin, P, pinout=False):
-    """The review.toml state of a Param row (docs/spec/review.md): h = row hash, stamp = its `verified`, stamp_hash and
-    pin = the ledger's pins, P = the PDF SHA-256 ("" when unknown). pinout=True: h is the pins hash and the stamp the
-    pinout format. Shared by tools/ds_review.py and lib.check."""
+    """The review.toml state of a Param row (docs/spec/review.md): h = row hash, stamp = its `verified`, stamp_hash = the
+    ledger's pin of the stamped row. pinout=True: h is the pins hash and the stamp the pinout format. pin and P (the
+    PDF SHA-256s) are kept for the callers and no longer decide anything: a changed PDF does not lapse a stamp.
+    Shared by tools/ds_review.py and lib.check."""
     if stamp:
         m = (PINOUT_RE if pinout else HUMAN_RE).match(stamp)
         if h != stamp_hash or (m and m["row"] != h[:12]):
             return "STALE"
-        if P and ((pin and pin != P) or (m and m["pdf"] != P[:12])):
-            return "PDF_CHANGED"
         if stamp.startswith(HUMAN):
             return "HUMAN_VERIFIED" if m else "UNVERIFIED"  # a malformed human stamp verifies nothing
         return "MACHINE_CHECKED"  # sonnet-audit, manufacturer-export, ...: never a human check
-    if P and pin and pin != P:
-        return "PDF_CHANGED"
     return "UNVERIFIED" if stamp_hash else "NEW"
 
 
@@ -142,8 +131,8 @@ def _repo_root(path):
 
 def _review(path, review_key, stamp, local_pdf=True, ledger=None, params=None):
     """(ledger state, reason) for one row read; reason None = a current human stamp (docs/spec/review.md "Runs").
-    local_pdf=False: ledger only (no local PDF check), so generated files do not depend on the machine. ledger and
-    params: the parsed review.toml and component.toml [param] (read from path when None)."""
+    local_pdf is kept for callers and ignored: no PDF is read. ledger and params: the parsed review.toml and
+    component.toml [param] (read from path when None)."""
     path = Path(path)
     ledger = (_read_toml(path / "review" / "review.toml") or {}) if ledger is None else ledger
     pin = review_key == "pinout"  # the pinout record is [pinout], its stamp binds the [[pin]] list's hash
@@ -174,24 +163,6 @@ def _review(path, review_key, stamp, local_pdf=True, ledger=None, params=None):
         cur = row_hash(table) if table is not None else None
     if cur is None or cur[:12] != m["row"]:
         return state, "human stamp: row changed"
-    inp = ledger.get("inputs", {})
-    main = Path(inp.get("datasheet_file", "")).name
-    sheet = row.get("sheet") or main  # the pinout record has none: its stamp binds the main PDF
-    want = (inp.get("sheets") or {}).get(sheet) or (inp.get("pdf_sha256") if sheet == main else None)
-    root = _repo_root(path)
-    dsf = inp.get("datasheet_file")
-
-    def local(name):  # absent PDF (CI): ledger SHA only
-        return ((root / dsf if name == main and dsf else root / "docs" / "datasheets" / name)
-                if root and name and local_pdf else None)
-    pdf = local(sheet)
-    if not want or want[:12] != m["pdf"] or (pdf and pdf.is_file() and _file_sha(pdf)[:12] != m["pdf"]):
-        return state, "human stamp: PDF changed"
-    for pg in (row.get("page") or []) if pin else []:  # another sheet a pin cites: its PDF must be the rendered one
-        name = pg.get("sheet") or main
-        other, pinned = local(name), (inp.get("sheets") or {}).get(name)
-        if name != main and (not pinned or (other and other.is_file() and _file_sha(other) != pinned)):
-            return state, "human stamp: PDF changed"
     return state, None
 
 
@@ -220,8 +191,8 @@ def human_review_needed():
     ("<dir name>:<review_key>" for tools/stamp.py; None for catalog and variants.toml rows), stamp, state (ledger), cite and
     reason (a catalog row with a current export-check record, "machine export-check", is checked and not listed; others:
     "STALE", "PDF_CHANGED", "no stamp", "machine stamp", "human stamp: malformed", "no review record",
-    "human stamp: row changed", "human stamp: PDF changed"). A human stamp is current only when it matches HUMAN_RE,
-    its row hash is the row's recomputed hash, its PDF SHA is the ledger's and the local PDF's, and a ledger row exists."""
+    "human stamp: row changed"). A human stamp is current only when it matches HUMAN_RE, its row hash is the row's
+    recomputed hash, and a ledger row exists. The PDF is not checked."""
     out = []
     for k, e in sorted(_ROWS.items()):
         if e["reason"] and e["reason"] != DERIVED:

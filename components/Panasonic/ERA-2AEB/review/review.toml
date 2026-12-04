@@ -186,21 +186,21 @@ printed_page = 21
 pdf_page = 23
 
 [row.land_a]
-state = "PDF_CHANGED"
+state = "NEW"
 hash = "2b63613d145844e8bf275dcee5822facfdd72b46e6aa71242c47bf5316685e08"
 pdf_sha256 = "dc67f1fde8789360afa44dae3cd47e22d30b6e938987dbcf28d49085484a1b9d"
 sheet = "DMM0000COL17.pdf"
 pdf_page = 1
 
 [row.land_b]
-state = "PDF_CHANGED"
+state = "NEW"
 hash = "075a4e2ae4b45d2925ca94b6b5a8892bbea108d96ea3149248f2a565e2bd3e65"
 pdf_sha256 = "dc67f1fde8789360afa44dae3cd47e22d30b6e938987dbcf28d49085484a1b9d"
 sheet = "DMM0000COL17.pdf"
 pdf_page = 1
 
 [row.land_c]
-state = "PDF_CHANGED"
+state = "NEW"
 hash = "7f632471cca4e300d044c1307fe1aa59e1968d1428b03faff125c3ffbb8e2334"
 pdf_sha256 = "dc67f1fde8789360afa44dae3cd47e22d30b6e938987dbcf28d49085484a1b9d"
 sheet = "DMM0000COL17.pdf"

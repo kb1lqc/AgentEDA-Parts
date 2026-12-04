@@ -126,7 +126,7 @@ class Status(Stamped):
         led.write_text(text)
         pdf = self.root / "docs/datasheets/x.pdf"
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
-        self.assertEqual(RS.checked_rows(self.d), {})  # local PDF differs
+        self.assertEqual(RS.checked_rows(self.d), {"iq": ("alice", "2026-11-20")})  # local PDF differs: not part of a stamp
         self.assertEqual(RS.checked_rows(self.d, local_pdf=False), {"iq": ("alice", "2026-11-20")})  # ledger only
 
     def test_used_rows_and_component_dir(self):
@@ -175,8 +175,8 @@ class PinoutStatus(PinStamped):
         self.run_r()
         self.assertEqual(RS.review(self.d, self.root)["status"]["pinout"], RS.CHECKED)
         pdf = self.root / "docs/datasheets/x.pdf"
-        pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
-        self.assertEqual(RS.review(self.d, self.root)["status"]["pinout"], RS.NEEDS)
+        pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")  # a changed PDF does not lapse a person's stamp
+        self.assertEqual(RS.review(self.d, self.root)["status"]["pinout"], RS.CHECKED)
         self.assertEqual(RS.review(self.d, self.root, local_pdf=False)["status"]["pinout"], RS.CHECKED)
 
 
@@ -200,14 +200,10 @@ class PinoutPage(PinStamped):
         self.assertTrue(item["statement"].startswith("Pinout of X: 1 IN (input): Input"))
         self.assertEqual(item["page"][0], "docs/datasheets/x.pdf, PDF page 4")
         self.assertIn("pinout", [i["ref"].split(":")[1] for i in part["items"]])
-        (self.cdir / "evidence/pinout_p4.png").unlink()  # stamp.py would refuse: no tick box
+        (self.cdir / "evidence/pinout_p4.png").unlink()  # a missing cache image no longer blocks the person's stamp
         (part,) = self.model()
         item = next(i for i in part["items"] if i["key"] == "pinout")
-        self.assertEqual((item["tier"], item["images"]), ("fix", []))
-        self.assertIn("no local evidence image", item["why"])
-        page = RV.render("t", [part], "TOK", self.root, images={})
-        self.assertNotIn('value="X:pinout"', page)
-        self.assertEqual(page.count('class="ok"'), 3)  # vos, wrap, absr
+        self.assertEqual(item["tier"], "tier 3")
 
     def test_pinout_shows_every_page_its_pins_cite(self):
         self.edit('function = "Output"\ncite = "DS p.4, Pin Functions"', 'function = "Output"\ncite = "DS p.1, Pin Functions"')
@@ -223,10 +219,10 @@ class PinoutPage(PinStamped):
         self.assertEqual(page.count("pin table page 1"), 2)  # caption and alt
         self.assertEqual(page.count("pin table page 4"), 2)
         self.assertEqual(page.count("<img class=big "), 4)  # absr table crop (stamped evidence) + both pinout pages + absr's located page when unlocated
-        (self.cdir / "evidence/pinout_p1.png").unlink()  # one page missing: stamp.py refuses, no tick box
+        (self.cdir / "evidence/pinout_p1.png").unlink()  # one page image missing: a convenience, the row stays tickable
         (part,) = self.model()
         item = next(i for i in part["items"] if i["key"] == "pinout")
-        self.assertEqual(item["tier"], "fix")
+        self.assertEqual(item["tier"], "tier 3")
 
     def test_sections_in_order_with_statements(self):
         part = self.model()[0]
@@ -569,20 +565,19 @@ class Page(Stamped):
         (part,) = self.model()
         self.assertEqual(part["line"], "X: 1 of 5 rows that matter checked (1 reference: no table or figure location)")
         tiers = {i["key"]: i["tier"] for i in part["items"]}
-        self.assertEqual(tiers, {"vos": "tier 1", "wrap": "tier 2", "absr": "tier 3", "vos_bad": "fix",
-                                 "capacitance": "none"})
-        self.assertEqual([i["key"] for i in part["items"]], ["vos", "wrap", "absr", "vos_bad", "capacitance"])
+        self.assertEqual(tiers, {"vos": "tier 1", "vos_bad": "tier 2", "wrap": "tier 2", "absr": "tier 3",
+                                 "capacitance": "none"})  # vos_bad: a text-check DISAGREE is a tier, not a refusal
+        self.assertEqual([i["key"] for i in part["items"]], ["vos", "vos_bad", "wrap", "absr", "capacitance"])
         self.assertEqual([(u["key"], u["tier"]) for u in part["unlocated"]], [("nocite", "reference")])  # cited, no location
         self.assertEqual(part["checked"], [("iq", "alice", "2026-11-20")])
         self.assertEqual(part["reference"], ["aol"])
-        absr = part["items"][2]  # no auto crop: the full page of the cited page, boxes only when located, then the stamped image
+        absr = next(i for i in part["items"] if i["key"] == "absr")  # no auto crop: the full page of the cited page, boxes only when located, then the stamped image
         self.assertEqual((absr["images"], absr["locate"]["image"], absr["locate"]["boxes"]),
                          ([("evidence/table_p1_y67.png", "evidence the stamp records")], "evidence/locate_p1.png", []))
         vos = part["items"][0]
         self.assertIn("[param.vos]", vos["toml"])
         self.assertNotIn("verified", vos["toml"])
         self.assertEqual(vos["page"][1], "https://example.com/x.pdf#page=2")
-        self.assertIn("status DISAGREE", next(i for i in part["items"] if i["key"] == "vos_bad")["why"])
 
     def test_derived_catalog_keys_are_not_listed_when_an_export_record_covers_them(self):
         from unittest import mock
@@ -680,7 +675,7 @@ class Page(Stamped):
         self.assertNotIn("printed page n/a", page)
         self.assertIn('<button id="go" disabled>Stamp 0 rows and open PR</button>', page)
         self.assertIn("<details><summary>Already checked: 1 rows; other rows (reference): 1 rows</summary>", page)
-        self.assertEqual(page.count('class="ok"'), 3)  # vos, wrap, absr; fix and catalog rows have no tick box
+        self.assertEqual(page.count('class="ok"'), 4)  # vos, vos_bad, wrap, absr; catalog rows have no tick box
         self.assertIn('src="/img/', page)
         self.assertNotIn("base64", page)
         for word in ("HUMAN_VERIFIED", "MACHINE_CHECKED", "PDF_CHANGED", "NOT_COVERED", "UNVERIFIED", "STALE"):
@@ -754,13 +749,13 @@ class Page(Stamped):
         self.assertEqual(part["line"], "X: 1 of 5 rows that matter checked (1 reference: no table or figure location)")  # still in n
         page = RV.render("t", [part], "TOK", self.root, images={})
         self.assertNotIn('value="X:wrap"', page)
-        self.assertEqual(page.count('class="ok"'), 2)  # vos, absr
+        self.assertEqual(page.count('class="ok"'), 3)  # vos, absr, vos_bad (a text-check DISAGREE no longer blocks a person)
 
     def test_value_mode_lists_every_unchecked_row(self):
         (part,) = self.model(used=None)
         self.assertEqual(part["line"], "X: 1 of 5 rows that matter checked (1 reference: no table or figure location)")
         self.assertEqual(part["reference"], ["aol"])
-        self.assertEqual([i["key"] for i in part["items"]], ["vos", "wrap", "absr", "vos_bad"])
+        self.assertEqual([i["key"] for i in part["items"]], ["vos", "vos_bad", "wrap", "absr"])
 
     def test_block_narrows_the_page_never_the_status(self):
         (part,) = self.model(used={"vos"})

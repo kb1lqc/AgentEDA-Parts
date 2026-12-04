@@ -615,7 +615,8 @@ def check_export_record(folder):
 def check_ledger(folder):
     """review/ (docs/spec/review.md). Always (ledger-only mode): valid TOML, nothing but review.toml under review/, a row per
     Param whose hash is the row's and whose stamp is its `verified`. Evidence mode (the row's PDF is in
-    docs/datasheets/): its cache images (.review-cache/<Mfr>/<Value>/) exist with the ledger's SHA-256."""
+    docs/datasheets/): a missing or differing cache image (.review-cache/<Mfr>/<Value>/) is a WARN, not an error: the cache
+    is a local convenience and decides no stamp."""
     folder = Path(folder)
     f = folder / "review" / "review.toml"
     if not f.exists():
@@ -697,7 +698,7 @@ def check_ledger(folder):
         pin = key == "pinout"
         e = epage.get((r.get("sheet", ""), r.get("pdf_page")), {}) if pin else erow.get(key) or {}
         if (epin.get("hash") != pr.get("hash")) if pin else (e.get("hash") != r.get("hash")):
-            out.append(("ERROR", f"{cache.relative_to(root)}/{EVIDENCE} has no evidence of {key} for its current hash (PDF present): "
+            out.append(("WARN", f"{cache.relative_to(root)}/{EVIDENCE} has no evidence of {key} for its current hash (PDF present): "
                                  f"{rerun}"))
             continue
         for field, sha_field in (("image", "image_sha256"), ("header_image", "header_sha256"), ("foot_image", "foot_sha256")):
@@ -706,9 +707,9 @@ def check_ledger(folder):
                 continue
             img = cache / image
             if not img.is_file():
-                out.append(("ERROR", f"{img.relative_to(root)} missing ({key}; PDF present): {rerun} to render it"))
+                out.append(("WARN", f"{img.relative_to(root)} missing ({key}; PDF present): {rerun} to render it"))
             elif hashlib.sha256(img.read_bytes()).hexdigest() != e.get(sha_field, ""):
-                out.append(("ERROR", f"{img.relative_to(root)} sha256 differs from {EVIDENCE} ({key}): delete it and {rerun}"))
+                out.append(("WARN", f"{img.relative_to(root)} sha256 differs from {EVIDENCE} ({key}): delete it and {rerun}"))
             else:
                 matched.add(image)
     if not present and not absent:  # no row is placed on a page: the main PDF decides
