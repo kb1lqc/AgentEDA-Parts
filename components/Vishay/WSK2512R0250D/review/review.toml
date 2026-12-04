@@ -4,15 +4,13 @@
 datasheet_url = "https://www.vishay.com/doc?30108"
 datasheet_file = "docs/datasheets/wsk2512.pdf"
 datasheet_rev = "11-Dec-2023 (Document 30108)"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 component_sha256 = "4a99d89fbf16d2077b2ced6945326f226e64d5688bb7562d9a331c655d2976ea"
 backfill = "git blame"
-sheets = { "wsk2512.pdf" = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff" }
+sheets = ["wsk2512.pdf"]
 
 [pinout]
 state = "NEW"
 hash = "9ac15ff224f59a3e8365ee3969b932931b5fe72237da395f3b7c5e4cbdbb31b8"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 
 [[pinout.page]]
 pdf_page = 3
@@ -20,231 +18,198 @@ pdf_page = 3
 [row.r_nom]
 state = "NEW"
 hash = "152aa2d77096abbc9817a5ab24fe996d0e0c1f332240507a6c2cd8734ff6840f"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.tol]
 state = "NEW"
 hash = "6e93e3dcc4013433b1a73bea19bedc413d54ab203b6385a4b8842c9b4a0850ce"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.r_range_tol05]
 state = "NEW"
 hash = "a527d7e91de8bb89764aaf79740bf2c57c4e7f3f61feb2bf245614ff221fa3d4"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.tcr]
 state = "NEW"
 hash = "895bdc23515c89f0880a7505904a1d9cd0c18eadf5eadecb46c74ab6f7e01fe5"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.p70]
 state = "NEW"
 hash = "9309e8aa4be765ad6db66e8d847073e144d680ae548831dc9a79b49ce8b9a3d7"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 
 [row.max_working_voltage]
 state = "NEW"
 hash = "8bbea25ca0007e28bd22d4a4b4d57289ff1846465d621d642fb0eee1eac27a43"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.t_oper]
 state = "NEW"
 hash = "e2e3360a4008c4af8763bf1229e5159a2c5b32f4824f4d932c69a466a3a25e73"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.derate_knee]
 state = "NEW"
 hash = "95c5c286de7e8a4f65d47d2528f943ae0e63657c713f0e38272fdf1c3196fc83"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.derate_zero]
 state = "NEW"
 hash = "d8484fe64f5e565c4799acc8b559baa00cbdc3cc1b14ca1c2fc4a9b323e6eeec"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_offset_ohm]
 state = "NEW"
 hash = "d61fe9b7a6fcc719ada3853cf73b478cb7c5a3d1820d1ffcfdaa3f41a9d3f969"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_thermal_shock]
 state = "NEW"
 hash = "8a2f2315dc27bc8813cefb5019e619edf3d4f3d1f1fbf65cc6546ba554a4ff22"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_short_time_overload]
 state = "NEW"
 hash = "ac3cdd160397175a939ba9d7db644e724e6b4d4a2447c2466de66727795647dd"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_low_temp_operation]
 state = "NEW"
 hash = "38bcf9005abb1b66bd788e250768a62180518f840d086f3677dd60bddc66099e"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_high_temp_exposure]
 state = "NEW"
 hash = "c0eee33edb5afc77d0492ef05c1c4ba95dc3048a2da5ca21d73ca85e813d182c"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_bias_humidity]
 state = "NEW"
 hash = "ffddee5ce52c1daf1975f46d5f68ce80034ae720c7eaebf44fadbb17662d9f98"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_mechanical_shock]
 state = "NEW"
 hash = "8b2d92066da05f7f707b8521c0fd4297c11ea6eaa43491075a3645249ceac2e3"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_vibration]
 state = "NEW"
 hash = "6d0acabde054927397aef5ae8d6ce0e20bc8fc3c9968e9c6f55437bcae636476"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_load_life]
 state = "NEW"
 hash = "73ea94ab5ca73e50f329afe10506eaf5392ff85e0582ea0b41f096d911f2f54a"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_solder_heat]
 state = "NEW"
 hash = "ae3f0c3e1266e83118d5dce72a74f3c7c2591792a5b0510f0c4c67b1afd25af1"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.perf_moisture]
 state = "NEW"
 hash = "c8a175ebb26c87bcc0a58bba719f5715aca5a85cfaa768540ea3c80c1f70f8cb"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 3
 pdf_page = 3
 
 [row.dim_l]
 state = "NEW"
 hash = "24ea57c023af7cf821151a94787a1d89e1aad385fb6f9a2c7593f3ae619912e0"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.dim_w]
 state = "NEW"
 hash = "ba720223aae33e5169c423b9074384df6c98f9290ed1485b2fc96a4220bd89e0"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.dim_h]
 state = "NEW"
 hash = "2154e7b734f2db4bce188c7dd0b82b49908fe1b5c985edbbae17745397166675"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.dim_t]
 state = "NEW"
 hash = "14ed1e347c64a5b665a67688520251d5ef3ad0aec0960c0eae8b27faf3eaaf17"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.dim_a]
 state = "NEW"
 hash = "9f4fdec6223f18ccf8c1bddb4b95e3ee09c7eeeb655705f111af9b1df2f4cb0a"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.dim_b]
 state = "NEW"
 hash = "0a320be5313376442d59fbfd191dd9ad941ddfdb4b96a5968ab725edb5b887ba"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_a]
 state = "NEW"
 hash = "eed98ed8d13a691821ecbfa4e4b30ec630754d237689c16f475ff4fb2bc88601"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_b]
 state = "NEW"
 hash = "f722ca17edceb92e9340c697e95cf34b3d34aa6b5a0e19997b080a0a8a1a0420"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_c]
 state = "NEW"
 hash = "f0eef5f11043dfe1aeb740ccfb5d1e50ba23a01f4fe2e0b721a1da6695c8ec4f"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_d]
 state = "NEW"
 hash = "d7a1c6d597217c7e892e0c258f51ce68901412b2ba40738ca7a0fb45b41ca966"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_e]
 state = "NEW"
 hash = "de1fdad9c4765e1d16eb5c06075e7aedc311273b69921963946ad667ebb21782"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.pad_l]
 state = "NEW"
 hash = "b69abc87a7c99771bb2260c8530ce8c76442d50e812f26042bb56f3173a628ea"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 2
 pdf_page = 2
 
 [row.weight]
 state = "NEW"
 hash = "ffed09cfe47e7d996edaf1ce0d384f4d07de658bad413032d08a517862b0e4bf"
-pdf_sha256 = "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff"
 printed_page = 1
 pdf_page = 1
 

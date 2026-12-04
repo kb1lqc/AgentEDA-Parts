@@ -21,11 +21,11 @@ several matches, longer group, no unit cell in the group): the `ds_index` table,
 `HUMAN_VERIFIED` `human:` stamp, `hash == stamp_hash`, the stamp's row hash matches · `MACHINE_CHECKED` any other
 stamp, pins match (never a human check) · `STALE` hash or the stamp's row hash differs · `PDF_CHANGED` retired: the PDF no
 longer decides any state (a stamp is a person's judgement of the row, docs/spec/review.md "Runs") · `NEW` never stamped · `UNVERIFIED` stamp removed or malformed `human:` · `REFERENCE` a variants.toml override of a row that does not matter (display only, not a stamp) · `NOT_COVERED` used variants.toml keys that are not overrides, resistor-series values (not reviewed; never claim full coverage). Capacitor-series catalog.csv rows are not ledger rows: the export record covers them (`docs/spec/capacitor.md` "Export check").
-Row hash: SHA-256 of `json.dumps(table without verified, sort_keys=True, separators=(",", ":"))`. `pdf_sha256` pins the
-PDF when the row first entered the ledger or was (re)stamped. Backfill: a stamp is pinned to the current hash
+Row hash: SHA-256 of `json.dumps(table without verified, sort_keys=True, separators=(",", ":"))`. No PDF
+hash is recorded or compared (2026-12). Backfill: a stamp is pinned to the current hash
 (`baseline = true`) unless the row's hash at the commit that added the stamp line (git blame) differs: then STALE.
-`review.toml` holds only what the committed files and the PDF's SHA-256 decide, so its bytes are the same with and without the local PDF: `[inputs]` datasheet_url/_file/_rev, pdf_sha256,
-component_sha256, backfill, sheets (file -> SHA-256); `[row.<key>]` hash, stamp, stamp_hash, pdf_sha256, state, sheet, printed_page, pdf_page (the cite's page; kept when the PDF is absent), stamped_toml, baseline;
+`review.toml` holds only what the committed files decide, so its bytes are the same with and without the local PDF: `[inputs]` datasheet_url/_file/_rev,
+component_sha256, backfill, sheets (the cited file names; no hash); `[row.<key>]` hash, stamp, stamp_hash, state, sheet, printed_page, pdf_page (the cite's page; kept when the PDF is absent), stamped_toml, baseline;
 `[pinout]` pins state and a `[[pinout.page]]` (sheet, pdf_page) per cited page. A state follows from these alone. `evidence.toml` (local) holds the rest: `[inputs]` tool, poppler, python, dpi, pages, text_layer,
 render (`complete` | `NOT_RENDERED`); `[row.<key>]` hash (of the row it describes), status, reason, toml_lines, image, image_sha256, image_bytes, crop_box (PDF pt) or `"full_page"`, crop (`auto` | `fallback`), dpi, render_key, header_/foot_ image, sha256, box, key, text_snippet; `[pinout]` hash, its pages' image fields.
 

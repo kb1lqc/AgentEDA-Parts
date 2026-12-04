@@ -94,11 +94,10 @@ def row_hash(table):
 LEDGER_STATES = ("HUMAN_VERIFIED", "MACHINE_CHECKED", "STALE", "PDF_CHANGED", "NEW", "UNVERIFIED", "NOT_COVERED", "REFERENCE")
 
 
-def ledger_state_of(h, stamp, stamp_hash, pin, P, pinout=False):
+def ledger_state_of(h, stamp, stamp_hash, pinout=False):
     """The review.toml state of a Param row (docs/spec/review.md): h = row hash, stamp = its `verified`, stamp_hash = the
-    ledger's pin of the stamped row. pinout=True: h is the pins hash and the stamp the pinout format. pin and P (the
-    PDF SHA-256s) are kept for the callers and no longer decide anything: a changed PDF does not lapse a stamp.
-    Shared by tools/ds_review.py and lib.check."""
+    ledger's pin of the stamped row. pinout=True: h is the pins hash and the stamp the pinout format. No PDF is read: a
+    changed datasheet file does not lapse a stamp. Shared by tools/ds_review.py and lib.check."""
     if stamp:
         m = (PINOUT_RE if pinout else HUMAN_RE).match(stamp)
         if h != stamp_hash or (m and m["row"] != h[:12]):

@@ -4,17 +4,15 @@
 datasheet_url = ""
 datasheet_file = "docs/datasheets/GCM32Q7U2J682JX01-00B-EN.pdf"
 datasheet_rev = "00B"
-pdf_sha256 = "d1a871dac5c7bad631c82801e50cabdb4f8f1124b362823f31b3eca1eff4b2fc"
 component_sha256 = "96e3b87a218a0996fb4ac9df327b7819f0960e00a21baba4141b605e0205c60e"
 backfill = "git blame"
-sheets = { "GCM32ER71C226ME19-01A-EN.pdf" = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744", "GCM32Q7U2J682JX01-00B-EN.pdf" = "d1a871dac5c7bad631c82801e50cabdb4f8f1124b362823f31b3eca1eff4b2fc" }
+sheets = ["GCM32ER71C226ME19-01A-EN.pdf", "GCM32Q7U2J682JX01-00B-EN.pdf"]
 
 [pinout]
 state = "HUMAN_VERIFIED"
 hash = "b78130ca19ed0eade2fb8cbf7eb362327e8855e063f1ae174954c0bdb57b1a3b"
 stamp = "human:kb1lqc 2026-11-22 page-image pinout d1a871dac5c7 pins b78130ca19ed"
 stamp_hash = "b78130ca19ed0eade2fb8cbf7eb362327e8855e063f1ae174954c0bdb57b1a3b"
-pdf_sha256 = "d1a871dac5c7bad631c82801e50cabdb4f8f1124b362823f31b3eca1eff4b2fc"
 
 [[pinout.page]]
 pdf_page = 2
@@ -24,7 +22,6 @@ state = "HUMAN_VERIFIED"
 hash = "59ce756e3e2361fe278eba47464d2c5c5b85d8fa6a71eaa785e0fea4b565067d"
 stamp = "human:kb1lqc 2026-11-22 page-image ds_review 7276cd9d7e54 row 59ce756e3e23"
 stamp_hash = "59ce756e3e2361fe278eba47464d2c5c5b85d8fa6a71eaa785e0fea4b565067d"
-pdf_sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
@@ -35,7 +32,6 @@ state = "HUMAN_VERIFIED"
 hash = "f76a9f0c4582ae7f08d7816e367f160e8ece401aa93a6654f377f021e7372ef5"
 stamp = "human:kb1lqc 2026-11-22 page-image ds_review 7276cd9d7e54 row f76a9f0c4582"
 stamp_hash = "f76a9f0c4582ae7f08d7816e367f160e8ece401aa93a6654f377f021e7372ef5"
-pdf_sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
@@ -46,7 +42,6 @@ state = "HUMAN_VERIFIED"
 hash = "75b6f69143eede898525b0c98f592404c21a06319c7029a0af1ffa13bdb4415d"
 stamp = "human:kb1lqc 2026-11-22 page-image ds_review 7276cd9d7e54 row 75b6f69143ee"
 stamp_hash = "75b6f69143eede898525b0c98f592404c21a06319c7029a0af1ffa13bdb4415d"
-pdf_sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
@@ -55,7 +50,6 @@ stamped_toml = "[param.land_c]\nname       = \"Land pattern dimension c (reflow)
 [row.tc_x7r]
 state = "NEW"
 hash = "90c3fccfef9f794405caa7ba48a16b9d0a399455e7880f4d626deca4f51aa458"
-pdf_sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 2
 pdf_page = 2
@@ -65,7 +59,6 @@ state = "HUMAN_VERIFIED"
 hash = "e53fccd1fbf96c5ed756bb0dd88956520728d69a2c5c384b3df5fa94cd4f63aa"
 stamp = "human:kb1lqc 2026-11-22 page-image ds_review 7276cd9d7e54 row e53fccd1fbf9"
 stamp_hash = "e53fccd1fbf96c5ed756bb0dd88956520728d69a2c5c384b3df5fa94cd4f63aa"
-pdf_sha256 = "7276cd9d7e5409cb34fae381aa71b729ef43910e8a1fdfa8b0d8d8924c873744"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 2
 pdf_page = 2
