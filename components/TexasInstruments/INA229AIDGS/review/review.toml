@@ -4,7 +4,7 @@
 datasheet_url = "https://www.ti.com/lit/ds/symlink/ina229.pdf"
 datasheet_file = "docs/datasheets/ina229.pdf"
 datasheet_rev = "SLYS023A"
-component_sha256 = "77ec7bf4ca56ad7ef338e5966a180a40e6304e13a75a14c879bf8566348c2e5f"
+component_sha256 = "9b1817c99e5a6a9d931ebe7235f044ff606d817a416f51e618a6623cb4dbde43"
 backfill = "git blame"
 sheets = ["ina229.pdf"]
 
@@ -144,14 +144,13 @@ pdf_page = 4
 stamped_toml = "[param.ta_rec]\nname       = \"Ambient temperature\"\nsymbol     = \"TA\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = -40\nmax        = 125\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.4, 6.3 Recommended Operating Conditions, TA, Ambient temperature\"\nverified   = \"human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 52aa06462869\"\ncheck_ambient = true"
 
 [row.rtheta_ja]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "8233f0bea27d03c04afaf12d225c9bed62437f7c12b1a443657e9a437ac81cc4"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 8233f0bea27d"
 stamp_hash = "8233f0bea27d03c04afaf12d225c9bed62437f7c12b1a443657e9a437ac81cc4"
-baseline = true
 printed_page = 4
 pdf_page = 4
-stamped_toml = "[param.rtheta_ja]\nname       = \"Junction-to-ambient thermal resistance\"\nsymbol     = \"RthetaJA\"\nkind       = \"thermal\"\nscope      = \"na\"\ntyp        = 177.6\nunit       = \"degC/W\"\nconditions = \"DGS (VSSOP), 10 pins\"\ncite       = \"DS p.4, 6.4 Thermal Information, RthetaJA, DGS (VSSOP) 10 PINS\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Single printed value (no min or max), stored as typ.\""
+stamped_toml = "[param.rtheta_ja]\nname       = \"Junction-to-ambient thermal resistance\"\nsymbol     = \"RthetaJA\"\nkind       = \"thermal\"\nscope      = \"na\"\ntyp        = 177.6\nunit       = \"degC/W\"\nconditions = \"DGS (VSSOP), 10 pins\"\ncite       = \"DS p.4, 6.4 Thermal Information, RthetaJA, DGS (VSSOP) 10 PINS\"\nverified   = \"human:kb1lqc 2026-12-04 row 8233f0bea27d\"\nnote       = \"Single printed value (no min or max), stored as typ.\""
 
 [row.rtheta_jc_top]
 state = "HUMAN_VERIFIED"
@@ -199,14 +198,13 @@ printed_page = 5
 pdf_page = 5
 
 [row.vdiff_adcr0_full]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "0a2565988e66f07f2535b8f95bd21e8dca2f478f0447024f2c5118b40210a5dc"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 0a2565988e66"
 stamp_hash = "0a2565988e66f07f2535b8f95bd21e8dca2f478f0447024f2c5118b40210a5dc"
-baseline = true
 printed_page = 5
 pdf_page = 5
-stamped_toml = "[param.vdiff_adcr0_full]\nname       = \"Shunt voltage input range, ADCRANGE = 0\"\nsymbol     = \"VDIFF\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = -163.84\nmax        = 163.84\nunit       = \"mV\"\nconditions = \"TA = -40 degC to +125 degC, ADCRANGE = 0\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt voltage input range VDIFF, ADCRANGE = 0\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"MIN -163.84 and MAX 163.84 printed with signs: stored as printed.\""
+stamped_toml = "[param.vdiff_adcr0_full]\nname       = \"Shunt voltage input range, ADCRANGE = 0\"\nsymbol     = \"VDIFF\"\nkind       = \"electrical\"\nscope      = \"full\"\nmin        = -163.84\nmax        = 163.84\nunit       = \"mV\"\nconditions = \"TA = -40 degC to +125 degC, ADCRANGE = 0\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt voltage input range VDIFF, ADCRANGE = 0\"\nverified   = \"human:kb1lqc 2026-12-04 row 0a2565988e66\"\nnote       = \"MIN -163.84 and MAX 163.84 printed with signs: stored as printed.\""
 
 [row.vdiff_adcr1_full]
 state = "NEW"
@@ -224,14 +222,13 @@ pdf_page = 5
 stamped_toml = "[param.vos_vcm48_25c]\nname       = \"Shunt offset voltage, VCM = 48 V\"\nsymbol     = \"Vos\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 0.3\ntyp_pm     = true\nmin        = -1\nmax        = 1\nunit       = \"uV\"\nconditions = \"VCM = 48 V, TCT > 280 us; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 48 V\"\nverified   = \"human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 1501acac95a7\"\nnote       = \"TYP printed +/-0.3 uV (spread around zero: typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC. The full-temperature offset comes from vos_drift_full (SPEC recipe step 2).\""
 
 [row.vos_vcm0_25c]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "ec33207b65b1f05a3627d203bcada61c11344b601f6e5f292d5f578340a9e416"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row ec33207b65b1"
 stamp_hash = "ec33207b65b1f05a3627d203bcada61c11344b601f6e5f292d5f578340a9e416"
-baseline = true
 printed_page = 5
 pdf_page = 5
-stamped_toml = "[param.vos_vcm0_25c]\nname       = \"Shunt offset voltage, VCM = 0 V\"\nsymbol     = \"Vos\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 0.3\ntyp_pm     = true\nmin        = -1\nmax        = 1\nunit       = \"uV\"\nconditions = \"VCM = 0 V, TCT > 280 us; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 0 V\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"TYP printed +/-0.3 uV (typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC.\""
+stamped_toml = "[param.vos_vcm0_25c]\nname       = \"Shunt offset voltage, VCM = 0 V\"\nsymbol     = \"Vos\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 0.3\ntyp_pm     = true\nmin        = -1\nmax        = 1\nunit       = \"uV\"\nconditions = \"VCM = 0 V, TCT > 280 us; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 0 V\"\nverified   = \"human:kb1lqc 2026-12-04 row ec33207b65b1\"\nnote       = \"TYP printed +/-0.3 uV (typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC.\""
 
 [row.vos_drift_full]
 state = "HUMAN_VERIFIED"
@@ -249,34 +246,31 @@ printed_page = 5
 pdf_page = 5
 
 [row.vos_bus_25c]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "5f4968dc463b45afe5fbaf3f17ee01fcf90f5b8ecd266f9ff730133c68e6a3e6"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 5f4968dc463b"
 stamp_hash = "5f4968dc463b45afe5fbaf3f17ee01fcf90f5b8ecd266f9ff730133c68e6a3e6"
-baseline = true
 printed_page = 5
 pdf_page = 5
-stamped_toml = "[param.vos_bus_25c]\nname       = \"VBUS offset voltage\"\nsymbol     = \"Vos_bus\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 1\ntyp_pm     = true\nmin        = -2.5\nmax        = 2.5\nunit       = \"mV\"\nconditions = \"VBUS = 20 mV; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage Vos_bus\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"TYP printed +/-1 mV (typ_pm); MAX printed +/-2.5 mV: min = -2.5, max = 2.5. No temperature condition: header 25 degC.\""
+stamped_toml = "[param.vos_bus_25c]\nname       = \"VBUS offset voltage\"\nsymbol     = \"Vos_bus\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 1\ntyp_pm     = true\nmin        = -2.5\nmax        = 2.5\nunit       = \"mV\"\nconditions = \"VBUS = 20 mV; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage Vos_bus\"\nverified   = \"human:kb1lqc 2026-12-04 row 5f4968dc463b\"\nnote       = \"TYP printed +/-1 mV (typ_pm); MAX printed +/-2.5 mV: min = -2.5, max = 2.5. No temperature condition: header 25 degC.\""
 
 [row.vos_bus_drift_full]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "b37bf7214167c81ccedb6a5ad406bdc06b606bbf43f4f98ff3362edbad159daa"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row b37bf7214167"
 stamp_hash = "b37bf7214167c81ccedb6a5ad406bdc06b606bbf43f4f98ff3362edbad159daa"
-baseline = true
 printed_page = 5
 pdf_page = 5
-stamped_toml = "[param.vos_bus_drift_full]\nname       = \"VBUS offset voltage drift\"\nsymbol     = \"dVos/dT\"\nkind       = \"electrical\"\nscope      = \"full\"\ntyp        = 4\ntyp_pm     = true\nmin        = -20\nmax        = 20\nunit       = \"uV/degC\"\nconditions = \"TA = -40 degC to +125 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage drift dVos/dT\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"TYP printed +/-4 uV/degC (typ_pm); MAX printed +/-20 uV/degC: min = -20, max = 20.\""
+stamped_toml = "[param.vos_bus_drift_full]\nname       = \"VBUS offset voltage drift\"\nsymbol     = \"dVos/dT\"\nkind       = \"electrical\"\nscope      = \"full\"\ntyp        = 4\ntyp_pm     = true\nmin        = -20\nmax        = 20\nunit       = \"uV/degC\"\nconditions = \"TA = -40 degC to +125 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage drift dVos/dT\"\nverified   = \"human:kb1lqc 2026-12-04 row b37bf7214167\"\nnote       = \"TYP printed +/-4 uV/degC (typ_pm); MAX printed +/-20 uV/degC: min = -20, max = 20.\""
 
 [row.vos_bus_psrr_25c]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "6fad0d56e579052cc4a81f4efa2da39efd4da58b4339e22fdd87307226c6cd8d"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 6fad0d56e579"
 stamp_hash = "6fad0d56e579052cc4a81f4efa2da39efd4da58b4339e22fdd87307226c6cd8d"
-baseline = true
 printed_page = 5
 pdf_page = 5
-stamped_toml = "[param.vos_bus_psrr_25c]\nname       = \"VBUS offset voltage vs power supply\"\nsymbol     = \"PSRR\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 0.25\ntyp_pm     = true\nunit       = \"mV/V\"\nconditions = \"VS = 2.7 V to 5.5 V; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage vs power supply PSRR\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Printed +/-0.25 mV/V in TYP (MAX blank); stored as printed (typ_pm). No temperature condition: header 25 degC.\""
+stamped_toml = "[param.vos_bus_psrr_25c]\nname       = \"VBUS offset voltage vs power supply\"\nsymbol     = \"PSRR\"\nkind       = \"electrical\"\nscope      = \"25C\"\ntyp        = 0.25\ntyp_pm     = true\nunit       = \"mV/V\"\nconditions = \"VS = 2.7 V to 5.5 V; table header TA = 25 degC\"\ncite       = \"DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage vs power supply PSRR\"\nverified   = \"human:kb1lqc 2026-12-04 row 6fad0d56e579\"\nnote       = \"Printed +/-0.25 mV/V in TYP (MAX blank); stored as printed (typ_pm). No temperature condition: header 25 degC.\""
 
 [row.ib_25c]
 state = "HUMAN_VERIFIED"
@@ -552,24 +546,22 @@ printed_page = 6
 pdf_page = 6
 
 [row.vol_25c]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "49a8e88ee649935c967365212a4fce7d34bc3017a8793270599449e5c5ed5bf4"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 49a8e88ee649"
 stamp_hash = "49a8e88ee649935c967365212a4fce7d34bc3017a8793270599449e5c5ed5bf4"
-baseline = true
 printed_page = 6
 pdf_page = 6
-stamped_toml = "[param.vol_25c]\nname       = \"Logic output level, low\"\nsymbol     = \"VOL\"\nkind       = \"electrical\"\nscope      = \"25C\"\nmin        = 0\nmin_ref    = \"GND\"\nmax        = 0.4\nunit       = \"V\"\nconditions = \"IOL = 1 mA; table header TA = 25 degC\"\ncite       = \"DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, low VOL, IOL = 1 mA\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Printed MIN GND (offset 0 from pin GND) and MAX 0.4 V.\""
+stamped_toml = "[param.vol_25c]\nname       = \"Logic output level, low\"\nsymbol     = \"VOL\"\nkind       = \"electrical\"\nscope      = \"25C\"\nmin        = 0\nmin_ref    = \"GND\"\nmax        = 0.4\nunit       = \"V\"\nconditions = \"IOL = 1 mA; table header TA = 25 degC\"\ncite       = \"DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, low VOL, IOL = 1 mA\"\nverified   = \"human:kb1lqc 2026-12-04 row 49a8e88ee649\"\nnote       = \"Printed MIN GND (offset 0 from pin GND) and MAX 0.4 V.\""
 
 [row.voh_25c]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "a6ef999ceba76d451b48c2aea21db663142144793b929e5765d0988c9e012f41"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row a6ef999ceba7"
 stamp_hash = "a6ef999ceba76d451b48c2aea21db663142144793b929e5765d0988c9e012f41"
-baseline = true
 printed_page = 6
 pdf_page = 6
-stamped_toml = "[param.voh_25c]\nname       = \"Logic output level, high\"\nsymbol     = \"VOH\"\nkind       = \"electrical\"\nscope      = \"25C\"\nmin        = -0.4\nmin_ref    = \"VS\"\nmax        = 0\nmax_ref    = \"VS\"\nunit       = \"V\"\nconditions = \"IOL = 1 mA; table header TA = 25 degC\"\ncite       = \"DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, high VOH, IOL = 1 mA\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Printed MIN VS - 0.4 V and MAX VS: stored as offsets from pin VS. The row's condition prints IOL = 1 mA (not IOH); stored as printed. DS ambiguity, open item.\""
+stamped_toml = "[param.voh_25c]\nname       = \"Logic output level, high\"\nsymbol     = \"VOH\"\nkind       = \"electrical\"\nscope      = \"25C\"\nmin        = -0.4\nmin_ref    = \"VS\"\nmax        = 0\nmax_ref    = \"VS\"\nunit       = \"V\"\nconditions = \"IOL = 1 mA; table header TA = 25 degC\"\ncite       = \"DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, high VOH, IOL = 1 mA\"\nverified   = \"human:kb1lqc 2026-12-04 row a6ef999ceba7\"\nnote       = \"Printed MIN VS - 0.4 V and MAX VS: stored as offsets from pin VS. The row's condition prints IOL = 1 mA (not IOH); stored as printed. DS ambiguity, open item.\""
 
 [row.io_leak_25c]
 state = "NEW"

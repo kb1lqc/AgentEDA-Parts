@@ -4,7 +4,7 @@
 datasheet_url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf"
 datasheet_file = "docs/datasheets/AOA0000C304.pdf"
 datasheet_rev = "29-May-25 (page footers, pp.1-4)"
-component_sha256 = "97d6968fd812bb4ee21a0f23cfb7ae7ec7781c7f794b2141803fd0b9023dae77"
+component_sha256 = "da69a0bb32347555bade40811fa08873ff8b11af562ca366dda171d84ecae373"
 backfill = "git blame"
 sheets = ["AOA0000C304.pdf"]
 
@@ -76,13 +76,12 @@ pdf_page = 3
 stamped_toml = "[param.tol]\nname       = \"Resistance tolerance, code F\"\nsymbol     = \"TOL\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -1\nmax        = 1\nunit       = \"%\"\nconditions = \"Resistance measured at 20 degC (DS PDF p.4, Performance <+/-1 %>, Resistance row)\"\ncite       = \"DS PDF p.3, Ratings <+/-1 %>, Resistance tolerance (%), ERJ3EK row; DS PDF p.2, tolerance code F = +/-1 %\"\nverified   = \"human:kb1lqc 2026-11-22 page-image ds_review 78825b819853 row 59b999798609\"\nnote       = \"Reference temperature 20 degC from the Performance table; the T.C.R. test runs from +25 degC (DS p.4).\""
 
 [row.res_range]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "602d85d3f0ac753a7de834af051edbb7240e2f7150e275baed66ba5470265f60"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-04 row 602d85d3f0ac"
 stamp_hash = "602d85d3f0ac753a7de834af051edbb7240e2f7150e275baed66ba5470265f60"
-baseline = true
 pdf_page = 3
-stamped_toml = "[param.res_range]\nname       = \"Resistance range\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 10\nmax        = 1000000\nunit       = \"ohm\"\nconditions = \"E24, E96 values\"\ncite       = \"DS PDF p.3, Ratings <+/-1 %>, Resistance range (ohm), ERJ3EK row '10 to 1 M'\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Printed '10 to 1 M' in the ohm column; 1 M is written out as 1000000 ohm. Values below 100 ohm use the R decimal code (DS p.2), see calc.mpn.\""
+stamped_toml = "[param.res_range]\nname       = \"Resistance range\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 10\nmax        = 1000000\nunit       = \"ohm\"\nconditions = \"E24, E96 values\"\ncite       = \"DS PDF p.3, Ratings <+/-1 %>, Resistance range (ohm), ERJ3EK row '10 to 1 M'\"\nverified   = \"human:kb1lqc 2026-12-04 row 602d85d3f0ac\"\nnote       = \"Printed '10 to 1 M' in the ohm column; 1 M is written out as 1000000 ohm. Values below 100 ohm use the R decimal code (DS p.2), see calc.mpn.\""
 
 [row.tcr_10r_1m]
 state = "HUMAN_VERIFIED"

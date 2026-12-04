@@ -168,7 +168,7 @@ max        = 1000000
 unit       = "ohm"
 conditions = "E24, E96 values"
 cite       = "DS PDF p.3, Ratings <+/-1 %>, Resistance range (ohm), ERJ3EK row '10 to 1 M'"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+verified   = "human:kb1lqc 2026-12-04 row 602d85d3f0ac"
 note       = "Printed '10 to 1 M' in the ohm column; 1 M is written out as 1000000 ohm. Values below 100 ohm use the R decimal code (DS p.2), see calc.mpn."
 
 [param.tcr_10r_1m]
