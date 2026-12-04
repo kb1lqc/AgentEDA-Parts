@@ -1058,9 +1058,11 @@ class Main(unittest.TestCase):
         self.assertEqual(RV.all_parts(ROOT), sorted(p.parent for p in (ROOT / "components").glob("*/*/component.toml")))
 
     def test_deny_rules_match_stamp(self):
-        deny = json.loads((ROOT / ".claude/settings.json").read_text())["permissions"]["deny"]
-        stamp = [d for d in deny if "stamp.py" in d]
+        perms = json.loads((ROOT / ".claude/settings.json").read_text())["permissions"]
+        deny = perms["deny"]
+        stamp = [d for d in perms["ask"] if "stamp.py" in d]  # stamp: the person approves the prompt; review stays denied
         self.assertTrue(stamp)
+        self.assertFalse([d for d in deny if "stamp.py" in d])
         self.assertEqual(sorted(d.replace("stamp.py", "review.py") for d in stamp), sorted(d for d in deny if "review.py" in d))
 
     def test_blocks_repo_is_flag_then_env_never_a_guess(self):
