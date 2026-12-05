@@ -40,7 +40,7 @@ A person verifies only what a machine cannot. Classes: DERIVED (script re-proves
 (read from a PDF table, figure or equation, or used by a calc: one hash-bound tick), REFERENCE (display only).
 Agent findings (verifier, adversarial) go to the PR description as applied or open items; nothing from them is committed.
 Agents never stamp. Component PRs carry no stamps; the human check is its own `review/*` PR of stamps only
-(`docs/spec/review.md`, `docs/spec/review-view.md`, CONTRIBUTING.md).
+(`docs/spec/review.md`, `docs/spec/review-view.md`, `docs/reference.md`).
 
 ## Done: evidence to show
 1. Pin table (number, name, type, function, cite); symbol match and format version.

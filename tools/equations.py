@@ -12,9 +12,12 @@ Usage (repo root; `--root R` before the command, default this repo):
   python3 tools/equations.py find <terms...>            closest records (at most 8), run before writing an equation
   python3 tools/equations.py index [--out FILE]         id, title, kind, result unit, symbols, state (Markdown)
   python3 tools/equations.py page <Value> ... --out-dir DIR   review page DIR/equations.html + .md (writes only those)
-  python3 tools/equations.py stamp [--who LOGIN] <Value>:<fn> [...]   a PERSON writes `verified` (never an agent)
+  python3 tools/equations.py stamp [--who LOGIN] [--approved-in-claude-code] <Value>:<fn> [...]   a PERSON writes
+                                                      `verified` (never an agent on its own)
 Exit 0 = ok / written, 1 = findings or refused, 2 = bad usage. Output: one summary line or the first 5 failures.
-stamp refuses when CLAUDECODE is set, when the Python minor version is not the pinned one (lib.equations.PINNED_PYTHON;
+stamp refuses when CLAUDECODE is set (an agent's shell) without --approved-in-claude-code (the person approved this exact
+command at Claude Code's permission prompt; the stamp line then carries MARK as a trailing comment, as tools/stamp.py
+does for rows), when the Python minor version is not the pinned one (lib.equations.PINNED_PYTHON;
 check and page then print one WARN line and show UNKNOWN), when a state is not NEW, STALE or MACHINE_ONLY (FIX_FIRST shows
 its findings), when lint reports a finding, when the login is not one word, and writes nothing unless every named equation
 passes (all or nothing).
@@ -195,10 +198,27 @@ def github_login():
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
+MARK = "# stamped via Claude Code, approved by the person at its permission prompt"  # the same text as tools/stamp.py
+
+
+def mark_stamp(toml_path, line):
+    """Append MARK to the `verified = "<line>"` line just written (the value, and so every parser of it, is unchanged)."""
+    toml_path = Path(toml_path)
+    target = f'verified = "{line}"'
+    lines = toml_path.read_text(encoding="utf-8").split("\n")
+    hits = [i for i, x in enumerate(lines) if x.strip() == target]
+    if len(hits) != 1:
+        raise eqlib.EquationsError(f"{toml_path.name}: could not mark the stamp {line!r}")
+    lines[hits[0]] = lines[hits[0]].rstrip() + "  " + MARK
+    toml_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def cmd_stamp(args):
-    if os.environ.get("CLAUDECODE"):
-        print(eqlib.AGENT)
+    via = bool(os.environ.get("CLAUDECODE"))
+    if via and not args.approved_in_claude_code:
+        print(eqlib.AGENT + ", or approves the exact command with --approved-in-claude-code at Claude Code's permission prompt")
         return 1
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}  # the agent case is settled above
     who = args.who or github_login()
     if not who:
         print("refused: no GitHub login: run `gh auth login`, or pass --who <github-login>")
@@ -217,7 +237,7 @@ def cmd_stamp(args):
         if eq is None:
             problems.append(f"{ref}: no such equation")
             continue
-        why = eqlib.stamp_refusal(eq, who)
+        why = eqlib.stamp_refusal(eq, who, env=env)
         problems += [f"{ref}: {why}"] if why else []
         problems += [f"{ref}: {x}" for x in eqlib.lint_equation(eq, {e.id: e for e in load_all(args.root)})]
         chosen.append(eq)
@@ -227,8 +247,11 @@ def cmd_stamp(args):
             print("  " + p)
         return 1
     for eq in chosen:
-        eqlib.write_stamp(eq.toml, eq.fn, eqlib.stamp_line(eq, who, day))
-    print(f"stamped {len(chosen)}: " + ", ".join(e.id for e in chosen))
+        line = eqlib.stamp_line(eq, who, day)
+        eqlib.write_stamp(eq.toml, eq.fn, line)
+        if via:
+            mark_stamp(eq.toml, line)
+    print(f"stamped {len(chosen)}" + (" (approved in Claude Code)" if via else "") + ": " + ", ".join(e.id for e in chosen))
     return 0
 
 
@@ -260,6 +283,8 @@ def main(argv=None):
     s.add_argument("--out-dir", required=True)
     s = sub.add_parser("stamp")
     s.add_argument("--who")
+    s.add_argument("--approved-in-claude-code", action="store_true",
+                   help="inside Claude Code only: set by the command the person approved at the permission prompt")
     s.add_argument("refs", nargs="+")
     args = p.parse_args(argv)
     try:
