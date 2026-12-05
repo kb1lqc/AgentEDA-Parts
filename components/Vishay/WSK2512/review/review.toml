@@ -4,7 +4,7 @@
 datasheet_url = "https://www.vishay.com/doc?30108"
 datasheet_file = "docs/datasheets/wsk2512.pdf"
 datasheet_rev = "11-Dec-2023 (Document 30108)"
-component_sha256 = "94edbcd78bbab79c58a2508b63ae6bcd501bc10b104c6b6d4c11e8ca4ba6ed3b"
+component_sha256 = "4a6aab75ffc008ad3935d3deaa94e324b81d8d6c30dae2adfc469743b9bdb7b9"
 backfill = "git blame"
 sheets = ["wsk2512.pdf"]
 
@@ -18,44 +18,40 @@ stamp_hash = "9ac15ff224f59a3e8365ee3969b932931b5fe72237da395f3b7c5e4cbdbb31b8"
 pdf_page = 3
 
 [row.res_range]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "1f1b0c1736deb7c6635421bec85d4f0b9f101bb8ca12ebb26c662fa60db18ffd"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 1f1b0c1736de"
 stamp_hash = "1f1b0c1736deb7c6635421bec85d4f0b9f101bb8ca12ebb26c662fa60db18ffd"
-baseline = true
 printed_page = 2
 pdf_page = 2
-stamped_toml = "[param.res_range]\nname       = \"Series resistance range (this directory)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.2, SOLDER PAD DIMENSIONS table, resistance range 0.005 to 0.2 row (also DS p.2, DIMENSIONS table, row 0.005 to 0.2)\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Directory range: the high-value part of the WSK2512 model, split where the DS pad dimensions (a, l) change (0.005 ohm). Each tolerance range is clipped to it: code B (0.01 to 0.2 ohm) starts at 0.01, D (0.001 to 0.2) and F (0.0005 to 0.2) at 0.005.\""
+stamped_toml = "[param.res_range]\nname       = \"Series resistance range (this directory)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.2, SOLDER PAD DIMENSIONS table, resistance range 0.005 to 0.2 row (also DS p.2, DIMENSIONS table, row 0.005 to 0.2)\"\nverified   = \"human:kb1lqc 2026-12-05 row 1f1b0c1736de\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"Directory range: the high-value part of the WSK2512 model, split where the DS pad dimensions (a, l) change (0.005 ohm). Each tolerance range is clipped to it: code B (0.01 to 0.2 ohm) starts at 0.01, D (0.001 to 0.2) and F (0.0005 to 0.2) at 0.005.\""
 
 [row.r_range_b]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "3a019ebd5d98a346d7f50484ed0cda2e04111417fd425907dc63b45c0cb772f1"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 3a019ebd5d98"
 stamp_hash = "3a019ebd5d98a346d7f50484ed0cda2e04111417fd425907dc63b45c0cb772f1"
-baseline = true
 printed_page = 1
 pdf_page = 1
-stamped_toml = "[param.r_range_b]\nname       = \"Resistance value range, +/-0.1 % tolerance (code B)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.01\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.1 % column, 0.01 to 0.2 row\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
+stamped_toml = "[param.r_range_b]\nname       = \"Resistance value range, +/-0.1 % tolerance (code B)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.01\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.1 % column, 0.01 to 0.2 row\"\nverified   = \"human:kb1lqc 2026-12-05 row 3a019ebd5d98\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
 
 [row.r_range_d]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "3799f9540a23f519f36b377491f2af0b84fa05d983330afa3796521800436a7a"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 3799f9540a23"
 stamp_hash = "3799f9540a23f519f36b377491f2af0b84fa05d983330afa3796521800436a7a"
-baseline = true
 printed_page = 1
 pdf_page = 1
-stamped_toml = "[param.r_range_d]\nname       = \"Resistance value range, +/-0.5 % tolerance (code D)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.001\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.5 % column, 0.001 to 0.2 row\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
+stamped_toml = "[param.r_range_d]\nname       = \"Resistance value range, +/-0.5 % tolerance (code D)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.001\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-0.5 % column, 0.001 to 0.2 row\"\nverified   = \"human:kb1lqc 2026-12-05 row 3799f9540a23\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
 
 [row.r_range_f]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "be1766f13389360a01947a968ac1845fa21c4892f01df86fbe8ea2965c092bc1"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row be1766f13389"
 stamp_hash = "be1766f13389360a01947a968ac1845fa21c4892f01df86fbe8ea2965c092bc1"
-baseline = true
 printed_page = 1
 pdf_page = 1
-stamped_toml = "[param.r_range_f]\nname       = \"Resistance value range, +/-1.0 % tolerance (code F)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.0005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-1.0 % column, 0.0005 to 0.2 row\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
+stamped_toml = "[param.r_range_f]\nname       = \"Resistance value range, +/-1.0 % tolerance (code F)\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.0005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, Resistance value range TOL. +/-1.0 % column, 0.0005 to 0.2 row\"\nverified   = \"human:kb1lqc 2026-12-05 row be1766f13389\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"As printed for the whole WSK2512 model; the series clips it to res_range.\""
 
 [row.tol_b]
 state = "NEW"
@@ -64,14 +60,13 @@ printed_page = 1
 pdf_page = 1
 
 [row.tol_d]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "6e93e3dcc4013433b1a73bea19bedc413d54ab203b6385a4b8842c9b4a0850ce"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 6e93e3dcc401"
 stamp_hash = "6e93e3dcc4013433b1a73bea19bedc413d54ab203b6385a4b8842c9b4a0850ce"
-baseline = true
 printed_page = 1
 pdf_page = 1
-stamped_toml = "[param.tol_d]\nname       = \"Resistance tolerance, code D\"\nsymbol     = \"TOL\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -0.5\nmax        = 0.5\nunit       = \"%\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, TOL. +/-0.5 % column; DS p.1, Global Part Number Information, tolerance code D = +/-0.5 %\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"The DS does not state the reference temperature for the tolerance.\""
+stamped_toml = "[param.tol_d]\nname       = \"Resistance tolerance, code D\"\nsymbol     = \"TOL\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -0.5\nmax        = 0.5\nunit       = \"%\"\nconditions = \"\"\ncite       = \"DS p.1, Standard Electrical Specifications, TOL. +/-0.5 % column; DS p.1, Global Part Number Information, tolerance code D = +/-0.5 %\"\nverified   = \"human:kb1lqc 2026-12-05 row 6e93e3dcc401\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"The DS does not state the reference temperature for the tolerance.\""
 
 [row.tol_f]
 state = "NEW"
@@ -89,14 +84,13 @@ pdf_page = 2
 stamped_toml = "[param.tcr_5m_200m]\nname       = \"Temperature coefficient of resistance, 0.005 ohm to 0.2 ohm\"\nsymbol     = \"TCR\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -35\nmax        = 35\nunit       = \"ppm/degC\"\nconditions = \"Resistance range 0.005 ohm to 0.2 ohm\"\ncite       = \"DS p.2, Technical Specifications, Temperature coefficient (RESISTOR CHARACTERISTICS), +/-35 for 0.005 ohm to 0.2 ohm\"\nverified   = \"human:kb1lqc 2026-11-22 page-image ds_review 2ee8a9067539 row de380a544554\"\nnote       = \"DS p.1 Features says 'low TCR (< 20 ppm/degC)'. Feature text is not a specification; the table value +/-35 is used (open item). The DS states neither the reference temperature nor the temperature span over which the TCR holds. Selected per value by Part.tcr(value) through [part] series_tcr (its range row is tcr_5m_200m_range).\""
 
 [row.tcr_5m_200m_range]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "6b6b54ee874440831fa830c42020b5a2baf459cb5a1779bcbb4e55f777b6c816"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 6b6b54ee8744"
 stamp_hash = "6b6b54ee874440831fa830c42020b5a2baf459cb5a1779bcbb4e55f777b6c816"
-baseline = true
 printed_page = 2
 pdf_page = 2
-stamped_toml = "[param.tcr_5m_200m_range]\nname       = \"TCR range: 0.005 ohm to 0.2 ohm\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.2, Technical Specifications, Temperature coefficient, range 0.005 ohm to 0.2 ohm\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Range for which the TCR row of the same name applies, as printed.\""
+stamped_toml = "[param.tcr_5m_200m_range]\nname       = \"TCR range: 0.005 ohm to 0.2 ohm\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = 0.005\nmax        = 0.2\nunit       = \"ohm\"\nconditions = \"\"\ncite       = \"DS p.2, Technical Specifications, Temperature coefficient, range 0.005 ohm to 0.2 ohm\"\nverified   = \"human:kb1lqc 2026-12-05 row 6b6b54ee8744\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"Range for which the TCR row of the same name applies, as printed.\""
 
 [row.p70]
 state = "HUMAN_VERIFIED"
@@ -108,14 +102,13 @@ pdf_page = 1
 stamped_toml = "[param.p70]\nname       = \"Power rating at 70 degC ambient\"\nsymbol     = \"P70 degC\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmax        = 1.0\nunit       = \"W\"\nconditions = \"Ambient 70 degC; one rating for every value of the WSK2512 model\"\ncite       = \"DS p.1, Standard Electrical Specifications, POWER RATING P70 degC, W, 1.0\"\nverified   = \"human:kb1lqc 2026-11-22 page-image ds_review 2ee8a9067539 row fe32af6faf28\"\nnote       = \"Rating: a maximum, stored as max. No abs-max table. Rated against AMBIENT (DS p.3 DERATING axis); self-heating is not given.\"\nunchecked  = \"dissipation depends on the load current; owner: module (calc.dissipation vs calc.rated_power)\""
 
 [row.max_working_voltage]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "0942a3930372b79780e13e7d766b47473a82e5335e7959231cf542bb719078fb"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row 0942a3930372"
 stamp_hash = "0942a3930372b79780e13e7d766b47473a82e5335e7959231cf542bb719078fb"
-baseline = true
 printed_page = 2
 pdf_page = 2
-stamped_toml = "[param.max_working_voltage]\nname       = \"Maximum working voltage\"\nkind       = \"rec_op\"\nscope      = \"na\"\ntext       = \"(P x R)^1/2\"\nunit       = \"V\"\nconditions = \"\"\ncite       = \"DS p.2, Technical Specifications, Maximum working voltage, (P x R)^1/2\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Formula, not a number. calc.py max_working_voltage implements it. The DS prints no limiting element voltage, so the series has no series_vlimit.\"\nunchecked  = \"formula rating; owner: module (calc.max_working_voltage)\""
+stamped_toml = "[param.max_working_voltage]\nname       = \"Maximum working voltage\"\nkind       = \"rec_op\"\nscope      = \"na\"\ntext       = \"(P x R)^1/2\"\nunit       = \"V\"\nconditions = \"\"\ncite       = \"DS p.2, Technical Specifications, Maximum working voltage, (P x R)^1/2\"\nverified   = \"human:kb1lqc 2026-12-05 row 0942a3930372\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"Formula, not a number. calc.py max_working_voltage implements it. The DS prints no limiting element voltage, so the series has no series_vlimit.\"\nunchecked  = \"formula rating; owner: module (calc.max_working_voltage)\""
 
 [row.t_oper]
 state = "HUMAN_VERIFIED"
@@ -205,14 +198,13 @@ pdf_page = 3
 stamped_toml = "[param.perf_load_life]\nname       = \"Resistance change, load life\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -1.0\nmax        = 1.0\nunit       = \"%\"\nconditions = \"1000 h at rated power, +70 degC, 1.5 h ON, 0.5 h OFF\"\ncite       = \"DS p.3, PERFORMANCE, Load life, TEST LIMITS\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review 2ee8a9067539 row 73ea94ab5ca7\"\nnote       = \"Printed \u00b1 1.0 % (not 0.5 %). Total limit \u00b1(1.0 % of R + 0.0005 ohm); add perf_offset_ohm.\""
 
 [row.perf_solder_heat]
-state = "MACHINE_CHECKED"
+state = "HUMAN_VERIFIED"
 hash = "ae3f0c3e1266e83118d5dce72a74f3c7c2591792a5b0510f0c4c67b1afd25af1"
-stamp = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+stamp = "human:kb1lqc 2026-12-05 row ae3f0c3e1266"
 stamp_hash = "ae3f0c3e1266e83118d5dce72a74f3c7c2591792a5b0510f0c4c67b1afd25af1"
-baseline = true
 printed_page = 3
 pdf_page = 3
-stamped_toml = "[param.perf_solder_heat]\nname       = \"Resistance change, resistance to solder heat\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -0.5\nmax        = 0.5\nunit       = \"%\"\nconditions = \"+260 degC solder, 10 s to 12 s dwell, 25 mm/s emergence\"\ncite       = \"DS p.3, PERFORMANCE, Resistance to solder heat, TEST LIMITS\"\nverified   = \"sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)\"\nnote       = \"Printed \u00b1 0.5 %. Total limit \u00b1(0.5 % of R + 0.0005 ohm); add perf_offset_ohm.\""
+stamped_toml = "[param.perf_solder_heat]\nname       = \"Resistance change, resistance to solder heat\"\nkind       = \"electrical\"\nscope      = \"na\"\nmin        = -0.5\nmax        = 0.5\nunit       = \"%\"\nconditions = \"+260 degC solder, 10 s to 12 s dwell, 25 mm/s emergence\"\ncite       = \"DS p.3, PERFORMANCE, Resistance to solder heat, TEST LIMITS\"\nverified   = \"human:kb1lqc 2026-12-05 row ae3f0c3e1266\"  # stamped via Claude Code, approved by the person at its permission prompt\nnote       = \"Printed \u00b1 0.5 %. Total limit \u00b1(0.5 % of R + 0.0005 ohm); add perf_offset_ohm.\""
 
 [row.perf_moisture]
 state = "NEW"
