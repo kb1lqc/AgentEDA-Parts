@@ -16,6 +16,17 @@ sys.path.insert(0, str(ROOT))
 from lib import equations as E  # noqa: E402
 from lib import check  # noqa: E402
 from lib import readme  # noqa: E402
+import importlib.util  # noqa: E402
+
+
+def _tool(name):
+    spec = importlib.util.spec_from_file_location(f"_tool_{name}", ROOT / "tools" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+EQ_TOOL, ROW_TOOL = _tool("equations"), _tool("stamp")
 
 CALC = '''"""Fixture calc."""
 
@@ -275,6 +286,35 @@ class Stamp(Fixture):
         self.assertEqual(r.returncode, 1)
         self.assertIn("CLAUDECODE", r.stdout)
         self.assertEqual((self.dir / "equations.toml").read_text(encoding="utf-8"), before)
+
+    def run_cli(self, *extra, claudecode=True):
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+        env.update({"CLAUDECODE": "1"} if claudecode else {})
+        return subprocess.run([sys.executable, str(ROOT / "tools" / "equations.py"), "--root", str(self.root), "stamp",
+                               "--who", "alice", *extra, "Fx:power"], capture_output=True, text=True, env=env)
+
+    def test_cli_approved_in_claude_code_writes_and_marks(self):
+        r = self.run_cli("--approved-in-claude-code")
+        if sys.version_info[:2] != E.PINNED_PYTHON:  # the subprocess is not patched: off the pin it still refuses
+            self.assertEqual(r.returncode, 1)
+            return
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("approved in Claude Code", r.stdout)
+        line = next(x for x in (self.dir / "equations.toml").read_text(encoding="utf-8").split("\n")
+                    if x.startswith("verified"))
+        self.assertTrue(line.endswith(EQ_TOOL.MARK), line)
+        self.assertEqual(self.eqs()["power"].state, "HUMAN_VERIFIED")
+        self.assertEqual(self.eqs()["gain"].state, "NEW")
+
+    def test_cli_flag_outside_claude_code_adds_no_mark(self):
+        r = self.run_cli("--approved-in-claude-code", claudecode=False)
+        if sys.version_info[:2] != E.PINNED_PYTHON:
+            return
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn(EQ_TOOL.MARK, (self.dir / "equations.toml").read_text(encoding="utf-8"))
+
+    def test_mark_is_the_row_stamp_mark(self):
+        self.assertEqual(EQ_TOOL.MARK, ROW_TOOL.MARK)
 
     def test_refused_unless_new_or_stale(self):
         self.assertIsNone(E.stamp_refusal(self.eqs()["power"], "alice", env={}))
