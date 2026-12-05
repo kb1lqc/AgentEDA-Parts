@@ -1009,13 +1009,13 @@ class Server(unittest.TestCase):
     def test_one_job_streams_then_finishes(self):
         code, text = self.post(["X:iq"], Origin=self.app.origin)
         self.assertEqual((code, text), (200, "$ git fetch origin\nPR: https://github.com/o/r/pull/1\n"))
-        self.assertTrue(self.app.finished.is_set())
+        self.assertTrue(self.app.finished.wait(5))  # set by the server thread after it replies
         self.assertEqual((self.jobs, self.app.rc), ([["X:iq"]], 0))
         self.assertEqual(self.post(["X:vos"])[0], 409)
 
     def test_done(self):
         self.assertEqual(self.req("/done", b"")[0], 200)
-        self.assertTrue(self.app.finished.is_set())
+        self.assertTrue(self.app.finished.wait(5))  # set by the server thread after it replies
 
     def test_done_refused_once_a_job_started(self):
         gate, seen = threading.Event(), []
@@ -1036,7 +1036,7 @@ class Server(unittest.TestCase):
         gate.set()
         t.join(10)
         self.assertEqual(seen[0][0], 200)
-        self.assertTrue(self.app.finished.is_set())
+        self.assertTrue(self.app.finished.wait(5))  # set by the server thread after it replies
 
     def test_page_disables_done_when_the_run_starts(self):
         self.assertIn("go.disabled=true; done.disabled=true;", RV.JS)
