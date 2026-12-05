@@ -2,7 +2,7 @@
 
 # ERJ-3EKF
 
-Released: all 13 rows that matter checked (29 rows in all).
+Checked by a person: 13 of 17 rows that matter (29 rows in all). Review: python3 tools/review.py ERJ-3EKF
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
