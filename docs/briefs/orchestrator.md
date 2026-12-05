@@ -20,7 +20,8 @@ component procedure, brief a role, or report a part as done.
 1. **Intake.** Revision, date, MPN decode, lifecycle as printed. Several packages, grades or options and none named:
    Stop. Same-package orderables: family dir (`docs/spec/family.md`); MLCC: `docs/spec/capacitor.md`; resistor
    series: `docs/spec/series.md`.
-2. **KiCad files** (`docs/KICAD.md`); check the footprint vs the DS land pattern.
+2. **KiCad files** (`docs/KICAD.md`); land rows, `[land]` map and footprint check: land brief (`docs/briefs/land.md`,
+   `python3 -m lib.land <Value>`).
 3. **Extract** `component.toml`, `calc.py` and `equations.toml` records (`equations.py find`, `new`, `lint`, `check`): extractor brief. Defaults table in `docs/spec/extract.md`.
 4. **Zener wrapper**: wrapper brief and `zener-wrapper` skill.
 5. **Verify**: verifier (equations: `equations.py dossier`, `probe`) and adversarial reviewer in parallel. Apply findings that cite the DS or the spec; log the

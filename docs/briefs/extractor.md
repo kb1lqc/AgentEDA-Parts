@@ -23,7 +23,7 @@ Procedure:
    write `verified`.
 6. Run `python3 -m lib.check`; fix your errors.
 7. Intake: datasheet revision and date, MPN decode (package, grade, finish, packaging, MSL), lifecycle as printed.
-   Compare land pattern vs footprint pads; courtyard, pin-1 marker, STEP status.
+   Land rows and `[land]` map: `docs/briefs/land.md`; courtyard, pin-1 marker, STEP status.
 
 Review records: `docs/briefs/ds-review.md` (never write `verified`; never edit `review/`).
 

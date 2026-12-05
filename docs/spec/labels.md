@@ -55,9 +55,10 @@ pad_l   = "land_c"
 
 Quantities: `pad_count`, `pitch`, `pad_gap` (pitch - pad_w), `pad_w` (signal pad side along its row), `pad_l` (side
 across its row), `row_span` (centre to centre of opposite rows), `row_gap` (inner edges), `row_outer` (outer edges),
-`ep_w`, `ep_l` (exposed pad, footprint x and y). A row with min and max passes when the footprint value is inside the
-range; a typ-only row when it is within `tol`; `pad_count` exactly. `VERIFIED` needs `pad_w`, `pad_l`, `pitch` or
-`pad_gap`, a row quantity when the footprint has two or more rows, and `ep_w` and `ep_l` when it has an exposed pad.
+`ep_w`, `ep_l` (exposed pad, footprint x and y), `outer_len` (one-row footprint only: outer edge of the first pad to outer edge of the last, the chip vendor's b). A row with min and max passes when the footprint value is inside the
+range; a typ-only row when it is within `tol`; `pad_count` exactly. `VERIFIED` needs `pad_w` (on a two-pad footprint
+`pad_gap` and `outer_len` may stand in for it), `pad_l`, `pitch` or `pad_gap`, a row quantity when the footprint has
+two or more rows, and `ep_w` and `ep_l` when it has an exposed pad.
 The meaning given to a drawing's letter is a judgement: it is reviewed in the pull request that adds the map.
 
 v1 measures footprints whose signal pads share one non-square size, one pitch and one row span (two-terminal chips,
@@ -75,4 +76,6 @@ name and type). `--stock-footprint <Lib>:<Name>` copies a KiCad stock footprint 
 ## Commands
 
 - `python3 -m lib.label [Value ...] [--all] [--json]`: one label line per part; exit 0.
+- `python3 -m lib.land <Value | components/<Mfr>/<Value>> [--json]`: the measured pads and quantities, then each mapped
+  row against its datasheet value and the footprint state; exit 2 when the part is not found or ambiguous.
 - `python3 tools/status.py <Value> [--json]`: the release status with the label line, reasons and footprint findings.

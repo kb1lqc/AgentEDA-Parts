@@ -193,7 +193,7 @@ def verify(root, dirs=None, all_dirs=False, regen=False, log_dir=None, runner=ru
     # cache format): rebuild exactly the caches lib.check names (local, git-ignored), then check, once. A committed
     # review record changed by that rebuild is a FAIL unless --regen, as in 1c.
     rc0, out0 = runner([sys.executable, "-m", "lib.check"], root)
-    stale = sorted(set(re.findall(r"rerun python3 tools/ds_review\.py (\S+)", out0)))
+    stale = sorted(set(re.findall(r"rerun python3 tools/ds_review\.py ([^\s)]+)", out0)))
     if rc0 and stale:
         before_c = {k: h for k, h in tree_hashes(root).items() if "/review/" in k}
         step("ds_review-cache", [sys.executable, "tools/ds_review.py"] + stale)
