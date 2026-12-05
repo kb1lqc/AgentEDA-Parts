@@ -173,7 +173,8 @@ class TestLabel(unittest.TestCase):
         self.assertEqual(label.lowest([]), "DRAFT")
 
     def test_existing_part_is_draft_for_its_footprint(self):
-        lab = label.part_label(ROOT / "components/TexasInstruments/INA229AIDGS")
+        # WSK2512: a Kelvin footprint (two pad sizes) that land check v1 cannot measure, so it stays UNCHECKED
+        lab = label.part_label(ROOT / "components/Vishay/WSK2512")
         self.assertEqual((lab["maturity"], lab["footprint"]), ("DRAFT", "UNCHECKED"))
         self.assertEqual(lab["counts"]["unstamped_rows"], 0)
         self.assertEqual(lab["reasons"], ["footprint UNCHECKED"])
@@ -193,10 +194,10 @@ class TestLabel(unittest.TestCase):
             self.assertIn("quick import: not fully extracted", label.part_label(d, root, gates=False)["reasons"])
 
     def test_composite_lowest_input(self):
-        ina = str(ROOT / "components/TexasInstruments/INA229AIDGS")
-        rows = {"INA229AIDGS:vs_rec": {"dir": ina, "review_key": "vs_rec", "reason": None}}
+        wsk = str(ROOT / "components/Vishay/WSK2512")
+        rows = {"WSK2512:tcr_5m_200m": {"dir": wsk, "review_key": "tcr_5m_200m", "reason": None}}
         lab = label.composite(rows, gates=False)
-        self.assertEqual((lab["maturity"], lab["draft_parts"]), ("DRAFT", ["INA229AIDGS"]))
+        self.assertEqual((lab["maturity"], lab["draft_parts"]), ("DRAFT", ["WSK2512"]))
         self.assertEqual(label.line(lab), "DRAFT · fp UNCHECKED · 1 draft parts")
         lab = label.composite(rows, extra_draft=["report stale"], gates=False)
         self.assertEqual(lab["reasons"][0], "report stale")
@@ -204,8 +205,8 @@ class TestLabel(unittest.TestCase):
     def test_cli_exit_zero(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(label.main(["INA229AIDGS"]), 0)
-        self.assertTrue(out.getvalue().startswith("INA229AIDGS: DRAFT · fp UNCHECKED"))
+            self.assertEqual(label.main(["WSK2512"]), 0)
+        self.assertTrue(out.getvalue().startswith("WSK2512: DRAFT · fp UNCHECKED"))
 
 
 class TestCheckFields(unittest.TestCase):

@@ -4,9 +4,9 @@
 datasheet_url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf"
 datasheet_file = "docs/datasheets/AOA0000C304.pdf"
 datasheet_rev = "29-May-25 (page footers, pp.1-4)"
-component_sha256 = "da69a0bb32347555bade40811fa08873ff8b11af562ca366dda171d84ecae373"
+component_sha256 = "4e2cfb4730122a8ded49a234424571d808256dd84c11e8103e1039f0299f5a09"
 backfill = "git blame"
-sheets = ["AOA0000C304.pdf"]
+sheets = ["AOA0000C304.pdf", "DMM0000COL17.pdf"]
 
 [pinout]
 state = "HUMAN_VERIFIED"
@@ -182,6 +182,30 @@ stamp = "human:kb1lqc 2026-11-26 page-image ds_review 78825b819853 row 29c804669
 stamp_hash = "29c804669fbe0c6e7bb44fb0e69a0c34c3abc78def65acc7e15e40931b6e4d2e"
 pdf_page = 4
 stamped_toml = "[param.mass]\nname       = \"Mass (reference)\"\nkind       = \"mechanical\"\nscope      = \"na\"\ntyp        = 2\nunit       = \"mg\"\nconditions = \"Reference value, per part\"\ncite       = \"DS PDF p.4, Dimensions (mm) table, row ERJ3E (0603), Mass (Weight) (Reference) (g/1000 pcs) = 2\"\nverified   = \"human:kb1lqc 2026-11-26 page-image ds_review 78825b819853 row 29c804669fbe\"\nnote       = \"2 g per 1000 pcs = 2 mg per part (per-part value in mg keeps the printed digits). Reference only, not a bound.\""
+
+[row.land_a]
+state = "NEW"
+hash = "eb071144be471fc776996b17572c7efd802d637b64fd886b004043c62f01e577"
+sheet = "DMM0000COL17.pdf"
+pdf_page = 1
+
+[row.land_b]
+state = "NEW"
+hash = "aad3a5b8f2b7a21d6880604ef3bdc6159bf52c0def5a13eb4ae03172eb34c7a0"
+sheet = "DMM0000COL17.pdf"
+pdf_page = 1
+
+[row.land_c]
+state = "NEW"
+hash = "31625abe4cf4cc2a2fa1f7d99ac60226796df1b09347fd863d24658cc4997fd5"
+sheet = "DMM0000COL17.pdf"
+pdf_page = 1
+
+[row.land_pad_w]
+state = "NEW"
+hash = "ae4150100bec3ddca95147e294463807164b28338c7136bd4057fc1efd4fffaf"
+sheet = "DMM0000COL17.pdf"
+pdf_page = 1
 
 [row.series]
 state = "NOT_COVERED"

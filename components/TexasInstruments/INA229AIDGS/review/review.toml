@@ -4,7 +4,7 @@
 datasheet_url = "https://www.ti.com/lit/ds/symlink/ina229.pdf"
 datasheet_file = "docs/datasheets/ina229.pdf"
 datasheet_rev = "SLYS023A"
-component_sha256 = "9b1817c99e5a6a9d931ebe7235f044ff606d817a416f51e618a6623cb4dbde43"
+component_sha256 = "2c7a502bac3f7239a0d12affb16e795a81f4a3a1142d64af4b3e3bbf7eddd94e"
 backfill = "git blame"
 sheets = ["ina229.pdf"]
 
@@ -580,6 +580,31 @@ state = "NEW"
 hash = "ed5d7da7dabda960302c1112020acd00d36ad4f2f2e4da0652972671db78fd52"
 printed_page = 23
 pdf_page = 23
+
+[row.land_pad_count]
+state = "NEW"
+hash = "0e388dd96b423750165f6079898b94f25177ba6d98e560e0bb987f4813872b3f"
+pdf_page = 45
+
+[row.land_pad_w]
+state = "NEW"
+hash = "8955d53b7af79df43b26fe394dd9191d3e05938d2f130e7688c52ebfe3f31472"
+pdf_page = 45
+
+[row.land_pad_l]
+state = "NEW"
+hash = "070ac79e852b65f3485a810a2413290c03f26f8b8e88a638610e041242d97cf8"
+pdf_page = 45
+
+[row.land_pitch]
+state = "NEW"
+hash = "31152f54ef37e66ff1fee2498692dd7f8c68609dc428eb186dca2d9f0cd72f94"
+pdf_page = 45
+
+[row.land_row_span]
+state = "NEW"
+hash = "9bf6777eb34107c87c46749e452e35bb6e4aac5935fa64360316bc385ec169b0"
+pdf_page = 45
 
 [row.calc]
 state = "NOT_COVERED"

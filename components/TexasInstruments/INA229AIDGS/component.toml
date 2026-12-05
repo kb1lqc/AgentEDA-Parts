@@ -1082,5 +1082,73 @@ conditions = ""
 cite       = "DS p.23, 7.6.1.4 Shunt Temperature Coefficient (SHUNT_TEMPCO) Register, Table 7-8, TEMPCO (3FFFh = 16383 ppm/degC)"
 note       = "Register range 0h = 0 ppm/degC to 16383 ppm/degC (Table 7-8). Section 7.3.5 (DS p.16) says the full scale is 16384 ppm/degC. The DS contradicts itself (16383 vs 16384); the register table value is stored. DS ambiguity, open item."
 
+# ---------------------------------------------------------------- land pattern (DS PDF p.45, Example Board Layout, DGS0010A, Land Pattern Example, SCALE 10X)
+# Drawing letters: none (dimensions are labelled by quantity). Printed dims are mm. Parentheses = reference dimension in TI drawings.
+# (R0.05) TYP is a pad corner radius (not a row). Pad order: 1-5 left column, 6-10 right column.
+# Solder mask: "non solder mask defined" 0.05 MAX all around; "solder mask defined" 0.05 MIN all around (not mapped; not a land row quantity).
+# No pad_gap row is printed; pad_gap = pitch - pad_w = 0.2 mm is derived by the checker, so the map uses pitch.
+
+[param.land_pad_count]
+name       = "Land pattern pad count"
+symbol     = "N"
+kind       = "mechanical"
+scope      = "na"
+typ        = 10
+unit       = ""
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X label on pad array"
+note       = "Count from the drawing's 10X multiplier on the pad dimensions; pins 1-10 on the drawing. Unitless."
+
+[param.land_pad_w]
+name       = "Land pad width (side along the row)"
+symbol     = "W"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.3
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X (0.3) dimension"
+note       = "Printed 10X (0.3) with a dimension arrow across the pad height (vertical, along the row). Printed as reference dimension (parentheses), typ-only. Letter: none."
+
+[param.land_pad_l]
+name       = "Land pad length (side across the row)"
+symbol     = "L"
+kind       = "mechanical"
+scope      = "na"
+typ        = 1.45
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X (1.45) dimension"
+note       = "Printed 10X (1.45) with a dimension arrow across the pad width (horizontal, across the row). Reference dimension (parentheses), typ-only. Letter: none."
+
+[param.land_pitch]
+name       = "Land pad pitch"
+symbol     = "e"
+kind       = "mechanical"
+scope      = "na"
+typ        = 0.5
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 8X (0.5) dimension"
+note       = "Printed 8X (0.5): the 8 pitch intervals of the 10 pads (5 per row). Reference dimension (parentheses), typ-only. Letter: none."
+
+[param.land_row_span]
+name       = "Land row span (centre to centre of opposite rows)"
+symbol     = "S"
+kind       = "mechanical"
+scope      = "na"
+typ        = 4.4
+unit       = "mm"
+conditions = "Example board layout, land pattern example"
+cite       = "DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, (4.4) dimension"
+note       = "Printed (4.4) between the pad-row centre lines (dimension arrow between the two column centre lines). Reference dimension (parentheses), typ-only. Letter: none."
+
+[land]
+pad_count = "land_pad_count"
+pad_w     = "land_pad_w"
+pad_l     = "land_pad_l"
+pitch     = "land_pitch"
+row_span  = "land_row_span"
+
 [pinout]
 verified = "human:kb1lqc 2026-11-22 page-image pinout 386c808a6b10 pins d790b80b8811"

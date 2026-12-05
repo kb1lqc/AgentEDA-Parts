@@ -2,7 +2,7 @@
 
 # INA229AIDGS
 
-Released: all 23 rows that matter checked (76 rows in all).
+Checked by a person: 23 of 28 rows that matter (81 rows in all). Review: python3 tools/review.py INA229AIDGS
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
@@ -132,9 +132,19 @@ Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 | Junction-to-top characterization parameter | PsiJT |  | 9.7 |  | degC/W | DGS (VSSOP), 10 pins Note: Single printed value (no min or max), stored as typ. | DS p.4, 6.4 Thermal Information, PsiJT, DGS (VSSOP) 10 PINS |  |
 | Junction-to-board characterization parameter | YJB |  | 97.6 |  | degC/W | DGS (VSSOP), 10 pins Note: Single printed value (no min or max), stored as typ. The DS prints YJB (not PsiJB) for this row. | DS p.4, 6.4 Thermal Information, YJB, DGS (VSSOP) 10 PINS |  |
 
+## Parameters: mechanical
+
+| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite | Checked |
+|---|---|---|---|---|---|---|---|---|
+| Land pattern pad count | N |  | 10 |  |  | Example board layout, land pattern example Note: Count from the drawing's 10X multiplier on the pad dimensions; pins 1-10 on the drawing. Unitless. | DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X label on pad array |  |
+| Land pad width (side along the row) | W |  | 0.3 |  | mm | Example board layout, land pattern example Note: Printed 10X (0.3) with a dimension arrow across the pad height (vertical, along the row). Printed as reference dimension (parentheses), typ-only. Letter: none. | DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X (0.3) dimension |  |
+| Land pad length (side across the row) | L |  | 1.45 |  | mm | Example board layout, land pattern example Note: Printed 10X (1.45) with a dimension arrow across the pad width (horizontal, across the row). Reference dimension (parentheses), typ-only. Letter: none. | DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 10X (1.45) dimension |  |
+| Land pad pitch | e |  | 0.5 |  | mm | Example board layout, land pattern example Note: Printed 8X (0.5): the 8 pitch intervals of the 10 pads (5 per row). Reference dimension (parentheses), typ-only. Letter: none. | DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, 8X (0.5) dimension |  |
+| Land row span (centre to centre of opposite rows) | S |  | 4.4 |  | mm | Example board layout, land pattern example Note: Printed (4.4) between the pad-row centre lines (dimension arrow between the two column centre lines). Reference dimension (parentheses), typ-only. Letter: none. | DS PDF p.45, Example Board Layout DGS0010A, Land Pattern Example, (4.4) dimension |  |
+
 ## Limits of this data
 
-Rows by scope: 25C 43, full 11, na 21 (25C rows hold only at 25 degC). Curve (graph) rows: 0. Text rows: 0.
+Rows by scope: 25C 43, full 11, na 26 (25C rows hold only at 25 degC). Curve (graph) rows: 0. Text rows: 0.
 
 ## Zener checks
 
