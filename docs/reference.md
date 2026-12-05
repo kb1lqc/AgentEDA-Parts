@@ -2,6 +2,14 @@
 
 You work in Claude Code ([README](../README.md)); this page is what the agent and CI run underneath, for anyone who wants to look. Links are relative to this folder.
 
+## Row classes
+
+| Class | What | Checked by |
+|---|---|---|
+| Derived | Catalog values decoded from a manufacturer part number and export | A script, on every check. No tick. |
+| Human | Anything read from a datasheet table, figure or equation: absolute maximums, thermal limits, package and land rows, the pinout, every value a calculation uses | A person, on the page image. One tick per row. |
+| Reference | Everything else (test limits, assembly, mass) | Nobody. Shown, never used by an analysis. |
+
 ## Use a part
 
 ```python
@@ -24,7 +32,7 @@ if a number you need is missing, say so rather than estimating it.
 
 ## Check a part (human)
 
-Every human-class row (table above) is checked by a person against the datasheet page image before it counts. Derived
+Every human-class row ("Row classes" above) is checked by a person against the datasheet page image before it counts. Derived
 rows need no tick. A review PR contains only stamps. Full steps:
 [Verify parameters](#verify-parameters-the-human-check).
 
@@ -35,7 +43,7 @@ python3 tools/review.py --block INA229HighSideMonitor    # only the rows that bl
 ```
 
 - Run it in your own terminal. The page lists each row with its datasheet crop and one tick box. (In Claude Code, the
-  same check runs one row per turn: see the table above.)
+  same check runs one row per turn.)
 - Tick a row only when it matches the page. Wrong: fix the TOML, run `python3 tools/verify.py --regen`. Unclear: leave it unticked and open an issue.
 - `--block` and `--list-blocks` read a blocks repo (AgentEDA-Blocks, or your own): pass `--blocks-repo <path>` or set `AGENTEDA_BLOCKS`. The one file read from it is described in [docs/spec/blocks.md](spec/blocks.md).
 
