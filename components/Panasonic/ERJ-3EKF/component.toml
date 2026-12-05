@@ -360,7 +360,65 @@ cite       = "DS PDF p.4, Dimensions (mm) table, row ERJ3E (0603), Mass (Weight)
 verified   = "human:kb1lqc 2026-11-26 page-image ds_review 78825b819853 row 29c804669fbe"
 note       = "2 g per 1000 pcs = 2 mg per part (per-part value in mg keeps the printed digits). Reference only, not a bound."
 
-# No land pattern is printed in this datasheet. The footprint is supplied by the owner (open item).
+# ---- Land pattern: second Panasonic document DMM0000COL17 (Surface Mount Resistors Land Pattern), page 1,
+# "Recommended land pattern", rectangular type, 1608 (0603) row. Drawing letters (page image, 200 dpi):
+#   a = gap between the inner edges of the two land pads (along the row line, horizontal on the drawing)
+#   b = outer span, outer edge of one land pad to outer edge of the other (along the row line)
+#   c = land pad height (side across the row line, vertical on the drawing)
+# The drawing prints no pad count. Printed ranges are mm; min and max as printed.
+
+[param.land_a]
+name       = "Land pattern gap between inner pad edges, a"
+symbol     = "a"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.7
+max        = 0.9
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1608 (0603)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column a"
+note       = "Printed 0.7 to 0.9. Spans the inner edges of the two land pads (drawing letter a). Maps to pad_gap."
+
+[param.land_b]
+name       = "Land pattern outer span, outer pad edge to outer pad edge, b"
+symbol     = "b"
+kind       = "mechanical"
+scope      = "na"
+min        = 2.0
+max        = 2.2
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1608 (0603)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column b"
+note       = "Printed 2.0 to 2.2. Spans the outer edges of the two land pads (drawing letter b). Not a labels.md quantity; used only to derive land_pad_w = (b - a) / 2."
+
+[param.land_c]
+name       = "Land pad length across the row, c"
+symbol     = "c"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.8
+max        = 1.0
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1608 (0603)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column c"
+note       = "Printed 0.8 to 1.0. Spans the land pad height, perpendicular to the row line (drawing letter c). Maps to pad_l."
+
+[param.land_pad_w]
+name       = "Land pad width along the row, derived (b - a) / 2"
+kind       = "mechanical"
+scope      = "na"
+min        = 0.55
+max        = 0.75
+unit       = "mm"
+conditions = "Recommended land pattern, rectangular type, 1608 (0603)"
+cite       = "DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, columns a and b"
+note       = "DERIVED, not printed (owner decision 2026-12-05): pad width along the row = (b - a) / 2. Bounds are the worst-case interval from land_a and land_b: min = (b min - a max) / 2, max = (b max - a min) / 2. Maps to pad_w."
+
+[land]
+pad_gap = "land_a"   # DMM0000COL17 p.1 drawing letter a: gap between inner land pad edges
+pad_l   = "land_c"   # DMM0000COL17 p.1 drawing letter c: land pad side across the row
+pad_w   = "land_pad_w"   # derived (b - a) / 2, see the row note
+# pad_w is not printed: land_pad_w is derived from a and b (owner decision 2026-12-05).
 
 [pinout]
 verified = "human:kb1lqc 2026-11-26 page-image pinout 78825b819853 pins 0b6eb34da570"

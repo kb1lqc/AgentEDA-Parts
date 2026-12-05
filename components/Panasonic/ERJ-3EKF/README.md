@@ -2,7 +2,7 @@
 
 # ERJ-3EKF
 
-Released: all 13 rows that matter checked (25 rows in all).
+Released: all 13 rows that matter checked (29 rows in all).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
@@ -87,10 +87,14 @@ Rated voltage at decade values, computed from `p70`, `v_limit` and the formula a
 | Terminal width, b | b | 0.15 | 0.3 | 0.45 | mm | Note: Printed 0.30+/-0.15. | DS PDF p.4, Dimensions (mm) table, row ERJ3E (0603), column b | checked (kb1lqc, 2026-11-26) |
 | Terminal thickness, T | T | 0.35 | 0.45 | 0.55 | mm | Note: Printed 0.45+/-0.10. | DS PDF p.4, Dimensions (mm) table, row ERJ3E (0603), column T | checked (kb1lqc, 2026-11-26) |
 | Mass (reference) |  |  | 2 |  | mg | Reference value, per part Note: 2 g per 1000 pcs = 2 mg per part (per-part value in mg keeps the printed digits). Reference only, not a bound. | DS PDF p.4, Dimensions (mm) table, row ERJ3E (0603), Mass (Weight) (Reference) (g/1000 pcs) = 2 | checked (kb1lqc, 2026-11-26) |
+| Land pattern gap between inner pad edges, a | a | 0.7 |  | 0.9 | mm | Recommended land pattern, rectangular type, 1608 (0603) Note: Printed 0.7 to 0.9. Spans the inner edges of the two land pads (drawing letter a). Maps to pad_gap. | DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column a |  |
+| Land pattern outer span, outer pad edge to outer pad edge, b | b | 2.0 |  | 2.2 | mm | Recommended land pattern, rectangular type, 1608 (0603) Note: Printed 2.0 to 2.2. Spans the outer edges of the two land pads (drawing letter b). Not a labels.md quantity; used only to derive land_pad_w = (b - a) / 2. | DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column b |  |
+| Land pad length across the row, c | c | 0.8 |  | 1.0 | mm | Recommended land pattern, rectangular type, 1608 (0603) Note: Printed 0.8 to 1.0. Spans the land pad height, perpendicular to the row line (drawing letter c). Maps to pad_l. | DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, column c |  |
+| Land pad width along the row, derived (b - a) / 2 |  | 0.55 |  | 0.75 | mm | Recommended land pattern, rectangular type, 1608 (0603) Note: DERIVED, not printed (owner decision 2026-12-05): pad width along the row = (b - a) / 2. Bounds are the worst-case interval from land_a and land_b: min = (b min - a max) / 2, max = (b max - a min) / 2. Maps to pad_w. | DS p.1 (DMM0000COL17.pdf), Recommended land pattern, rectangular type, 1608 (0603) row, columns a and b |  |
 
 ## Limits of this data
 
-Rows by scope: na 24 (25C rows hold only at 25 degC). Curve (graph) rows: 1. Text rows: 2.
+Rows by scope: na 28 (25C rows hold only at 25 degC). Curve (graph) rows: 1. Text rows: 2.
 
 ## Zener checks
 
