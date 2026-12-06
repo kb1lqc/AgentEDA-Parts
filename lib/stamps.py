@@ -30,6 +30,7 @@ LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"  # lib.component.GI
 LOGIN_RE = re.compile(rf"^{LOGIN}\Z")
 HASH_RE = re.compile(r"^[0-9a-f]{12}\Z")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\Z")
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+\Z")  # a `pcb` cache version dir
 TARGET_RE = re.compile(rf"^({LOGIN}) ([0-9a-f]{{12}})\Z")
 MARK = "# stamped via Claude Code, approved by the person at its permission prompt"
 
@@ -46,7 +47,29 @@ def review_dir(folder):
     root = repo_root(folder)
     if root is None:
         return folder / REVIEW
-    return root / REVIEW / folder.relative_to(root / "components")
+    rel = folder.relative_to(root / "components")
+    return root / REVIEW / (rel.parent if pcb_cached(folder) else rel)
+
+
+def pcb_cached(folder):
+    """True for a `pcb` cache copy of a tagged part, `<...>/components/<Mfr>/<Value>/<X.Y.Z>/` holding component.toml
+    (docs/spec/stamps.md, "Stamp source"). Its review dir is `review/<Mfr>/<Value>/`; the cache holds only the package,
+    so its stamps and machine stamps come from the use_source() tree."""
+    folder = Path(folder).absolute()
+    root = repo_root(folder)
+    if root is None:
+        return False
+    parts = folder.relative_to(root / "components").parts
+    return len(parts) == 3 and bool(VERSION_RE.match(parts[2])) and (folder / "component.toml").is_file()
+
+
+def source_file(folder, name):
+    """A review file (MACHINE, LEDGER, EXPORT) to read: the use_source() tree's for a pcb cache copy, else the
+    checkout's. Readers only; writers and lib.check use review_dir (the checkout)."""
+    d = review_dir(folder)
+    if _source and pcb_cached(folder):
+        d = _source[0] / d.relative_to(repo_root(folder))
+    return d / name
 
 
 def legacy_dir(folder):
@@ -113,7 +136,7 @@ def read(folder):
                 else None  # a revoke without a reason revokes nothing (lib.check fails it)
             if m:
                 revokes.add((key, m[1].casefold(), m[2]))
-    mach = _toml(review_dir(folder) / MACHINE) or {}
+    mach = _toml(source_file(folder, MACHINE)) or {}
     machine = {k: e["verified"] for k, e in (mach.get("row") or {}).items()
                if isinstance(e, dict) and isinstance(e.get("verified"), str)}
     return stamps, revokes, machine
@@ -156,7 +179,7 @@ def pins(folder):
         gone = [s for s in found if (key, s[0].casefold(), s[2]) in revokes]
         if gone and len(gone) == len(found):
             out[key] = max(gone, key=lambda s: (s[1], s[0]))[2]
-    mach = _toml(review_dir(folder) / MACHINE) or {}
+    mach = _toml(source_file(folder, MACHINE)) or {}
     for k, e in (mach.get("row") or {}).items():
         if k in machine and isinstance(e.get("hash"), str) and HASH_RE.match(e["hash"]):
             out[k] = e["hash"]
@@ -180,7 +203,7 @@ def ledger(folder, led=None):
     laid into every row and the pinout from the stamp files, as of their current hashes ({} when there is no ledger).
     REFERENCE and NOT_COVERED rows keep their committed state. Every reader of ledger states reads through here."""
     if led is None:
-        led = _toml(review_dir(folder) / LEDGER) or {}
+        led = _toml(source_file(folder, LEDGER)) or {}
     rows = led.get("row") if isinstance(led.get("row"), dict) else {}
     pin = led.get("pinout") if isinstance(led.get("pinout"), dict) else None
     items = [(k, r) for k, r in rows.items() if isinstance(r, dict)] + ([("pinout", pin)] if pin else [])
