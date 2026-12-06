@@ -7,15 +7,18 @@ caller adds (stale report, unmerged dependency, glue parts, unstamped formulas, 
 never higher than its lowest input.
 
   python3 -m lib.label [Value ...] [--all] [--json]     one line per part; exit 0 (labels are not failures)
+With $AGENTEDA_STAMPS_FROM (a tree of Parts `main`, $AGENTEDA_STAMPS_SHA its commit) human stamps are read there, rows
+from this checkout (lib.stamps.use_source); --json gives each label its `stamp_source`.
 Stdlib only.
 """
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-from . import land, review_status
+from . import land, review_status, stamps
 from .component import ROOT, _read_toml
 
 DRAFT, CHECKED, REVIEWED = "DRAFT", "CHECKED", "REVIEWED"
@@ -146,6 +149,17 @@ def main(argv=None, root=ROOT):
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    was = stamps._source
+    try:  # the source holds only for this run: an in-process caller after it reads the checkout again
+        return _main(ap, a, root)
+    finally:
+        stamps._source = was
+
+
+def _main(ap, a, root):
+    src = stamps.use_source()  # $AGENTEDA_STAMPS_FROM: stamps from Parts main (docs/spec/stamps.md "Stamp source")
+    if os.environ.get(stamps.ENV) and src["from"] == "checkout":
+        print(f"WARN: {stamps.ENV} has no review/ tree; stamps read from this checkout", file=sys.stderr)
     dirs = part_dirs(root)
     if not a.all:
         if not a.values:
@@ -155,7 +169,7 @@ def main(argv=None, root=ROOT):
         if missing:
             print("unknown part: " + ", ".join(missing), file=sys.stderr)
             return 2
-    labs = [part_label(d, root) for d in dirs]
+    labs = [{**part_label(d, root), "stamp_source": src} for d in dirs]
     if a.json:
         print(json.dumps(labs, indent=2))
     else:
