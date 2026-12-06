@@ -44,5 +44,7 @@ of the tool on the PR head, never the PR's copy. It skips forks, drafts and a he
   other than the author.
 - **manual**: anything else, including stamps mixed with other changes. A person merges.
 A reviewer's open "changes requested" blocks every auto-merge.
-The merge is `gh pr merge --merge --match-head-commit <sha>` with the workflow token. `tools/check_stamps.py` still fails
+The merge is `gh pr merge --merge --match-head-commit <sha>` with the workflow token. A merge by that token starts no
+push workflow, so the workflow then starts `verify` on main, and `release` for a part PR, by `workflow_dispatch` (the
+one event the token may start; no App or PAT secret). `tools/check_stamps.py` still fails
 any PR that changes someone else's stamp file.

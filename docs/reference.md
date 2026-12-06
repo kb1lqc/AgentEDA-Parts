@@ -249,7 +249,8 @@ refusals and their fixes are listed in `docs/spec/review.md`.
 
 ## Release
 
-`.github/workflows/release.yml` is a manual run from `main` (Actions, "release"). It runs the full gate, asks
-`pcb publish --check` which component tags the current `main` needs, and creates exactly those. An optional library
-tag `vX.Y.Z` is added when you give a version. The run is a **dry run by default**: it shows the plan in the run
-summary and pushes nothing. Turn off `dry_run` only when the plan is right.
+`.github/workflows/release.yml` creates component tags by itself. It runs on every push to `main` that changes
+`components/**`, and `automerge.yml` starts it after CI merges a part PR. It runs the full gate, asks
+`pcb publish --check` which component tags `main` needs, and creates exactly those. Stamp-only merges create none.
+The library tag `vX.Y.Z` stays a manual run (Actions, "release", mentor only): give a version and turn off `dry_run`
+once the plan in the run summary is right. A manual run is a **dry run by default**.
