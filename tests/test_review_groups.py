@@ -111,7 +111,7 @@ class GroupsTests(unittest.TestCase):
             if cmd[:3] == ["git", "status", "--porcelain"]:
                 status_calls["n"] += 1
                 return 0, ("" if status_calls["n"] == 1 else
-                           " M components/Murata/GCM21B/review/export_check.toml\n")
+                           " M review/Murata/GCM21B/export_check.toml\n")
             if cmd[:3] == ["git", "rev-parse", "--abbrev-ref"]:
                 return 0, "main\n"
             if cmd[:2] == ["gh", "api"]:
@@ -128,7 +128,7 @@ class GroupsTests(unittest.TestCase):
         self.assertEqual(len(stamps), 1)
         self.assertEqual(stamps[0][-4:], ["--stamp", "reviewer", "--groups", "X7R"])
         self.assertFalse(any("tools/stamp.py" in c for c in commands))
-        self.assertTrue(any(c[:2] == ["git", "add"] and "components/Murata/GCM21B/review/export_check.toml" in c
+        self.assertTrue(any(c[:2] == ["git", "add"] and "review/Murata/GCM21B/export_check.toml" in c
                             for c in commands), commands)
 
 

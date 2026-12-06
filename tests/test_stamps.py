@@ -1,0 +1,188 @@
+"""lib.stamps and tools/migrate_stamps.py: review state outside the `pcb` packages (docs/spec/stamps.md)."""
+import json
+import os
+import sys
+import tomllib
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+sys.path.insert(0, str(ROOT))
+import migrate_stamps as M  # noqa: E402
+import stampfix as SF  # noqa: E402
+from lib import label, review_status, stamps  # noqa: E402
+from lib.component import pinout_hash, read_component, row_hash  # noqa: E402
+from test_ds_review import BODY, COMP, HEAD, PINS, Base, prow  # noqa: E402
+
+H = "0123456789ab"
+
+
+def legacy_reads():
+    """lib as it read stamps before T1: the `verified` lines of component.toml and variants.toml, no stamp files."""
+    return mock.patch.object(stamps, "apply", lambda folder, data, variants=None: (data, variants))
+
+
+class Part(Base):
+    @property
+    def d(self):
+        return self.root / COMP
+
+    def file(self, who):
+        return self.root / "review/Acme/X/stamps" / f"{who}.toml"
+
+
+class Lines(Part):
+    def test_current_stamp_wins_then_latest_then_machine(self):
+        cur = row_hash(tomllib.loads((self.d / "component.toml").read_text())["param"]["iq"])[:12]
+        SF.raw_entry(self.d, "alice", f'[stamp."iq"]\nhash = "{cur}"\ndate = "2026-11-01"\n')
+        SF.raw_entry(self.d, "bob", f'[stamp."iq"]\nhash = "{H}"\ndate = "2026-12-01"\n')
+        got = stamps.lines(self.d, {"iq": cur})
+        self.assertEqual(got["iq"], f"human:alice 2026-11-01 row {cur}")  # the current one, though older
+        self.assertEqual(stamps.lines(self.d)["iq"], f"human:bob 2026-12-01 row {H}")  # no current hash: the latest
+        self.assertEqual(stamps.lines(self.d)["vos"], "tester 2026-11-20 page-image ds_review abc")  # machine.toml
+
+    def test_human_outranks_machine_and_revoke_drops_one(self):
+        SF.raw_entry(self.d, "alice", f'[stamp."vos"]\nhash = "{H}"\ndate = "2026-11-01"\n')
+        self.assertTrue(stamps.lines(self.d)["vos"].startswith("human:alice"))
+        SF.raw_entry(self.d, "carol", f'[revoke."vos"]\ntarget = "alice {H}"\nreason = "wrong row"\n')
+        self.assertEqual(stamps.lines(self.d)["vos"], "tester 2026-11-20 page-image ds_review abc")
+        self.assertEqual(stamps.who_stamped(self.d)["vos"], [("alice", "2026-11-01", H, True)])
+
+    def test_apply_ignores_a_leftover_inline_line(self):
+        data = {"param": {"iq": {"typ": 1, "verified": "human:mallory 2026-11-01 row " + H}}}
+        stamps.apply(self.d, data)
+        self.assertNotIn("verified", data["param"]["iq"])  # only the stamp files count
+
+    def test_entry_of_finds_the_header_line(self):
+        f = SF.raw_entry(self.d, "alice", f'# x\n\n[stamp."iq"]\nhash = "{H}"\ndate = "2026-11-01"\n')
+        self.assertEqual(stamps.entry_of(self.d, "iq", f"human:alice 2026-11-01 row {H}"), (f, 3))
+        mf = self.root / "review/Acme/X/machine.toml"
+        want = next(i for i, ln in enumerate(mf.read_text().splitlines(), 1) if ln == '[row."vos"]')
+        self.assertEqual(stamps.entry_of(self.d, "vos", "tester 2026-11-20 x"), (mf, want))  # machine.toml
+        self.assertIsNone(stamps.entry_of(self.d, "iq", f"human:zed 2026-11-01 row {H}"))
+
+
+class Problems(Part):
+    def errors(self, known=None):
+        return [m for lvl, m in stamps.problems(self.d, known) if lvl == "ERROR"]
+
+    def test_clean_part_has_none(self):
+        self.run_r()
+        self.assertEqual(stamps.problems(self.d, {"vos", "iq"}), [])
+
+    def test_bad_files_and_entries(self):
+        SF.raw_entry(self.d, "bad_login", "")
+        SF.raw_entry(self.d, "alice", "[stamp.iq\n")
+        SF.raw_entry(self.d, "bob", f'[note]\nx = 1\n[stamp."iq"]\nhash = "{H}"\n[revoke."iq"]\ntarget = "alice"\nreason = "r"\n')
+        errs = "\n".join(self.errors())
+        self.assertIn("stamps/bad_login.toml: the file name must be a GitHub login", errs)
+        self.assertIn("stamps/alice.toml: not valid TOML", errs)
+        self.assertIn("stamps/bob.toml: unknown table [note]", errs)
+        self.assertIn("stamps/bob.toml [stamp.iq]: needs exactly", errs)
+        self.assertIn("stamps/bob.toml [revoke.iq]: needs exactly", errs)
+
+    def test_unknown_row_is_a_warning(self):
+        SF.raw_entry(self.d, "alice", f'[stamp."gone"]\nhash = "{H}"\ndate = "2026-11-01"\n')
+        warns = [m for lvl, m in stamps.problems(self.d, {"iq", "vos"}) if lvl == "WARN"]
+        self.assertTrue(any("[stamp.gone]: no such row" in m for m in warns), warns)
+
+    def test_stray_file_and_legacy_dir(self):
+        rdir = self.root / "review/Acme/X"
+        (rdir / "notes.md").write_text("x")
+        (rdir / "stamps" / "deep").mkdir(parents=True)
+        (rdir / "stamps" / "deep" / "a.toml").write_text("")
+        (self.d / "review").mkdir()
+        (self.d / "review" / "review.toml").write_text("")
+        errs = "\n".join(self.errors())
+        self.assertIn("review/Acme/X/notes.md: only review.toml", errs)
+        self.assertIn("review/Acme/X/stamps/deep/a.toml: only review.toml", errs)
+        self.assertIn("review/ inside the package", errs)
+
+
+class Migration(Part):
+    def make(self, body=None, pdf=None):  # a pre-T1 part: inline stamps, ledger inside the package
+        body = BODY + PINS if body is None else body
+        super().make(body, pdf)  # Base.make relocates; undo it to start from the legacy layout
+        for f in self.root.glob("review/Acme/X/*.toml"):
+            f.unlink()
+
+    def legacy(self):
+        """Write the inline stamps (machine on vos, human on iq and the pinout) and the ledger in the package."""
+        t = (self.d / "component.toml").read_text()
+        data = tomllib.loads(t)
+        iq = row_hash(data["param"]["iq"])[:12]
+        pins = pinout_hash(data["pin"])[:12]
+        t = t.replace('typ = 10\nmax = 35\n', 'typ = 10\nmax = 35\nverified = "tester 2026-11-20 page-image ds_review abc"\n', 1)
+        t = t.replace('typ = 1.2\nmax = 2\n', f'typ = 1.2\nmax = 2\nverified = "human:alice 2026-11-20 page-image ds_review '
+                                              f'{"f" * 12} row {iq}"  {stamps.MARK}\n', 1)
+        t += f'\n[pinout]\nverified = "human:bob 2026-11-21 pins {pins}"\n'
+        (self.d / "component.toml").write_text(t)
+        with legacy_reads():
+            self.assertEqual(self.run_r()[0], 0)
+            before = self.snapshot()
+        led = self.root / "review/Acme/X/review.toml"
+        (self.d / "review").mkdir()
+        os.replace(led, self.d / "review" / "review.toml")
+        return before
+
+    def snapshot(self):
+        lab = label.part_label(self.d, self.root, gates=False)
+        r = review_status.review(self.d, self.root, local_pdf=False)
+        return json.dumps({"maturity": lab["maturity"], "counts": lab["counts"], "k": r["k"], "n": r["n"],
+                           "checked": review_status.checked_rows(self.d, local_pdf=False)}, sort_keys=True)
+
+    def test_labels_identical_before_and_after(self):
+        before = self.legacy()
+        self.assertIn('"checked": {"iq"', before)  # the fixture has checked rows to keep
+        rc, out = M.migrate(self.root)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.run_r()[0], 0)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_moves_and_strips_exactly(self):
+        self.legacy()
+        old = tomllib.loads((self.d / "component.toml").read_text())
+        rc, out = M.migrate(self.root)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("2 human stamp(s), 1 machine stamp(s), 1 review record(s)", out[-1])
+        new = tomllib.loads((self.d / "component.toml").read_text())
+        self.assertNotIn("pinout", new)  # the [pinout] table held only the stamp
+        self.assertEqual(new, M._no_verified({k: v for k, v in old.items() if k != "pinout"}))
+        self.assertFalse((self.d / "review").exists())
+        rdir = self.root / "review/Acme/X"
+        self.assertTrue((rdir / "review.toml").is_file())
+        alice = (rdir / "stamps/alice.toml").read_text()
+        self.assertIn('[stamp."iq"]  ' + stamps.MARK, alice)  # the Claude Code approval mark is kept
+        self.assertEqual(tomllib.loads(alice)["stamp"]["iq"]["date"], "2026-11-20")
+        self.assertEqual(sorted(tomllib.loads((rdir / "stamps/bob.toml").read_text())["stamp"]), ["pinout"])
+        self.assertEqual(tomllib.loads((rdir / "machine.toml").read_text())["row"]["vos"]["verified"],
+                         "tester 2026-11-20 page-image ds_review abc")
+        self.assertTrue(read_component(self.d)["param"]["iq"]["verified"].startswith("human:alice 2026-11-20 row "))
+        self.assertEqual(M.migrate(self.root)[1][-1].split(";")[0], "moved: 0 human stamp(s), 0 machine stamp(s), "
+                                                                    "0 review record(s)")  # a second run: nothing
+
+    def test_malformed_human_stamp_refuses_everything(self):
+        t = (self.d / "component.toml").read_text()
+        (self.d / "component.toml").write_text(t.replace("typ = 1.2\n", 'typ = 1.2\nverified = "human:alice looked"\n', 1))
+        before = (self.d / "component.toml").read_text()
+        rc, out = M.migrate(self.root)
+        self.assertEqual(rc, 1)
+        self.assertIn("malformed human stamp", out[0])
+        self.assertEqual((self.d / "component.toml").read_text(), before)
+        self.assertFalse((self.root / "review/Acme/X/stamps").exists())
+
+    def test_dry_run_writes_nothing(self):
+        self.legacy()
+        before = (self.d / "component.toml").read_text()
+        rc, out = M.migrate(self.root, dry_run=True)
+        self.assertEqual(rc, 0)
+        self.assertTrue(out[-1].startswith("would move: 2 human"))
+        self.assertEqual((self.d / "component.toml").read_text(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

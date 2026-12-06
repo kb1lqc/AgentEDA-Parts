@@ -25,6 +25,7 @@ from lib import readme  # noqa: E402
 from lib import review_status as RS  # noqa: E402
 from test_ds_review import COMP, Base, Pins, prow  # noqa: E402
 import phase3b_pdf as fx  # noqa: E402
+import stampfix as SF  # noqa: E402
 from test_stamp import DAY, no_agent  # noqa: E402
 
 
@@ -324,18 +325,16 @@ class CardHtml(unittest.TestCase):
 
 
 class Readme(Stamped):
-    def test_checked_column_and_summary_line(self):
+    def test_no_review_status_in_the_package_readme(self):
+        """The part README is package content: a stamp must not change it (docs/spec/stamps.md)."""
         text = readme.build(self.d)
-        self.assertEqual(text.splitlines()[4], "Checked by a person: 0 of 0 rows that matter (7 rows in all). "
-                                               "Review: python3 tools/review.py X")
+        self.assertEqual(text.splitlines()[4], "Review status: `python3 tools/status.py X` (kept outside the package).")
         (self.d / "calc.py").write_text('INPUTS = {"f": {"a": "iq.typ"}}\n')
-        self.assertEqual(readme.build(self.d).splitlines()[4], "Released: all 1 rows that matter checked (7 rows in all)" + ".")
-        text = readme.build(self.d)
-        self.assertIn("| Cite | Checked |", text)
-        iq = next(ln for ln in text.splitlines() if ln.startswith("| n iq |"))
-        self.assertTrue(iq.endswith("| checked (alice, 2026-11-20) |"), iq)
-        vos = next(ln for ln in text.splitlines() if ln.startswith("| n vos |"))
-        self.assertTrue(vos.endswith("|  |"), vos)  # machine stamp: blank
+        before = readme.build(self.d)
+        SF.remove(self.d, "iq")  # the one checked row loses its stamp: the README is the same
+        self.assertEqual(readme.build(self.d), before)
+        self.assertNotIn("| Checked |", before)
+        self.assertNotIn("alice", before)
 
     def test_top_summary_index_and_markers(self):
         (self.d / "calc.py").write_text('INPUTS = {"f": {"a": "iq.typ"}}\n')
@@ -600,7 +599,7 @@ class Page(Stamped):
         hot = next(i for i in part["items"] if i["key"] == "hot")
         import tomllib
         ev = tomllib.loads((self.cdir / "evidence.toml").read_text())["row"]["hot"]["image"]  # what stamp hashes (local evidence)
-        self.assertNotIn("image", tomllib.loads((self.d / "review" / "review.toml").read_text())["row"]["hot"])
+        self.assertNotIn("image", tomllib.loads((self.root / "review/Acme/X/review.toml").read_text())["row"]["hot"])
         self.assertNotEqual(ev, "evidence/locate_p2.png")
         self.assertEqual((hot["tier"], hot["images"], hot["locate"]["image"]),
                          ("tier 3", [(ev, "evidence the stamp records")], "evidence/locate_p2.png"))
@@ -786,8 +785,8 @@ class Fake:
     def __init__(self, **over):
         self.calls = []
         self.status = iter([(0, "?? scratch.txt\n"),
-                            (0, " M components/Acme/X/component.toml\n M components/Acme/X/review/review.toml\n"
-                                " M components/Acme/X/README.md\n")])
+                            (0, " M review/Acme/X/review.toml\n"
+                                "?? review/Acme/X/stamps/alice.toml\n")])  # a stamp changes no package file
         self.over = over
 
     def __call__(self, cmd):
@@ -834,8 +833,8 @@ class Publish(unittest.TestCase):
         self.assertEqual(f.calls[6][:5], ["py", "tools/stamp.py", "--who", "alice", "--from"])
         self.assertFalse(os.path.exists(f.calls[6][5]), "the ref list is removed")
         self.assertEqual(f.calls[7], ["py", "tools/verify.py", "--regen", "components/Acme/X"])  # only stamped parts
-        self.assertEqual(f.calls[9], ["git", "add", "--", "components/Acme/X/README.md",
-                                      "components/Acme/X/component.toml", "components/Acme/X/review/review.toml"])
+        self.assertEqual(f.calls[8], ["git", "status", "--porcelain", "--untracked-files=all"])  # a new stamp file shows
+        self.assertEqual(f.calls[9], ["git", "add", "--", "review/Acme/X/review.toml", "review/Acme/X/stamps/alice.toml"])
         self.assertEqual(f.calls[10][:3], ["git", "commit", "-m"])
         self.assertEqual(f.calls[10][3], "X: human check of 2 rows\n\nRows checked on the datasheet page image "
                                          "(tools/review.py):\n- X:iq\n- X:vos")
@@ -895,29 +894,29 @@ class Publish(unittest.TestCase):
 
     def test_unexpected_changes_not_committed(self):
         f = Fake()
-        f.status = iter([(0, ""), (0, " M components/Acme/X/component.toml\n M lib/readme.py\n")])
+        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n M lib/readme.py\n M components/Acme/X/component.toml\n"
+                                      "?? review/Acme/X/stamps/bob.toml\n")])
         rc, lines, calls = self.go(f)
-        self.assertEqual(rc, 1)
-        self.assertIn("unexpected changes (lib/readme.py)", lines[-1])
+        self.assertEqual(rc, 1)  # a package file or another person's stamp file is never part of a stamp PR
+        self.assertIn("unexpected changes (lib/readme.py, components/Acme/X/component.toml, review/Acme/X/stamps/bob.toml)",
+                      lines[-1])
         self.assertNotIn(["git", "add", "--"], calls)
 
     def test_root_readme_status_table_is_committed(self):
         f = Fake()
-        f.status = iter([(0, ""), (0, " M components/Acme/X/component.toml\n M components/Acme/X/review/review.toml\n"
-                                      " M components/Acme/X/README.md\n M README.md\n")])
+        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n?? review/Acme/X/stamps/alice.toml\n M README.md\n")])
         rc, lines, _ = self.go(f)
         self.assertEqual(rc, 0, lines)
-        self.assertEqual(f.calls[9], ["git", "add", "--", "README.md", "components/Acme/X/README.md",
-                                      "components/Acme/X/component.toml", "components/Acme/X/review/review.toml"])
+        self.assertEqual(f.calls[9], ["git", "add", "--", "README.md", "review/Acme/X/review.toml",
+                                      "review/Acme/X/stamps/alice.toml"])
 
     def test_parts_index_is_committed(self):
         f = Fake()
-        f.status = iter([(0, ""), (0, " M components/Acme/X/component.toml\n M components/Acme/X/review/review.toml\n"
-                                      " M components/Acme/X/README.md\n M docs/PARTS.md\n")])
+        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n?? review/Acme/X/stamps/alice.toml\n M docs/PARTS.md\n")])
         rc, lines, _ = self.go(f)
         self.assertEqual(rc, 0, lines)
-        self.assertEqual(f.calls[9], ["git", "add", "--", "components/Acme/X/README.md", "components/Acme/X/component.toml",
-                                      "components/Acme/X/review/review.toml", "docs/PARTS.md"])
+        self.assertEqual(f.calls[9], ["git", "add", "--", "docs/PARTS.md", "review/Acme/X/review.toml",
+                                      "review/Acme/X/stamps/alice.toml"])
 
     def test_top_files_match_what_regen_writes_and_verify_hashes(self):
         import tempfile
@@ -934,7 +933,7 @@ class Publish(unittest.TestCase):
 
     def test_other_root_files_still_unexpected(self):
         f = Fake()
-        f.status = iter([(0, ""), (0, " M components/Acme/X/component.toml\n M CONTRIBUTING.md\n M docs/README.md\n")])
+        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n M CONTRIBUTING.md\n M docs/README.md\n")])
         rc, lines, _ = self.go(f)
         self.assertEqual(rc, 1)
         self.assertIn("unexpected changes (CONTRIBUTING.md, docs/README.md)", lines[-1])
@@ -962,8 +961,7 @@ class Publish(unittest.TestCase):
         cmds = [ln for ln in lines if ln.startswith("$ ")]
         self.assertEqual(len(cmds), 13)
         self.assertEqual(lines[-1], "PR: https://github.com/OWNER/AgentEDA-Parts/pull/0")
-        self.assertIn("$ git add -- components/Acme/X/README.md components/Acme/X/component.toml "
-                      "components/Acme/X/review/review.toml", lines)  # only the stamped part
+        self.assertIn("$ git add -- review/Acme/X/review.toml review/Acme/X/stamps/your-login.toml", lines)  # only the stamped part
 
 
 class Server(unittest.TestCase):

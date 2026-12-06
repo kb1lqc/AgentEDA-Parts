@@ -12,6 +12,8 @@ import stamp as S  # noqa: E402
 import lib  # noqa: E402
 from lib import component as lib_component  # noqa: E402
 from test_ds_review import BODY, COMP, Base, PinBase  # noqa: E402
+from lib import stamps as STAMPS  # noqa: E402
+from lib.component import read_component  # noqa: E402
 
 DAY = datetime.date(2026, 11, 20)
 
@@ -26,42 +28,62 @@ def no_agent(test):
     os.environ.pop("CLAUDECODE", None)
 
 
-class Stamp(Base):
+class Files:
+    """Mixin: the stamp files of the fixture part (review/Acme/X/stamps/<login>.toml)."""
+
+    def toml(self):
+        return (self.root / COMP / "component.toml").read_text()
+
+    def stamp_file(self, who="alice"):
+        return self.root / "review" / "Acme" / "X" / "stamps" / f"{who}.toml"
+
+    def mine(self, who="alice"):
+        f = self.stamp_file(who)
+        return tomllib.loads(f.read_text()).get("stamp", {}) if f.is_file() else {}
+
+    def counted(self, key):
+        """The stamp line lib reads for a row (`verified` laid in from the stamp files)."""
+        data = read_component(self.root / COMP)
+        return (data.get("pinout") or {}).get("verified") if key == "pinout" else data["param"][key].get("verified")
+
+    def review_files(self):
+        d = self.root / "review"
+        return {str(f.relative_to(d)): f.read_bytes() for f in sorted(d.rglob("*")) if f.is_file()} if d.is_dir() else {}
+
+
+class Stamp(Files, Base):
     def setUp(self):
         no_agent(self)
         super().setUp()
         rc, out = self.run_r()
         self.assertEqual(rc, 0, out)
 
-    def toml(self):
-        return (self.root / COMP / "component.toml").read_text()
-
     def stamp(self, *refs, who="alice"):
         return S.stamp(self.root, who, list(refs), today=DAY)
 
     def refused(self, *refs, who="alice", why=""):
-        before = self.toml()
+        before, files = self.toml(), self.review_files()
         rc, out = self.stamp(*refs, who=who)
         self.assertEqual(rc, 1, out)
-        self.assertEqual(self.toml(), before, "a refusal must write nothing")
+        self.assertEqual((self.toml(), self.review_files()), (before, files), "a refusal must write nothing")
         self.assertIn(why, "\n".join(out))
         return out
 
-    def test_writes_human_stamp_replacing_machine_and_repins(self):
-        before = tomllib.loads(self.toml())
+    def test_writes_human_stamp_in_own_file_and_repins(self):
+        before = self.toml()
+        machine = (self.root / "review/Acme/X/machine.toml").read_text()
         rc, out = self.stamp("X:vos", "X:iq")
         self.assertEqual(rc, 0, out)
         hashes = {k: r["hash"][:12] for k, r in self.rows().items() if isinstance(r, dict) and r.get("hash")}
         want_of = {k: f"human:alice 2026-11-20 row {hashes[k]}" for k in ("vos", "iq")}
-        after = tomllib.loads(self.toml())
-        self.assertEqual(after["param"]["vos"]["verified"], want_of["vos"])  # machine stamp replaced
-        self.assertEqual(after["param"]["iq"]["verified"], want_of["iq"])    # inserted after cite
+        self.assertEqual(self.toml(), before, "a stamp never changes the package")
+        self.assertEqual(self.mine(), {k: {"hash": hashes[k], "date": "2026-11-20"} for k in ("vos", "iq")})
+        self.assertEqual((self.root / "review/Acme/X/machine.toml").read_text(), machine)  # the machine stamp stays ...
+        self.assertEqual(self.counted("vos"), want_of["vos"])  # ... and the human stamp is the one that counts
+        self.assertEqual(self.counted("iq"), want_of["iq"])
         self.assertRegex(want_of["iq"], lib_component.HUMAN_RE)
-        for k in ("vos", "iq"):
-            before["param"][k]["verified"] = want_of[k]
-        self.assertEqual(after, before, "only the two stamps change")
-        self.assertIn("X:vos: tester 2026-11-20 page-image ds_review abc -> " + want_of["vos"], out)
-        self.assertIn("X:iq: (no stamp) -> " + want_of["iq"], out)
+        self.assertIn("X:vos: (no stamp of yours) -> " + want_of["vos"], out)
+        self.assertIn("X:iq: (no stamp of yours) -> " + want_of["iq"], out)
         self.assertEqual(self.run_r()[0], 0)
         rows = self.rows()
         self.assertEqual((rows["vos"]["state"], rows["iq"]["state"]), ("HUMAN_VERIFIED", "HUMAN_VERIFIED"))
@@ -95,16 +117,17 @@ class Stamp(Base):
         os.environ["CLAUDECODE"] = "1"
         rc, out = S.stamp(self.root, "alice", ["X:iq"], today=DAY, approved=True)
         self.assertEqual(rc, 0, out)
-        line = next(ln for ln in self.toml().splitlines() if ln.lstrip().startswith("verified") and "human:alice" in ln)
+        line = next(ln for ln in self.stamp_file().read_text().splitlines() if ln.startswith('[stamp."iq"]'))
         self.assertTrue(line.endswith(S.MARK), line)
-        table = tomllib.loads(self.toml())["param"]["iq"]
-        self.assertRegex(table["verified"], lib_component.HUMAN_RE)  # the stamp string itself is unchanged
+        self.assertRegex(self.counted("iq"), lib_component.HUMAN_RE)  # the stamp line itself is unchanged
+        self.assertEqual(S.stamp(self.root, "alice", ["X:vos"], today=DAY, approved=True)[0], 0)  # earlier mark kept
+        self.assertIn('[stamp."iq"]  ' + S.MARK, self.stamp_file().read_text())
         self.assertEqual(self.run_r()[0], 0)
         self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
 
     def test_person_stamp_has_no_marker(self):
         self.assertEqual(self.stamp("X:iq")[0], 0)
-        self.assertNotIn(S.MARK, self.toml())
+        self.assertNotIn(S.MARK, self.stamp_file().read_text())
 
     def test_who_must_be_one_word(self):
         self.refused("X:iq", who="Alice Smith", why="--who")
@@ -124,7 +147,7 @@ class Stamp(Base):
         rc, out = self.stamp("X:iq")
         self.assertEqual(rc, 0, out)
         table = tomllib.loads(self.toml())["param"]["iq"]
-        self.assertTrue(table["verified"].endswith(f" row {lib_component.row_hash(table)[:12]}"), table["verified"])
+        self.assertEqual(self.mine()["iq"]["hash"], lib_component.row_hash(table)[:12])
 
     def test_no_review_record_or_evidence_does_not_block(self):
         """A clean clone (committed ledger, no cache) or no ledger at all still stamps; verify --regen re-pins after."""
@@ -140,13 +163,22 @@ class Stamp(Base):
         f.write_text("# checked\nX:iq\n\nX:vos  # comment\n")
         self.assertEqual(S.read_refs(["X:aol"], f), ["X:aol", "X:iq", "X:vos"])
 
-    def test_set_stamp_guards(self):
-        t = self.toml()
-        with self.assertRaises(ValueError):
-            S.set_stamp(t, "nope", "human:a 2026-11-20 x")
-        bad = t.replace('[param.iq]\n', '[param.iq]\n[param.iq.sub]\n', 1)  # stamp would land in another table
-        with self.assertRaises(Exception):
-            S.set_stamp(bad, "iq", "human:a 2026-11-20 x")
+    def test_unreadable_stamp_file_refused(self):
+        f = self.stamp_file()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("[stamp.iq\n")
+        self.refused("X:iq", why="alice.toml is not valid TOML")
+
+    def test_other_people_and_revokes_untouched(self):
+        self.assertEqual(self.stamp("X:iq", who="bob")[0], 0)
+        bob = self.stamp_file("bob").read_text()
+        f = self.stamp_file()
+        f.write_text('[revoke."iq"]\ntarget = "bob 0123456789ab"\nreason = "wrong row"\n')
+        self.assertEqual(self.stamp("X:vos")[0], 0)
+        self.assertEqual(self.stamp_file("bob").read_text(), bob)  # a person writes only their own file
+        doc = tomllib.loads(f.read_text())
+        self.assertEqual(doc["revoke"]["iq"], {"target": "bob 0123456789ab", "reason": "wrong row"})
+        self.assertEqual(sorted(doc["stamp"]), ["vos"])
 
     def gh(self, script):
         """Run S.main with a fake `gh` first on PATH (script = its sh body; None = no gh at all)."""
@@ -170,10 +202,11 @@ class Stamp(Base):
         rc, out = self.gh('[ "$*" = "api user --jq .login" ] && echo octo-cat')
         self.assertEqual(rc, 0, out)
         self.assertIn('-> human:octo-cat ', out)
-        self.assertRegex(tomllib.loads(self.toml())["param"]["iq"]["verified"], lib_component.HUMAN_RE)
+        self.assertIn("iq", self.mine("octo-cat"))
+        self.assertRegex(self.counted("iq"), lib_component.HUMAN_RE)
 
     def test_gh_missing_or_signed_out_refused(self):
-        before = self.toml()
+        before = self.review_files()
         rc, out = self.gh(None)
         self.assertEqual(rc, 1)
         self.assertIn("gh is not installed", out)
@@ -184,7 +217,7 @@ class Stamp(Base):
         self.assertIn("--who <github-login>", out)
         rc, out = self.gh("echo 'bad login!'")  # gh output is validated like --who
         self.assertEqual(rc, 1)
-        self.assertEqual(self.toml(), before)
+        self.assertEqual(self.review_files(), before)
 
     def test_github_login_rules(self):
         for ok in ("a", "octo-cat", "A1-b2-c3", "x" * 39):
@@ -202,20 +235,20 @@ class Stamp(Base):
             self.assertNotRegex(f"human:{bad} 2026-11-20 page-image ds_review 0123456789ab row 0123456789ab",
                                 lib_component.HUMAN_RE)
 
-    def test_crlf_comment_and_mode_kept(self):
+    def test_package_bytes_and_stamp_file_mode_kept(self):
         f = self.root / COMP / "component.toml"
-        t = self.toml().replace('verified = "%s"' % "tester 2026-11-20 page-image ds_review abc",
-                                'verified = "tester 2026-11-20 page-image ds_review abc"  # keep me')
-        f.write_bytes(t.replace("\n", "\r\n").encode())
-        f.chmod(0o644)
+        f.write_bytes(self.toml().replace("\n", "\r\n").encode())  # a CRLF package file
         self.assertEqual(self.run_r()[0], 0)  # ledger hashes are line-ending independent
-        rc, out = self.stamp("X:vos", "X:iq")
+        before = f.read_bytes()
+        rc, out = self.stamp("X:vos")
         self.assertEqual(rc, 0, out)
-        b = f.read_bytes()
-        self.assertEqual(b.count(b"\n"), b.count(b"\r\n"), "every line keeps CRLF")
-        self.assertRegex(b.decode(), r'verified = "human:alice [^"]+"  # keep me\r\n')
-        self.assertEqual(f.stat().st_mode & 0o777, 0o644)
-        self.assertEqual([p.name for p in f.parent.iterdir() if p.name.startswith(".component")], [])
+        self.stamp_file().chmod(0o600)
+        rc, out = self.stamp("X:iq")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(f.read_bytes(), before, "the package is never written")
+        self.assertEqual(self.stamp_file().stat().st_mode & 0o777, 0o600)  # a replaced file keeps its mode
+        self.assertEqual(sorted(self.mine()), ["iq", "vos"])
+        self.assertEqual([p.name for p in self.stamp_file().parent.iterdir() if p.name.startswith(".")], [])
 
     def test_bad_toml_refused_changed_image_not(self):
         img = self.cdir / self.rows()["iq"]["image"]
@@ -247,7 +280,7 @@ class Stamp(Base):
         rc, out = self.main_with_verify("import sys\nprint('FAIL: lib.check')\nsys.exit(1)\n")
         self.assertEqual(rc, 2, out)
         self.assertIn("regen: FAIL: lib.check; stamps are written, rerun: python3 tools/verify.py --regen " + COMP, out)
-        self.assertRegex(self.toml(), r'verified = "human:alice [^"]+ row ')
+        self.assertIn("iq", self.mine())
 
     def test_no_regen_flag_keeps_the_next_line(self):
         rc, out = self.main_with_verify("raise SystemExit('must not run')\n", "--no-regen")
@@ -255,7 +288,7 @@ class Stamp(Base):
         self.assertIn("next: python3 tools/verify.py --regen " + COMP, out)
 
 
-class StampPinout(PinBase):
+class StampPinout(Files, PinBase):
     """`<Value>:pinout` (docs/spec/review-view.md "Pinout stamp"): same refusals as a row."""
 
     def setUp(self):
@@ -263,43 +296,39 @@ class StampPinout(PinBase):
         super().setUp()
         self.assertEqual(self.run_r()[0], 0)
 
-    def toml(self):
-        return (self.root / COMP / "component.toml").read_text()
-
     def stamp(self, *refs, who="alice"):
         return S.stamp(self.root, who, list(refs), today=DAY)
 
     def refused(self, *refs, why=""):
-        before = self.toml()
+        before, files = self.toml(), self.review_files()
         rc, out = self.stamp(*refs)
         self.assertEqual(rc, 1, out)
-        self.assertEqual(self.toml(), before, "a refusal must write nothing")
+        self.assertEqual((self.toml(), self.review_files()), (before, files), "a refusal must write nothing")
         self.assertIn(why, "\n".join(out))
 
     def test_writes_the_exact_pinout_stamp_and_repins(self):
-        before = tomllib.loads(self.toml())
+        before = self.toml()
         rc, out = self.stamp("X:pinout", "X:iq")
         self.assertEqual(rc, 0, out)
         want = f"human:alice 2026-11-20 pins {self.pins_hash()[:12]}"
-        after = tomllib.loads(self.toml())
-        self.assertEqual(after["pinout"], {"verified": want})
+        self.assertEqual(self.toml(), before, "a stamp never changes the package")
+        self.assertEqual(self.mine()["pinout"], {"hash": self.pins_hash()[:12], "date": "2026-11-20"})
+        self.assertEqual(self.counted("pinout"), want)
         self.assertRegex(want, lib_component.PINOUT_RE)
-        del after["pinout"]
-        after["param"]["iq"].pop("verified")
-        self.assertEqual(after, before, "only the two stamps change")
-        self.assertIn("X:pinout: (no stamp) -> " + want, out)
+        self.assertIn("X:pinout: (no stamp of yours) -> " + want, out)
         self.assertEqual(self.run_r()[0], 0)
         self.assertEqual(self.ledger()["pinout"]["state"], "HUMAN_VERIFIED")
-        rc, out = self.stamp("X:pinout")  # again: the old stamp is replaced, one [pinout] table
+        rc, out = self.stamp("X:pinout")  # again: the person's entry is replaced, one entry
         self.assertEqual(rc, 0, out)
-        self.assertEqual(self.toml().count("[pinout]"), 1)
+        self.assertEqual(self.stamp_file().read_text().count('[stamp."pinout"]'), 1)
         self.assertIn("X:pinout: " + want + " -> " + want, out)
 
     def test_machine_stamp_is_replaced_in_place(self):
-        p = self.root / COMP / "component.toml"
-        p.write_text(self.toml() + '\n[pinout]\n# note\nverified = "sonnet-audit 2026-11-18 pins"  # keep\n')
+        import stampfix as SF
+        SF.put(self.root / COMP, "pinout", "sonnet-audit 2026-11-18 pins")
+        self.assertEqual(self.counted("pinout"), "sonnet-audit 2026-11-18 pins")
         self.assertEqual(self.stamp("X:pinout")[0], 0)
-        self.assertRegex(self.toml(), r'\[pinout\]\n# note\nverified = "human:alice [^"]+"  # keep\n')
+        self.assertRegex(self.counted("pinout"), lib_component.PINOUT_RE)  # a human stamp outranks a machine one
 
     def test_only_the_pins_are_bound_not_the_pdf_or_the_evidence(self):
         """Pins edited after the record, a changed or missing image, PDF or ledger: the person's stamp still goes in, bound
@@ -307,7 +336,7 @@ class StampPinout(PinBase):
         pdf = self.root / "docs/datasheets/x.pdf"
         self.edit('function = "Input"', 'function = "In"')  # pins edited after the record
         self.assertEqual(self.stamp("X:pinout")[0], 0)
-        self.assertTrue(tomllib.loads(self.toml())["pinout"]["verified"].endswith(f" pins {self.pins_hash()[:12]}"))
+        self.assertEqual(self.mine()["pinout"]["hash"], self.pins_hash()[:12])
         self.run_r()
         img = self.cdir / self.ledger()["pinout"]["page"][0]["image"]
         img.write_bytes(img.read_bytes() + b"x")
@@ -332,7 +361,7 @@ class StampPinout(PinBase):
         self.assertEqual(self.stamp("X:pinout"), (1, [S.AGENT]))
 
 
-class HumanCurrent(Base):
+class HumanCurrent(Files, Base):
     """lib.human_review_needed against real ledgers: a human stamp is bound to the row hash and the PDF SHA."""
 
     def setUp(self):
@@ -403,17 +432,36 @@ class HumanCurrent(Base):
         self.assertEqual(self.run_r()[0], 0)
         self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
 
-    def test_malformed_and_no_record(self):
-        t = self.toml()
-        stamp = tomllib.loads(t)["param"]["iq"]["verified"]
-        for bad in ("human:", "human:alice 2026-11-20 page-image ds_review " + "0" * 12,
-                    stamp + " extra"):
-            (self.root / COMP / "component.toml").write_text(t.replace(stamp, bad))
-            self.assertEqual(self.reasons(), ["human stamp: malformed"], bad)
-        (self.root / COMP / "component.toml").write_text(t)
-        import shutil
-        shutil.rmtree(self.rdir)
+    def test_malformed_entry_counts_nothing_and_no_record(self):
+        f = self.stamp_file()
+        good = f.read_text()
+        h = self.mine()["iq"]["hash"]
+        for bad in ('hash = "%s"\n' % h,  # no date
+                    'hash = "%s"\ndate = "20 Nov 2026"\n' % h, 'hash = "%s"\ndate = "2026-11-20"\n' % h[:11],
+                    'hash = "%s"\ndate = "2026-11-20"\nnote = "x"\n' % h):
+            f.write_text('[stamp."iq"]\n' + bad)
+            self.assertEqual(self.reasons(), ["no stamp"], bad)  # a malformed entry is skipped ...
+            errs = [m for lvl, m in STAMPS.problems(self.root / COMP) if lvl == "ERROR"]
+            self.assertTrue(any("[stamp.iq]: needs exactly" in m for m in errs), errs)  # ... and lib.check fails it
+        f.write_text(good)
+        self.assertEqual(self.reasons(), [])
+        (self.rdir / "review.toml").unlink()
         self.assertEqual(self.reasons(), ["no review record"])
+
+    def test_revoke_and_several_reviewers(self):
+        h = self.mine()["iq"]["hash"]
+        self.assertEqual(S.stamp(self.root, "bob", ["X:iq"], today=DAY)[0], 0)
+        carol = self.stamp_file("carol")
+        carol.write_text('[revoke."iq"]\ntarget = "alice %s"\nreason = "wrong table"\n' % h)
+        self.assertEqual(self.reasons(), [])  # bob's stamp still counts: any one current human stamp
+        self.assertTrue(self.counted("iq").startswith("human:bob "))
+        carol.write_text(carol.read_text() + '\n[revoke."iq"]\n' if False else
+                         '[revoke."iq"]\ntarget = "bob %s"\nreason = "wrong table"\n' % h)
+        self.assertTrue(self.counted("iq").startswith("human:alice "))
+        self.stamp_file("bob").unlink()
+        carol.write_text('[revoke."iq"]\ntarget = "Alice %s"\nreason = "wrong table"\n' % h)  # logins: any case
+        self.assertEqual(self.reasons(), ["no stamp"])
+        self.assertEqual([m for lvl, m in STAMPS.problems(self.root / COMP) if lvl == "ERROR"], [])
 
     def test_row_hash_is_the_ledgers(self):
         params = tomllib.loads(self.toml())["param"]

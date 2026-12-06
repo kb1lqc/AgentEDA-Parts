@@ -68,6 +68,25 @@ class Repo(unittest.TestCase):
         out = self.flagged({X: BASE}, {X: BASE + f'verified = "{BOB}"\n'})
         self.assertEqual(out, f"{X}:4: human stamp names bob, but the PR author is alice")
 
+    def test_stamp_files_are_the_authors_own(self):
+        """review/<Mfr>/<Value>/stamps/<login>.toml: a PR may add, change or delete only its author's file."""
+        mine, bobs = "review/Acme/X/stamps/alice.toml", "review/Acme/X/stamps/bob.toml"
+        entry = '[stamp."a"]\nhash = "0123456789ab"\ndate = "2026-11-20"\n'
+        rc, out = self.run_c({X: BASE}, {mine: entry})
+        self.assertEqual((rc, out), (0, "check_stamps: OK (1 changed stamp or component file(s); every new human stamp is "
+                                        "alice's own)"))
+        self.fresh()
+        self.assertEqual(self.run_c({X: BASE}, {"review/Acme/X/stamps/Alice.toml": entry})[0], 0)  # logins: any case
+        self.fresh()
+        out = self.flagged({X: BASE}, {bobs: entry}, want="changes bob's stamp file")
+        self.assertEqual(out, f"{bobs}: changes bob's stamp file, but the PR author is alice (a person edits only their own file)")
+        self.fresh()
+        self.flagged({bobs: entry}, {}, rm=(bobs,), want="changes bob's stamp file")  # deleting another's stamps
+        self.fresh()
+        rc, out = self.run_c({X: BASE}, {mine: "[stamp.a\n"})
+        self.assertEqual(rc, 1)
+        self.assertIn("not valid TOML at HEAD", out)
+
     def test_pinout_stamp_names_the_author_like_a_row_stamp(self):
         pin = lambda who: f'[pinout]\nverified = "human:{who} 2026-11-20 page-image pinout 0123456789ab pins ba9876543210"\n'  # noqa: E731
         self.flagged({X: BASE}, {X: BASE + pin("bob")})

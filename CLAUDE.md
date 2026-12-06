@@ -15,7 +15,7 @@ Datasheet numbers, equations and KiCad files for nominal and worst-case analysis
 ## Autonomy (AgentEDA `docs/plan.md`, "Autonomy policy")
 - **Agent alone** (log it in the PR, with a diff table for any number a requirement traces): work inside the confirmed intent (and `design.toml` once it exists); E96 or another standard series at 1% or better; BOM consolidation only when a script shows the replacement is at least as good in every tested attribute; DRAFT imports of named or approved parts; fetches, branches, commits, pushes, PRs.
 - **Ask (one decision card):** leaving the intent or scope; topology or architecture; a trade-off the constraints do not settle; a margin below target; a constraint conflict (push back with evidence); parts the mentor did not name (one batched card); MCU pin moves; a new fetch domain outside the environment's network policy.
-- **Mentor only:** human stamps; merging to `main`; release tags (`/agenteda:release`); confirming `design.toml`.
+- **Person only** (T1): human stamps and revokes, by any engineer, approved at the permission prompt (`review/<Mfr>/<Value>/stamps/<login>.toml`, never the package); merging to `main` except CI's auto-merge paths (planned); library tags `vX.Y.Z` (`/agenteda:release`) and confirming `design.toml` stay the mentor's.
 - Fetches here: the no-web rule below stands until the plan's fetcher (read-only subagent, hash-logged files) exists.
 
 ## Ground truth, toolchain

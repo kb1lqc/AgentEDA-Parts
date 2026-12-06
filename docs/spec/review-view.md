@@ -30,9 +30,8 @@ never listed here: an override that matters is a row that matters (counted in k 
 `reference` (every other row). **Per part (one directory, family or not):** k = checked rows that matter, n = rows
 that matter (each override that matters counts, no dedupe), M = all rows; released when k == n > 0. A row whose hash changes after its stamp is `needs check` again.
 
-**Part README** line 5: `Released: all <n> rows that matter checked (<M> rows in all).` or
-`Checked by a person: <k> of <n> rows that matter (<M> rows in all). Review: python3 tools/review.py <Value>`,
-plus `; <c> used values not covered (<files>)` when c > 0. `released` is unchanged (human rows only). The `Checked` column stays.
+**Part README** line 5: `Review status: \`python3 tools/status.py <Value>\` (kept outside the package).` A part README is
+package content, so it carries no status, count or Checked column: a stamp must change no package (`docs/spec/stamps.md`).
 **Top README:** between `<!-- review-status:start -->` and `<!-- review-status:end -->`, a generated count of parts and
 released parts with a link to `docs/PARTS.md`. `docs/PARTS.md` (generated, same markers rule: never hand-edited): one
 section per manufacturer, one line per component directory (Part, What, Status: `released` or `k of n`), sorted by path.
@@ -64,8 +63,8 @@ the page". Cached in `.review-cache/<Mfr>/<Value>/locate.json` per render_key. T
 a click shows the whole page.
 
 ## Pinout stamp
-`[pinout]` in component.toml holds `verified = "human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>"` (the earlier
-`page-image pinout <pdf12> pins <pins12>` form is still read; its pdf12 is ignored). Pins hash: SHA-256 of `json.dumps([[pin]] list, sort_keys=True, separators=(",", ":"))`.
+The pinout stamp is the stamp-file entry `[stamp."pinout"]` (hash = pins hash[:12]), read as
+`human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>` (`docs/spec/stamps.md`). Pins hash: SHA-256 of `json.dumps([[pin]] list, sort_keys=True, separators=(",", ":"))`.
 review.toml `[pinout]`: hash, stamp, stamp_hash, state; then one `[[pinout.page]]` per distinct page any
 pin cites, in page order: sheet (only when not the main file), pdf_page. The local evidence.toml adds the page's image
 (`evidence/pinout_p<n>.png`, full page render), image_sha256, image_bytes, dpi, render_key (docs/spec/review.md). Same states and checks as a row (`HUMAN_VERIFIED`, `STALE` when

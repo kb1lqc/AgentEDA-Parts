@@ -1,0 +1,21 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."land_a"]
+hash = "59ce756e3e23"
+date = "2026-11-22"
+
+[stamp."land_b"]
+hash = "f76a9f0c4582"
+date = "2026-11-22"
+
+[stamp."land_c"]
+hash = "75b6f69143ee"
+date = "2026-11-22"
+
+[stamp."op_temp_x7r"]
+hash = "e53fccd1fbf9"
+date = "2026-11-22"
+
+[stamp."pinout"]
+hash = "b78130ca19ed"
+date = "2026-11-22"

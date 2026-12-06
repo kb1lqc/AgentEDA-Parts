@@ -9,7 +9,6 @@ from . import capacitor, series
 from . import equations as eqlib
 from .check import find_components
 from . import review_status
-from .review_status import checked_rows
 from .component import ROOT, load, load_calc, merge_variant, restriction, run_example, variants_of
 from .units import eng
 
@@ -272,10 +271,11 @@ def build(folder):
         data = tomllib.load(f)
     variants = variants_of(folder)
     part, shared = data.get("part", {}), data.get("param", {})
-    checked = checked_rows(folder, local_pdf=False)  # ledger only: the README never depends on a local PDF or cache
+    # No review status or stamp here: the README is package content, and a stamp must ask `pcb publish` for no tag
+    # (docs/spec/stamps.md). Status: python3 tools/status.py <Value>, the review page, docs/PARTS.md.
+    checked = {}
     text = f"{HEADER}\n\n# {part.get('value', folder.name)}\n\n"
-    r = review_status.review(folder, ROOT, local_pdf=False)
-    text += f"{review_status.readme_line(folder.name, r)}\n\n{GLOSSARY}\n\n## Part\n\n"
+    text += f"Review status: `python3 tools/status.py {folder.name}` (kept outside the package).\n\n{GLOSSARY}\n\n## Part\n\n"
     for key in PART_ORDER:
         val = part.get(key)
         if val in (None, "", []):

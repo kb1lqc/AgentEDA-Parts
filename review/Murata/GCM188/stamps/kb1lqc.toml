@@ -1,0 +1,73 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."dim_e"]
+hash = "900ea78e6833"
+date = "2026-11-27"
+
+[stamp."dim_e_c0g"]
+hash = "aac6576f897e"
+date = "2026-11-27"
+
+[stamp."dim_g"]
+hash = "7fa845debff5"
+date = "2026-11-27"
+
+[stamp."dim_g_c0g"]
+hash = "2c816ce82fb3"
+date = "2026-11-27"
+
+[stamp."land_a"]
+hash = "08ed5016bb77"
+date = "2026-11-27"
+
+[stamp."land_b"]
+hash = "1d043cb5c6f1"
+date = "2026-11-27"
+
+[stamp."land_c"]
+hash = "10619f411f80"
+date = "2026-11-27"
+
+[stamp."length"]
+hash = "c10e84e24633"
+date = "2026-11-27"
+
+[stamp."length_c0g"]
+hash = "80b0c0bf9e63"
+date = "2026-11-27"
+
+[stamp."op_temp_c0g"]
+hash = "4aac1fb7ef2b"
+date = "2026-11-27"
+
+[stamp."op_temp_x7r"]
+hash = "91fe476c7264"
+date = "2026-11-27"
+
+[stamp."pinout"]
+hash = "b78130ca19ed"
+date = "2026-11-27"
+
+[stamp."tc_c0g"]
+hash = "9a26912dda24"
+date = "2026-11-27"
+
+[stamp."tc_x7r"]
+hash = "807e0dd8405d"
+date = "2026-11-27"
+
+[stamp."thickness_t"]
+hash = "de1dfd0932c5"
+date = "2026-11-27"
+
+[stamp."thickness_t_c0g"]
+hash = "e98a5bde5749"
+date = "2026-11-27"
+
+[stamp."width"]
+hash = "8a6beb1b4d06"
+date = "2026-11-27"
+
+[stamp."width_c0g"]
+hash = "74fed7819193"
+date = "2026-11-27"

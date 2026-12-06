@@ -65,19 +65,25 @@ def failure_lines(step, out, limit=MAX_FAILURES):
     return found or [f"{step}: failed with no diagnostic line (see log)"]
 
 
+def is_review(rel):
+    """A review record path: review/<Mfr>/<Value>/... (or a pre-T1 components/<Mfr>/<Value>/review/...)."""
+    return rel.startswith("review/") or "/review/" in rel
+
+
 def tree_hashes(root):
-    """sha256 of every file under components/, README.md and docs/PARTS.md, keyed by relative path (no .pcb, no __pycache__)."""
+    """sha256 of every file under components/ and review/, README.md and docs/PARTS.md, keyed by relative path (no .pcb, no __pycache__)."""
     out = {}
     root = Path(root)
     for name in ("README.md", "docs/EQUATIONS.md", "docs/PARTS.md"):  # = lib.readme.TOP_FILES (tests/test_review.py checks they agree)
         f = root / name
         if f.is_file():
             out[name] = hashlib.sha256(f.read_bytes()).hexdigest()
-    for base, dirs, files in os.walk(root / "components"):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
-        for f in sorted(files):
-            p = Path(base) / f
-            out[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    for top in ("components", "review"):  # review/<Mfr>/<Value>/: the ledger and stamps, outside the packages
+        for base, dirs, files in os.walk(root / top):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+            for f in sorted(files):
+                p = Path(base) / f
+                out[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
     return out
 
 
@@ -168,11 +174,11 @@ def verify(root, dirs=None, all_dirs=False, regen=False, log_dir=None, runner=ru
 
     # 1c. datasheet review records (docs/spec/review.md), before lib.check so it checks fresh records and cache
     # images: a changed committed record is a FAIL unless --regen (CI must not pass by regenerating it); a bad exit is a FAIL
-    review_before = {k: h for k, h in tree_hashes(root).items() if "/review/" in k}
+    review_before = {k: h for k, h in tree_hashes(root).items() if is_review(k)}
     scope = [str(d) for d in dirs] if dirs else (["--all"] if all_dirs else [])
     rc, out = step("ds_review", [sys.executable, "tools/ds_review.py"] + scope)
     if rc == 0:
-        rchanged = diff_hashes(review_before, {k: h for k, h in tree_hashes(root).items() if "/review/" in k})
+        rchanged = diff_hashes(review_before, {k: h for k, h in tree_hashes(root).items() if is_review(k)})
         parts = sorted({"/".join(c.split("/")[1:3]) for c in rchanged})
         if rchanged and not regen:
             fails.extend(f"{c}:1 changed by ds_review (committed review record is stale; rerun with --regen and commit it)"
@@ -195,9 +201,9 @@ def verify(root, dirs=None, all_dirs=False, regen=False, log_dir=None, runner=ru
     rc0, out0 = runner([sys.executable, "-m", "lib.check"], root)
     stale = sorted(set(re.findall(r"rerun python3 tools/ds_review\.py ([^\s)]+)", out0)))
     if rc0 and stale:
-        before_c = {k: h for k, h in tree_hashes(root).items() if "/review/" in k}
+        before_c = {k: h for k, h in tree_hashes(root).items() if is_review(k)}
         step("ds_review-cache", [sys.executable, "tools/ds_review.py"] + stale)
-        rchanged = diff_hashes(before_c, {k: h for k, h in tree_hashes(root).items() if "/review/" in k})
+        rchanged = diff_hashes(before_c, {k: h for k, h in tree_hashes(root).items() if is_review(k)})
         if rchanged and not regen:
             fails.extend(f"{c}:1 changed by ds_review (committed review record is stale; rerun with --regen and commit it)"
                          for c in rchanged)

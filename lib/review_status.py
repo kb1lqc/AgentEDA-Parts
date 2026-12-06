@@ -11,7 +11,8 @@ import re
 from pathlib import Path
 
 from . import capacitor as _cap
-from .component import _read_toml, _review, override_rows, variants_of
+from . import stamps
+from .component import _read_toml, _review, override_rows, read_component, variants_of
 
 CHECKED, NEEDS, REFERENCE = "checked", "needs check", "reference"
 WHO_DATE = re.compile(r"^human:(\S+) (\d{4}-\d{2}-\d{2}) ")
@@ -21,9 +22,9 @@ def checked_rows(path, local_pdf=True):
     """{key: (login, date)} for each [param] row of component.toml that is checked, plus `pinout` (its [pinout] stamp).
     local_pdf=False: ledger only."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     params = data.get("param") or {}
-    ledger = _read_toml(path / "review" / "review.toml") or {}
+    ledger = _read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}
     out = {}
     for key, t in params.items():
         stamp = t.get("verified") if isinstance(t, dict) else None
@@ -70,7 +71,7 @@ def used_keys(path):
     resolved to every row `[part] tc_param` names (Part.select picks the dielectric's row; docs/spec/capacitor.md)."""
     keys = {row_key(v) for m in calc_inputs(path).values() for v in m.values()}
     if "tc" in keys:
-        part = (_read_toml(Path(path) / "component.toml") or {}).get("part") or {}
+        part = (read_component(path)).get("part") or {}
         keys |= set((part.get("tc_param") or {}).values())
     return keys
 
@@ -105,7 +106,7 @@ def matters(path, root=None):
     """{row: [reasons]} for the rows that matter (docs/spec/review.md "Human view", rules 1-4), in TOML order, the
     pinout last. root: the library root (examples/ lives there); default two levels above components/<Mfr>/<Value>."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     params = data.get("param") or {}
     used = used_keys(path)
     examples = example_files(_root(path, root))
@@ -152,7 +153,7 @@ def derived_rows(path):
     """Catalog rows of a capacitor series covered by a current export-check record, machine or legacy human (docs/spec/
     capacitor.md "Export check"): derived, checked. 0 without a catalog or a current record. Not part of k or n."""
     path = Path(path)
-    part = (_read_toml(path / "component.toml") or {}).get("part") or {}
+    part = (read_component(path)).get("part") or {}
     if part.get("series") != "capacitor" or not part.get("catalog"):
         return 0
     return sum(g["rows"] for g in _cap.current_groups(path, path / part["catalog"]).values())
@@ -163,7 +164,7 @@ def not_covered(path, mat=None):
     of component.toml (catalog.csv only for a real catalog column; else series, else "unknown"). A used key that is a
     variants.toml override is a ledger row (`variant.<V>.<key>`), not listed. mat: unused, kept for callers."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     params = data.get("param") or {}
     variants = variants_of(path)
     own = {k for v in variants.values() for k in v.get("param", {})}
@@ -198,11 +199,11 @@ def review(path, root=None, local_pdf=True):
     reference, not checked, not counted), k (checked rows among n), n (checkable rows that matter), M (all rows),
     released, not_covered. A checked row stays checked whatever its location."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     params = data.get("param") or {}
     mat = matters(path, root)
     done = checked_rows(path, local_pdf)
-    rows = (_read_toml(path / "review" / "review.toml") or {}).get("row", {})
+    rows = (_read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}).get("row", {})
     # A value with a citation (a features bullet, design or application text) but no table or figure location is
     # reference, not a check. A row with no min, typ or max, or with no citation, is a defect to fix in the TOML, so it
     # stays checkable (the page shows it as "fix first").
@@ -254,7 +255,7 @@ def readme_line(value, r):
 def row_table(path, key):
     """The table of a row: [param.<key>], or for `variant.<V>.<key>` the override's own table (its own cite and values)."""
     path = Path(path)
-    params = (_read_toml(path / "component.toml") or {}).get("param") or {}
+    params = (read_component(path)).get("param") or {}
     if key.startswith("variant."):
         return override_rows(path, params)[key][1]
     return params[key]
@@ -265,8 +266,8 @@ def used_by(path, key, root=None):
     wherever its base key is."""
     path = Path(path)
     key = key.rsplit(".", 1)[-1] if key.startswith("variant.") else key
-    t = ((_read_toml(path / "component.toml") or {}).get("param") or {}).get(key, {})
-    tc_rows = set(((_read_toml(path / "component.toml") or {}).get("part") or {}).get("tc_param", {}).values())
+    t = ((read_component(path)).get("param") or {}).get(key, {})
+    tc_rows = set(((read_component(path)).get("part") or {}).get("tc_param", {}).values())
     out = [f"{fn}({arg})" for fn, m in calc_inputs(path).items() for arg, v in m.items()
            if row_key(v) == key or (row_key(v) == "tc" and key in tc_rows)]
     if t.get("check_pins"):
@@ -287,7 +288,7 @@ def statement(path, key, root=None):
     """The text a person compares with the datasheet (docs/spec/review-view.md "Statement"); committed fields only. A row
     with no min, typ or max gives "Fix first: <why>"; no unit prints `unitless`."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     if key == "pinout":
         pins = "; ".join(f"{p.get('number', '')} {p.get('name', '')} ({p.get('type', '')}): {p.get('function', '')}"
                          for p in data.get("pin", []))
@@ -356,7 +357,7 @@ def statement_card(path, key, root=None):
     A row with no min, typ or max has fix = "Fix first: <why>". The pinout: {title, pins: [(number, name, type,
     function)]}."""
     path = Path(path)
-    data = _read_toml(path / "component.toml") or {}
+    data = read_component(path)
     if key == "pinout":
         return {"title": f"Pinout of {path.name}", "lines": [], "note": "", "note_open": False, "fix": "",
                 "pins": [(str(p.get("number", "")), p.get("name", ""), p.get("type", ""), p.get("function", ""))

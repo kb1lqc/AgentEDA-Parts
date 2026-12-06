@@ -1,0 +1,17 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."derate_knee"]
+hash = "95c5c286de7e"
+date = "2026-11-24"
+
+[stamp."derate_zero"]
+hash = "d8484fe64f5e"
+date = "2026-11-24"
+
+[stamp."p70"]
+hash = "fe32af6faf28"
+date = "2026-11-24"
+
+[stamp."perf_offset_ohm"]
+hash = "d61fe9b7a6fc"
+date = "2026-11-24"

@@ -10,7 +10,7 @@ releases; only broken checks fail (`lib.check` ERROR, a failing build or test).
 |---|---|
 | `DRAFT` | Any of: `[part] quick = true` (quick import, not fully extracted); a row with `source = "text"` (a number read from the PDF text layer, not a page image); footprint state not `VERIFIED`; a `lib.check` ERROR. |
 | `CHECKED` | None of the above. Rows may still be unstamped. |
-| `REVIEWED` | `CHECKED`, and the part is released: every row that matters has a current human stamp (`docs/spec/review-view.md`). |
+| `REVIEWED` | `CHECKED`, and every row that matters has a current human stamp (`docs/spec/review-view.md`; "released" in the tools means this). A stamp counts once it is on `main`; no tag is needed (`docs/spec/stamps.md`). |
 
 `reasons` lists why a label is not one level higher. Counts: rows that matter, rows checked, unstamped rows,
 text-derived rows, check errors.

@@ -2,7 +2,7 @@
 
 # VNF1248F
 
-Checked by a person: 0 of 35 rows that matter (298 rows in all). Review: python3 tools/review.py VNF1248F
+Review status: `python3 tools/status.py VNF1248F` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

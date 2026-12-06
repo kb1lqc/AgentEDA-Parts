@@ -121,7 +121,6 @@ max        = 6
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, Supply voltage VS"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row c121af98dcd3"
 note       = "Only a MAX is printed (MIN column blank). No reference pin printed; checked against system 0 V (a floating GND is not modelled)."
 unchecked  = "covered by vs_rec (2.7 V to 5.5 V, error), which is stricter"
 
@@ -137,7 +136,6 @@ max_ref    = "IN-"
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, VIN+, VIN- Differential (VIN+) - (VIN-)"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 468c878f3a30"
 note       = "Pin-pair row: the value is V(IN+), the reference is IN- (second pin as reference). Footnote (2) on the same table: VIN+ and VIN- are the voltages at the IN+ and IN- pins. check_pins IN+ with IN- as reference."
 check_pins = ["IN+"]
 
@@ -151,7 +149,6 @@ max        = 85
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, VIN+, VIN- Common-mode"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 644e29c22ba2"
 note       = "Same limits as vcm_rec (DS p.4, 6.3). No reference pin printed (DS p.12, 7.3.1 gives -0.3 V to +85 V at the input pins with no reference); checked against system 0 V (a floating GND is not modelled)."
 check_pins = ["IN+", "IN-"]
 
@@ -165,7 +162,6 @@ max        = 85
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, VBUS"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 16b418af68c5"
 note       = "No reference pin printed; checked against system 0 V (a floating GND is not modelled)."
 check_pins = ["VBUS"]
 
@@ -181,7 +177,6 @@ max_ref    = "VS"
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, VIO, MOSI, MISO, SCLK, ALERT"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row a41531a90383"
 note       = "Printed GND - 0.3 V (MIN) and VS + 0.3 V (MAX): min_ref = GND, max_ref = VS. CS is not in this row (DS omission, open item): CS is not checked."
 check_pins = ["MOSI", "SCLK", "ALERT"]
 unchecked  = "MISO not checked: push-pull output driven by the part; owner: module. CS: not listed in the DS VIO row (DS omission); no rating stored, open item"
@@ -195,7 +190,6 @@ max        = 5
 unit       = "mA"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, IIN, Input current into any pin"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 3f8a9a3f56b0"
 note       = "MAX column only (MIN blank), stored as max."
 unchecked  = "current rating, not a voltage (the wrapper checks voltages only); owner: board"
 
@@ -208,7 +202,6 @@ max        = 10
 unit       = "mA"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, IOUT, Digital output current"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 123f4a7268dd"
 note       = "MAX column only (MIN blank), stored as max."
 unchecked  = "current rating, not a voltage (the wrapper checks voltages only); owner: module"
 
@@ -221,7 +214,6 @@ max        = 150
 unit       = "degC"
 conditions = ""
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, TJ, Junction temperature"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 55e2de600bf7"
 unchecked  = "needs dissipation x RthetaJA; owner: module"
 
 [param.tstg_abs]
@@ -234,7 +226,6 @@ max        = 150
 unit       = "degC"
 conditions = ""
 cite       = "DS p.3, 6.1 Absolute Maximum Ratings, Tstg, Storage temperature"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 21a662889030"
 unchecked  = "owner: assembly"
 
 # ---------------------------------------------------------------- ESD ratings
@@ -251,7 +242,6 @@ max        = 2000
 unit       = "V"
 conditions = "HBM per ANSI/ESDA/JEDEC JS-001, all pins"
 cite       = "DS p.4, 6.2 ESD Ratings, Human body model (HBM), V(ESD)"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row f194854b32de"
 note       = "Printed +/-2000 V. DS footnote (1): JEDEC JEP155 500 V HBM allows safe manufacturing."
 unchecked  = "owner: assembly"
 
@@ -265,7 +255,6 @@ max        = 1000
 unit       = "V"
 conditions = "CDM per JEDEC JESD22-C101, all pins"
 cite       = "DS p.4, 6.2 ESD Ratings, Charged device model (CDM), V(ESD)"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 7b737799f458"
 note       = "Printed +/-1000 V. DS footnote (2): JEDEC JEP157 250 V CDM allows safe manufacturing."
 unchecked  = "owner: assembly"
 
@@ -283,7 +272,6 @@ max        = 85
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.4, 6.3 Recommended Operating Conditions, VCM, Common-mode input range"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 914926babad7"
 note       = "No reference pin printed; checked against system 0 V (a floating GND is not modelled)."
 check_pins = ["IN+", "IN-"]
 
@@ -297,7 +285,6 @@ max        = 5.5
 unit       = "V"
 conditions = "over operating free-air temperature range (unless otherwise noted)"
 cite       = "DS p.4, 6.3 Recommended Operating Conditions, VS, Operating supply range"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row c44821b5136a"
 note       = "No reference pin printed; checked against system 0 V (a floating GND is not modelled)."
 check_pins = ["VS"]
 
@@ -311,7 +298,6 @@ max        = 125
 unit       = "degC"
 conditions = ""
 cite       = "DS p.4, 6.3 Recommended Operating Conditions, TA, Ambient temperature"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 52aa06462869"
 check_ambient = true
 
 # ---------------------------------------------------------------- thermal information (DGS column only)
@@ -327,7 +313,6 @@ typ        = 177.6
 unit       = "degC/W"
 conditions = "DGS (VSSOP), 10 pins"
 cite       = "DS p.4, 6.4 Thermal Information, RthetaJA, DGS (VSSOP) 10 PINS"
-verified   = "human:kb1lqc 2026-12-04 row 8233f0bea27d"
 note       = "Single printed value (no min or max), stored as typ."
 
 [param.rtheta_jc_top]
@@ -339,7 +324,6 @@ typ        = 66.4
 unit       = "degC/W"
 conditions = "DGS (VSSOP), 10 pins"
 cite       = "DS p.4, 6.4 Thermal Information, RthetaJC(top), DGS (VSSOP) 10 PINS"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 4a82a5f94ba5"
 note       = "Single printed value (no min or max), stored as typ."
 
 [param.rtheta_jb]
@@ -428,7 +412,6 @@ max        = 163.84
 unit       = "mV"
 conditions = "TA = -40 degC to +125 degC, ADCRANGE = 0"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt voltage input range VDIFF, ADCRANGE = 0"
-verified   = "human:kb1lqc 2026-12-04 row 0a2565988e66"
 note       = "MIN -163.84 and MAX 163.84 printed with signs: stored as printed."
 
 [param.vdiff_adcr1_full]
@@ -455,7 +438,6 @@ max        = 1
 unit       = "uV"
 conditions = "VCM = 48 V, TCT > 280 us; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 48 V"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 1501acac95a7"
 note       = "TYP printed +/-0.3 uV (spread around zero: typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC. The full-temperature offset comes from vos_drift_full (SPEC recipe step 2)."
 
 [param.vos_vcm0_25c]
@@ -470,7 +452,6 @@ max        = 1
 unit       = "uV"
 conditions = "VCM = 0 V, TCT > 280 us; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage Vos, VCM = 0 V"
-verified   = "human:kb1lqc 2026-12-04 row ec33207b65b1"
 note       = "TYP printed +/-0.3 uV (typ_pm). MAX printed +/-1 uV: min = -1, max = 1. No temperature condition: header 25 degC."
 
 [param.vos_drift_full]
@@ -485,7 +466,6 @@ max        = 10
 unit       = "nV/degC"
 conditions = "TA = -40 degC to +125 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Shunt offset voltage drift dVos/dT"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row c92f4282a717"
 note       = "TYP printed +/-2 nV/degC (typ_pm); MAX printed +/-10 nV/degC: min = -10, max = 10."
 
 [param.vos_psrr_full]
@@ -514,7 +494,6 @@ max        = 2.5
 unit       = "mV"
 conditions = "VBUS = 20 mV; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage Vos_bus"
-verified   = "human:kb1lqc 2026-12-04 row 5f4968dc463b"
 note       = "TYP printed +/-1 mV (typ_pm); MAX printed +/-2.5 mV: min = -2.5, max = 2.5. No temperature condition: header 25 degC."
 
 [param.vos_bus_drift_full]
@@ -529,7 +508,6 @@ max        = 20
 unit       = "uV/degC"
 conditions = "TA = -40 degC to +125 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage drift dVos/dT"
-verified   = "human:kb1lqc 2026-12-04 row b37bf7214167"
 note       = "TYP printed +/-4 uV/degC (typ_pm); MAX printed +/-20 uV/degC: min = -20, max = 20."
 
 [param.vos_bus_psrr_25c]
@@ -542,7 +520,6 @@ typ_pm     = true
 unit       = "mV/V"
 conditions = "VS = 2.7 V to 5.5 V; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS offset voltage vs power supply PSRR"
-verified   = "human:kb1lqc 2026-12-04 row 6fad0d56e579"
 note       = "Printed +/-0.25 mV/V in TYP (MAX blank); stored as printed (typ_pm). No temperature condition: header 25 degC."
 
 [param.ib_25c]
@@ -556,7 +533,6 @@ max        = 2.5
 unit       = "nA"
 conditions = "Either input, IN+ or IN-, VCM = 85 V; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, Input bias current IB"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row e2a6aaad0bc2"
 note       = "DS prints an unsigned magnitude for a quantity that can be either sign: sym = true (min = -max), printed TYP kept as typ_spread. Single value at 25 degC."
 
 [param.zvbus_25c]
@@ -570,7 +546,6 @@ max        = 1.2
 unit       = "Mohm"
 conditions = "Active mode; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, INPUT, VBUS pin input impedance ZVBUS"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row ea7513e4227c"
 
 [param.ivbus_leak_25c]
 name       = "VBUS pin leakage current"
@@ -607,7 +582,6 @@ max        = 0.05
 unit       = "%"
 conditions = "VCM = 24 V; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, Shunt voltage gain error GSERR"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 0ba818fb9fde"
 note       = "TYP printed +/-0.01 % (typ_pm). MAX printed +/-0.05 %: min = -0.05, max = 0.05 (loader gives fractions). No full-temperature row: drift from gs_drift_25c (SPEC recipe step 2)."
 
 [param.gs_drift_25c]
@@ -620,7 +594,6 @@ max        = 20
 unit       = "ppm/degC"
 conditions = "no row condition; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, Shunt voltage gain error drift GS_DRFT"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row d1170d2dc9d7"
 note       = "MAX printed +/-20 ppm/degC (no TYP). Test conditions column blank, so the header (25 degC) applies literally, although a drift is normally specified over temperature. Used as the drift term of the SPEC recipe X(T) = X25 + drift x (T - 25). DS ambiguity, open item."
 
 [param.gberr_25c]
@@ -635,7 +608,6 @@ max        = 0.05
 unit       = "%"
 conditions = "table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, VBUS voltage gain error GBERR"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 2f5e9a8bc577"
 note       = "TYP printed +/-0.01 % (typ_pm). MAX printed +/-0.05 %: min = -0.05, max = 0.05. No own condition: header 25 degC."
 
 [param.gb_drift_25c]
@@ -648,7 +620,6 @@ max        = 20
 unit       = "ppm/degC"
 conditions = "no row condition; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, VBUS voltage gain error drift GB_DRFT"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 9e8bddd71a6c"
 note       = "MAX printed +/-20 ppm/degC (no TYP). Blank condition: header applies literally (same ambiguity as gs_drift_25c)."
 
 [param.ptme_full]
@@ -661,7 +632,6 @@ max        = 0.5
 unit       = "%"
 conditions = "TA = -40 degC to +125 degC, at full scale"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, Power total measurement error (TME) PTME"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row a06d0cfc2c5e"
 note       = "MAX printed +/-0.5 % (no TYP)."
 
 [param.etme_25c]
@@ -697,7 +667,6 @@ typ        = 312.5
 unit       = "nV"
 conditions = "Shunt voltage, ADCRANGE = 0; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, 1 LSB step size, Shunt voltage ADCRANGE = 0"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row c9c362dcd13c"
 note       = "Same value in Table 7-9 (DS p.23) and Section 8.1.1 (DS p.29)."
 
 [param.lsb_vshunt_adcr1_25c]
@@ -718,7 +687,6 @@ typ        = 195.3125
 unit       = "uV"
 conditions = "Bus voltage; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, 1 LSB step size, Bus voltage"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row a3183c405451"
 note       = "Same value in Table 7-10 (DS p.23) and Section 8.1.1 (DS p.29)."
 
 [param.lsb_temp_25c]
@@ -729,7 +697,6 @@ typ        = 7.8125
 unit       = "mdegC"
 conditions = "Temperature; table header TA = 25 degC"
 cite       = "DS p.5, 6.5 Electrical Characteristics, DC ACCURACY, 1 LSB step size, Temperature"
-verified   = "human:kb1lqc 2026-11-22 page-image ds_review 386c808a6b10 row 53fdeea693b6"
 note       = "Printed 7.8125 m degC/LSB (DS p.5, p.24 Table 7-11); stored as printed."
 
 [param.tct_0h_25c]
@@ -940,7 +907,6 @@ max        = 750
 unit       = "uA"
 conditions = "VSENSE = 0 V; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, POWER SUPPLY, Quiescent current IQ, VSENSE = 0 V"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 91632f34e49b"
 note       = "TYP 640 uA, MAX 750 uA as printed (MIN blank)."
 
 [param.iq_full]
@@ -952,7 +918,6 @@ max        = 1.1
 unit       = "mA"
 conditions = "VSENSE = 0 V, TA = -40 degC to +125 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, POWER SUPPLY, Quiescent current IQ, VSENSE = 0 V, TA = -40 degC to +125 degC"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row bd29d0c130ed"
 note       = "MAX only (1.1 mA) printed for this row."
 
 [param.iqsd_25c]
@@ -965,7 +930,6 @@ max        = 5
 unit       = "uA"
 conditions = "Shutdown mode; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, POWER SUPPLY, Quiescent current, shutdown IQSD"
-verified   = "human:kb1lqc 2026-11-20 page-image ds_review 386c808a6b10 row 4ffa43104d09"
 note       = "TYP 2.8 uA, MAX 5 uA as printed."
 
 [param.tpor_powerup_25c]
@@ -1028,7 +992,6 @@ max        = 0.4
 unit       = "V"
 conditions = "IOL = 1 mA; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, low VOL, IOL = 1 mA"
-verified   = "human:kb1lqc 2026-12-04 row 49a8e88ee649"
 note       = "Printed MIN GND (offset 0 from pin GND) and MAX 0.4 V."
 
 [param.voh_25c]
@@ -1043,7 +1006,6 @@ max_ref    = "VS"
 unit       = "V"
 conditions = "IOL = 1 mA; table header TA = 25 degC"
 cite       = "DS p.6, 6.5 Electrical Characteristics, DIGITAL INPUT / OUTPUT, Logic output level, high VOH, IOL = 1 mA"
-verified   = "human:kb1lqc 2026-12-04 row a6ef999ceba7"
 note       = "Printed MIN VS - 0.4 V and MAX VS: stored as offsets from pin VS. The row's condition prints IOL = 1 mA (not IOH); stored as printed. DS ambiguity, open item."
 
 [param.io_leak_25c]
@@ -1149,6 +1111,3 @@ pad_w     = "land_pad_w"
 pad_l     = "land_pad_l"
 pitch     = "land_pitch"
 row_span  = "land_row_span"
-
-[pinout]
-verified = "human:kb1lqc 2026-11-22 page-image pinout 386c808a6b10 pins d790b80b8811"

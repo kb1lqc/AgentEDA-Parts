@@ -1,0 +1,133 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."abs_dgate_hgate"]
+hash = "78aa99859605"
+date = "2026-11-23"
+
+[stamp."abs_enout_flt"]
+hash = "1072b01f54f0"
+date = "2026-11-23"
+
+[stamp."abs_fb_tmr"]
+hash = "63b80401406b"
+date = "2026-11-23"
+
+[stamp."abs_out_sense"]
+hash = "a1f6da20cfa9"
+date = "2026-11-23"
+
+[stamp."abs_out_vcc"]
+hash = "88e00478387c"
+date = "2026-11-23"
+
+[stamp."abs_sense_out"]
+hash = "c971ab98e1db"
+date = "2026-11-23"
+
+[stamp."abs_sense_source"]
+hash = "69be458d0f02"
+date = "2026-11-23"
+
+[stamp."abs_source_ov_uv_shdn"]
+hash = "0d2944931f3d"
+date = "2026-11-23"
+
+[stamp."abs_vcc"]
+hash = "a5444524e6de"
+date = "2026-11-23"
+
+[stamp."dvsns_full"]
+hash = "07cb725d218e"
+date = "2026-11-23"
+
+[stamp."dvtmr"]
+hash = "087b999fd272"
+date = "2026-11-23"
+
+[stamp."icc"]
+hash = "769e513d3cdf"
+date = "2026-11-23"
+
+[stamp."ifb"]
+hash = "6ebf354e20f7"
+date = "2026-11-23"
+
+[stamp."ihgate_up"]
+hash = "f9ac6403753e"
+date = "2026-11-24"
+
+[stamp."iin_uvov_pos"]
+hash = "1d2f5b96ddf5"
+date = "2026-11-23"
+
+[stamp."itmr_dn_retry"]
+hash = "f239d0299971"
+date = "2026-11-23"
+
+[stamp."itmr_up_oc_hi"]
+hash = "233b7a29e436"
+date = "2026-11-24"
+
+[stamp."itmr_up_ov_hi"]
+hash = "c992f884d272"
+date = "2026-11-24"
+
+[stamp."itmr_up_retry"]
+hash = "a66245ec2cc3"
+date = "2026-11-24"
+
+[stamp."itmr_up_warn"]
+hash = "193cecba454b"
+date = "2026-11-24"
+
+[stamp."pinout"]
+hash = "baf54f43b03c"
+date = "2026-11-23"
+
+[stamp."t_lead"]
+hash = "ac348266d602"
+date = "2026-11-23"
+
+[stamp."ta_c"]
+hash = "18db95903374"
+date = "2026-11-23"
+
+[stamp."ta_h"]
+hash = "fdab5d5f12a4"
+date = "2026-11-23"
+
+[stamp."ta_i"]
+hash = "2e9d194ee974"
+date = "2026-11-23"
+
+[stamp."tj_max"]
+hash = "fa099df82039"
+date = "2026-11-23"
+
+[stamp."tstg"]
+hash = "496dbb330571"
+date = "2026-11-23"
+
+[stamp."vcc_op"]
+hash = "42c267611ed3"
+date = "2026-11-23"
+
+[stamp."vfb"]
+hash = "9f197b4b533c"
+date = "2026-11-23"
+
+[stamp."vov"]
+hash = "48c705b6d546"
+date = "2026-11-23"
+
+[stamp."vtmr_f"]
+hash = "2c5008c01ed3"
+date = "2026-11-23"
+
+[stamp."vtmr_g"]
+hash = "63f5f1ceb1ce"
+date = "2026-11-23"
+
+[stamp."vuv"]
+hash = "c15801eeaa02"
+date = "2026-11-23"

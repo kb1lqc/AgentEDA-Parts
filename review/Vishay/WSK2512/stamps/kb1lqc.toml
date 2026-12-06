@@ -1,0 +1,117 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."derate_knee"]
+hash = "95c5c286de7e"
+date = "2026-11-22"
+
+[stamp."derate_zero"]
+hash = "d8484fe64f5e"
+date = "2026-11-22"
+
+[stamp."dim_a"]
+hash = "50a42076c781"
+date = "2026-11-26"
+
+[stamp."dim_b"]
+hash = "51cee1e27a14"
+date = "2026-11-26"
+
+[stamp."dim_h"]
+hash = "01dce4977c5b"
+date = "2026-11-26"
+
+[stamp."dim_l"]
+hash = "5060f55a3dc8"
+date = "2026-11-26"
+
+[stamp."dim_t"]
+hash = "b703dd8a069a"
+date = "2026-11-26"
+
+[stamp."dim_w"]
+hash = "a909de691a90"
+date = "2026-11-26"
+
+[stamp."max_working_voltage"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "0942a3930372"
+date = "2026-12-05"
+
+[stamp."p70"]
+hash = "fe32af6faf28"
+date = "2026-11-22"
+
+[stamp."pad_a"]
+hash = "13a90edaed0b"
+date = "2026-11-26"
+
+[stamp."pad_b"]
+hash = "b67db4dfd09b"
+date = "2026-11-26"
+
+[stamp."pad_c"]
+hash = "293579918943"
+date = "2026-11-26"
+
+[stamp."pad_d"]
+hash = "2ac7b8fb1f26"
+date = "2026-11-26"
+
+[stamp."pad_e"]
+hash = "a97c2842c699"
+date = "2026-11-26"
+
+[stamp."pad_l"]
+hash = "70c059aae59b"
+date = "2026-11-26"
+
+[stamp."perf_load_life"]
+hash = "73ea94ab5ca7"
+date = "2026-11-26"
+
+[stamp."perf_offset_ohm"]
+hash = "d61fe9b7a6fc"
+date = "2026-11-22"
+
+[stamp."perf_solder_heat"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "ae3f0c3e1266"
+date = "2026-12-05"
+
+[stamp."pinout"]
+hash = "9ac15ff224f5"
+date = "2026-11-26"
+
+[stamp."r_range_b"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "3a019ebd5d98"
+date = "2026-12-05"
+
+[stamp."r_range_d"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "3799f9540a23"
+date = "2026-12-05"
+
+[stamp."r_range_f"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "be1766f13389"
+date = "2026-12-05"
+
+[stamp."res_range"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "1f1b0c1736de"
+date = "2026-12-05"
+
+[stamp."t_oper"]
+hash = "e2e3360a4008"
+date = "2026-11-22"
+
+[stamp."tcr_5m_200m"]
+hash = "de380a544554"
+date = "2026-11-22"
+
+[stamp."tcr_5m_200m_range"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "6b6b54ee8744"
+date = "2026-12-05"
+
+[stamp."tol_d"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "6e93e3dcc401"
+date = "2026-12-05"
+
+[stamp."weight"]
+hash = "ffed09cfe47e"
+date = "2026-11-26"

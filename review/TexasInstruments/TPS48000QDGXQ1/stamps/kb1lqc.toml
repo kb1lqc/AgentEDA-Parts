@@ -1,0 +1,117 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."abs_cs_pair"]
+hash = "dc7bff64c9dc"
+date = "2026-11-24"
+
+[stamp."abs_flt_gnd"]
+hash = "500ea2de8025"
+date = "2026-11-24"
+
+[stamp."abs_gate_bst_src"]
+hash = "9fd02675c735"
+date = "2026-11-24"
+
+[stamp."abs_gate_out_gnd"]
+hash = "fe1ff0a636e5"
+date = "2026-11-24"
+
+[stamp."abs_i_cs_1ms"]
+hash = "33bc6ad85fe2"
+date = "2026-11-26"
+
+[stamp."abs_i_flt_sink"]
+hash = "a130a04b9198"
+date = "2026-11-24"
+
+[stamp."abs_input_vs_neg"]
+hash = "24eb3f4c3988"
+date = "2026-11-26"
+
+[stamp."abs_input_vs_pos"]
+hash = "4cda5660f884"
+date = "2026-11-24"
+
+[stamp."abs_iscp_tmr_scp_test"]
+hash = "a105d1204995"
+date = "2026-11-24"
+
+[stamp."abs_src_gnd"]
+hash = "d97ed9e284c2"
+date = "2026-11-24"
+
+[stamp."abs_vs_cs_gnd"]
+hash = "bb80c25725b1"
+date = "2026-11-24"
+
+[stamp."esd_cdm_corner"]
+hash = "1050eb3e3806"
+date = "2026-11-26"
+
+[stamp."esd_cdm_other"]
+hash = "7165fd719ac2"
+date = "2026-11-26"
+
+[stamp."esd_hbm"]
+hash = "2b58c0662630"
+date = "2026-11-26"
+
+[stamp."i_bst"]
+hash = "d487d326072b"
+date = "2026-11-24"
+
+[stamp."i_tmr_src_cb"]
+hash = "b15c098c04bd"
+date = "2026-11-24"
+
+[stamp."pinout"]
+hash = "285bf2bbd55a"
+date = "2026-11-26"
+
+[stamp."rec_en_inp_cs_sel"]
+hash = "848b1e834c66"
+date = "2026-11-24"
+
+[stamp."rec_flt"]
+hash = "d8ec42ad7f9a"
+date = "2026-11-24"
+
+[stamp."rec_vs"]
+hash = "adfafd30424d"
+date = "2026-11-24"
+
+[stamp."rec_vs_scp_min"]
+hash = "3126844efdd7"
+date = "2026-11-26"
+
+[stamp."rth_jc_top"]
+hash = "68f5bfc836c6"
+date = "2026-11-26"
+
+[stamp."tj_abs"]
+hash = "af8d2f84af06"
+date = "2026-11-24"
+
+[stamp."tstg_abs"]
+hash = "83b1804835be"
+date = "2026-11-26"
+
+[stamp."v_bst_uvlor"]
+hash = "8c3d5234eb79"
+date = "2026-11-24"
+
+[stamp."v_ovr"]
+hash = "a6f71f4ee0da"
+date = "2026-11-24"
+
+[stamp."v_scp_r140k5"]
+hash = "9b710edc2ec1"
+date = "2026-11-26"
+
+[stamp."v_tmr_sc"]
+hash = "c41b4ec8cdca"
+date = "2026-11-24"
+
+[stamp."v_uvlor"]
+hash = "ff24a9526c34"
+date = "2026-11-24"

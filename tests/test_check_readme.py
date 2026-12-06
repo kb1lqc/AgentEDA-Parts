@@ -6,6 +6,9 @@ from shutil import copytree
 
 from lib import Param, load, readme
 from lib.check import check_component
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
+import stampfix as SF  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures" / "Acme"
 
@@ -109,8 +112,9 @@ class TestNewChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             folder = root / "components" / "Acme" / "X"
-            (folder / "review").mkdir(parents=True)
-            (folder / "review" / "review.toml").write_text('[inputs]\nsheets = { "a-sheet.pdf" = "1" }\n')
+            folder.mkdir(parents=True)
+            (root / "review" / "Acme" / "X").mkdir(parents=True)
+            (root / "review" / "Acme" / "X" / "review.toml").write_text('[inputs]\nsheets = { "a-sheet.pdf" = "1" }\n')
             self.assertEqual(check.sheet_names(folder, root), {"a-sheet.pdf"})  # CI: no docs/datasheets/
             (root / "docs" / "datasheets").mkdir(parents=True)
             (root / "docs" / "datasheets" / "b-sheet.pdf").write_bytes(b"%PDF")
@@ -284,8 +288,9 @@ class TestLedger(unittest.TestCase):
         copy.parent.mkdir(parents=True)
         copytree(FIX / "LDO1", copy, ignore=lambda *_: ["__pycache__"])
         ct = copy / "component.toml"
-        for key, stamp in (stamps or {}).items():  # a `verified` line after the row's header
+        for key, stamp in (stamps or {}).items():  # a `verified` line after the row's header, then moved out
             ct.write_text(ct.read_text().replace(f"[param.{key}]\n", f'[param.{key}]\nverified = "{stamp}"\n', 1))
+        SF.relocate(root)  # review/Acme/LDO1/ (docs/spec/stamps.md)
         params = tomllib.loads(ct.read_text())["param"]
         table = {k: {"state": "NEW", "hash": row_hash(t)} for k, t in params.items()}
         for k, stamp in (stamps or {}).items():
@@ -302,8 +307,9 @@ class TestLedger(unittest.TestCase):
         pins = tomllib.loads(ct.read_text()).get("pin")
         if raw is None and pins:  # the pinout record (docs/spec/review-view.md "Pinout stamp")
             text += f'[pinout]\nstate = "NEW"\nhash = "{pinout_hash(pins)}"\n'
-        (copy / "review").mkdir()
-        (copy / "review" / "review.toml").write_text(text)
+        rdir = root / "review" / "Acme" / "LDO1"
+        rdir.mkdir(parents=True, exist_ok=True)
+        (rdir / "review.toml").write_text(text)
         if evidence:
             ef = root / ".review-cache" / "Acme" / "LDO1" / "evidence.toml"
             ef.parent.mkdir(parents=True, exist_ok=True)
@@ -375,13 +381,15 @@ class TestLedger(unittest.TestCase):
         self.assertIn("row vos: stamp differs from its verified line", text)
         with tempfile.TemporaryDirectory() as d:
             copy = self.ledger(d, pdf=False)
+            rdir = Path(d) / "review" / "Acme" / "LDO1"
             for name in ("evidence/a.png", "params/vref.md", "DELTA.md", "github-issue.md", "unmapped.md", "README.md"):
-                (copy / "review" / name).parent.mkdir(exist_ok=True)
-                (copy / "review" / name).write_bytes(b"x")
-            (copy / "review" / ".DS_Store").write_bytes(b"x")  # OS litter (git-ignored) is not a finding
+                (rdir / name).parent.mkdir(exist_ok=True)
+                (rdir / name).write_bytes(b"x")
+            (rdir / ".DS_Store").write_bytes(b"x")  # OS litter (git-ignored) is not a finding
             text = self.errors(copy)
             for name in ("evidence/a.png", "params/vref.md", "DELTA.md", "github-issue.md", "unmapped.md", "README.md"):
-                self.assertIn(f"review/{name}: only review/review.toml and review/export_check.toml are committed", text)
+                self.assertIn(f"review/Acme/LDO1/{name}: only review.toml, export_check.toml, machine.toml and "
+                              f"stamps/<login>.toml belong in the review dir", text)
             self.assertNotIn(".DS_Store", text)
 
     def test_state_is_recomputed_never_trusted(self):

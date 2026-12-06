@@ -1,0 +1,157 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."esd_cdm"]
+hash = "7b737799f458"
+date = "2026-11-20"
+
+[stamp."esd_hbm"]
+hash = "f194854b32de"
+date = "2026-11-20"
+
+[stamp."gb_drift_25c"]
+hash = "9e8bddd71a6c"
+date = "2026-11-20"
+
+[stamp."gberr_25c"]
+hash = "2f5e9a8bc577"
+date = "2026-11-20"
+
+[stamp."gs_drift_25c"]
+hash = "d1170d2dc9d7"
+date = "2026-11-20"
+
+[stamp."gserr_25c"]
+hash = "0ba818fb9fde"
+date = "2026-11-20"
+
+[stamp."ib_25c"]
+hash = "e2a6aaad0bc2"
+date = "2026-11-20"
+
+[stamp."iin_abs"]
+hash = "3f8a9a3f56b0"
+date = "2026-11-20"
+
+[stamp."iout_abs"]
+hash = "123f4a7268dd"
+date = "2026-11-20"
+
+[stamp."iq_25c"]
+hash = "91632f34e49b"
+date = "2026-11-20"
+
+[stamp."iq_full"]
+hash = "bd29d0c130ed"
+date = "2026-11-20"
+
+[stamp."iqsd_25c"]
+hash = "4ffa43104d09"
+date = "2026-11-20"
+
+[stamp."lsb_temp_25c"]
+hash = "53fdeea693b6"
+date = "2026-11-22"
+
+[stamp."lsb_vbus_25c"]
+hash = "a3183c405451"
+date = "2026-11-22"
+
+[stamp."lsb_vshunt_adcr0_25c"]
+hash = "c9c362dcd13c"
+date = "2026-11-22"
+
+[stamp."pinout"]
+hash = "d790b80b8811"
+date = "2026-11-22"
+
+[stamp."ptme_full"]
+hash = "a06d0cfc2c5e"
+date = "2026-11-20"
+
+[stamp."rtheta_ja"]
+hash = "8233f0bea27d"
+date = "2026-12-04"
+
+[stamp."rtheta_jc_top"]
+hash = "4a82a5f94ba5"
+date = "2026-11-22"
+
+[stamp."ta_rec"]
+hash = "52aa06462869"
+date = "2026-11-20"
+
+[stamp."tj_abs"]
+hash = "55e2de600bf7"
+date = "2026-11-20"
+
+[stamp."tstg_abs"]
+hash = "21a662889030"
+date = "2026-11-22"
+
+[stamp."vbus_abs"]
+hash = "16b418af68c5"
+date = "2026-11-22"
+
+[stamp."vcm_abs"]
+hash = "644e29c22ba2"
+date = "2026-11-22"
+
+[stamp."vcm_rec"]
+hash = "914926babad7"
+date = "2026-11-22"
+
+[stamp."vdiff_adcr0_full"]
+hash = "0a2565988e66"
+date = "2026-12-04"
+
+[stamp."vin_diff_abs"]
+hash = "468c878f3a30"
+date = "2026-11-22"
+
+[stamp."vio_abs"]
+hash = "a41531a90383"
+date = "2026-11-22"
+
+[stamp."voh_25c"]
+hash = "a6ef999ceba7"
+date = "2026-12-04"
+
+[stamp."vol_25c"]
+hash = "49a8e88ee649"
+date = "2026-12-04"
+
+[stamp."vos_bus_25c"]
+hash = "5f4968dc463b"
+date = "2026-12-04"
+
+[stamp."vos_bus_drift_full"]
+hash = "b37bf7214167"
+date = "2026-12-04"
+
+[stamp."vos_bus_psrr_25c"]
+hash = "6fad0d56e579"
+date = "2026-12-04"
+
+[stamp."vos_drift_full"]
+hash = "c92f4282a717"
+date = "2026-11-22"
+
+[stamp."vos_vcm0_25c"]
+hash = "ec33207b65b1"
+date = "2026-12-04"
+
+[stamp."vos_vcm48_25c"]
+hash = "1501acac95a7"
+date = "2026-11-22"
+
+[stamp."vs_abs"]
+hash = "c121af98dcd3"
+date = "2026-11-22"
+
+[stamp."vs_rec"]
+hash = "c44821b5136a"
+date = "2026-11-22"
+
+[stamp."zvbus_25c"]
+hash = "ea7513e4227c"
+date = "2026-11-20"

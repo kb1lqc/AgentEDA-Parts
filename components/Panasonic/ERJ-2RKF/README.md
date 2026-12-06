@@ -2,7 +2,7 @@
 
 # ERJ-2RKF
 
-Checked by a person: 0 of 13 rows that matter (25 rows in all). Review: python3 tools/review.py ERJ-2RKF
+Review status: `python3 tools/status.py ERJ-2RKF` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

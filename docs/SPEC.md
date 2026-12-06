@@ -25,6 +25,7 @@ the file that now holds it. Load only the file your role needs.
 | Tests (harness and CASES) | the `agenteda:zener-wrapper` skill (AgentEDA plugin), section 2 |
 | Datasheet review record (`review/`, ledger states, images, stamp format) | docs/spec/review.md |
 | Human review view (rows that matter, part status, review page, pinout stamp) | docs/spec/review-view.md |
+| Stamp files (stamps/<login>.toml, machine.toml, revokes, migration; review state outside the package) | docs/spec/stamps.md |
 | Using a part (lib API); Worst-case method (`wca`) | docs/spec/lib-api.md |
 | Maturity labels, footprint state, land rows and `[land]` map, quick import | docs/spec/labels.md |
 | Equations: record, hash, stamp, state, find, review page | docs/spec/equations.md |

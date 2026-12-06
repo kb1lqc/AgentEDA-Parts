@@ -1,0 +1,190 @@
+# Machine stamps (docs/spec/review.md "Stamp files"): never a human check. Moved out of the package by tools/migrate_stamps.py.
+
+[row."ioutput_tj25_vgs8v_vds5v"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."norm_rds_100c"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."norm_rds_125c"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."norm_rds_175c"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."norm_rds_25c"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."norm_rds_75c"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."rds_tj175_vgs10v_id50a"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."rds_tj175_vgs8p24v_id50a"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."rds_tj25_vgs10v_id50a"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."rds_tj25_vgs8p24v_id50a"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."soa_tc125_100ms_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 6 %, the point is behind a label on the figure, library value is the lower one"
+
+[row."soa_tc125_100ms_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100ms_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100ms_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100ms_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100us_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100us_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100us_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_100us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10ms_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10ms_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10ms_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10ms_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10ms_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10us_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_10us_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 6 %, the point is behind a label on the figure, library value is the lower one"
+
+[row."soa_tc125_10us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1ms_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1ms_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1ms_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1ms_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1us_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1us_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1us_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1us_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_1us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_dc_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_dc_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_dc_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_dc_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc125_dc_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_100us_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_100us_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_100us_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_100us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10ms_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10ms_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10ms_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10ms_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10us_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_10us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1ms_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1ms_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1ms_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1ms_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1us_12v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1us_20v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1us_40v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1us_50v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."soa_tc25_1us_80v"]
+verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+
+[row."vbr_dss"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."vgs_th"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+
+[row."vsd"]
+verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"

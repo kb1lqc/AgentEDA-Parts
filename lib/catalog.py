@@ -25,6 +25,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from . import stamps
 from .capacitor import CATALOG_COLUMNS, parse_capacitance, parse_group_stamp, parse_tolerance, parse_voltage, tol_key
 
 # Part number: GCM <size 2> <thickness 1> <dielectric 2> <voltage 2> <capacitance 3> <tolerance 1> <individual 3> <#>
@@ -403,8 +404,8 @@ def export_check_command(args):
     if result["result"] != "MATCH":
         print("not written: the export check must be MATCH")
         return 1
-    record = Path(folder) / "review" / EXPORT_RECORD
-    record.parent.mkdir(exist_ok=True)
+    record = stamps.review_dir(folder) / EXPORT_RECORD
+    record.parent.mkdir(parents=True, exist_ok=True)
     if groups is not None and not groups <= set(result["groups"]):
         print(f"ERROR: --groups {sorted(groups - set(result['groups']))} not in this catalog")
         return 2

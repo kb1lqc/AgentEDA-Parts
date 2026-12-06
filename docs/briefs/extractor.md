@@ -25,7 +25,7 @@ Procedure:
 7. Intake: datasheet revision and date, MPN decode (package, grade, finish, packaging, MSL), lifecycle as printed.
    Land rows and `[land]` map: `docs/briefs/land.md`; courtyard, pin-1 marker, STEP status.
 
-Review records: `docs/briefs/ds-review.md` (never write `verified`; never edit `review/`).
+Review records: `docs/briefs/ds-review.md` (never write a stamp or `verified`; never edit `review/`).
 
 Report: params per kind, pin table with cites, equations with cites, the `equations.py check` and `lint` lines, EXAMPLES results, the check selection, every
 judgement call and DS ambiguity, land-pattern comparison, open items.

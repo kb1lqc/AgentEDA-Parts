@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""Write a person's human stamp into rows they checked against the datasheet. Run by the PERSON who checked; by convention
+"""Write a person's human stamp for rows they checked against the datasheet. Run by the PERSON who checked; by convention
 agents never run it on real data (docs/spec/review.md "Runs").
 
 Usage (repo root):
   python3 tools/stamp.py [--who <github-login>] <Value>:<key> [...] [--from FILE] [--root R]
 --who defaults to your GitHub login (`gh api user --jq .login`); library CI requires it to equal the PR author.
 <Value> is the component directory name (components/<Mfr>/<Value>/), <key> the [param.<key>] row, or `variant.<V>.<key>`
-for a variants.toml override (stamped under its quoted [variant."<V>".param.<key>] header, hash of base row + override
-fields: docs/spec/review.md); FILE holds one
-<Value>:<key> per line (blank lines and # comments ignored). <Value>:pinout stamps the pin table: [pinout] verified =
-"human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>" (docs/spec/review-view.md).
+for a variants.toml override (hash of base row + override fields: docs/spec/review.md); FILE holds one <Value>:<key> per
+line (blank lines and # comments ignored). <Value>:pinout stamps the pin table (its hash is the [[pin]] list's;
+docs/spec/review-view.md).
 
-Each row gets `verified = "human:<github-login> <YYYY-MM-DD> row <row-hash[:12]>"` (replacing any stamp): your GitHub
-account, the day, and the row you saw. No PDF, image or evidence hash is checked: the stamp is your judgement of the row
-against the datasheet. All or nothing; refused: unknown component or key, unreadable TOML, a variants override of a row
-that does not matter (REFERENCE), or CLAUDECODE set (an agent's shell) without --approved-in-claude-code (the person approved
-the exact command at Claude Code's permission prompt; the stamp line then ends with a comment saying so). Line endings and a comment on a replaced
-verified line are kept.
+Each row gets an entry in your own file, review/<Mfr>/<Value>/stamps/<github-login>.toml (docs/spec/review.md "Stamp
+files"): `[stamp."<key>"]` with hash = the row's hash[:12] and date = today (replacing your earlier entry for that row;
+other people's files are never touched). It reads back as `human:<github-login> <YYYY-MM-DD> row <row-hash[:12]>`: your
+GitHub account, the day, and the row you saw. No PDF, image or evidence hash is checked: the stamp is your judgement of the
+row against the datasheet. The package (components/<Mfr>/<Value>/) is not changed, so a stamp asks for no component tag.
+All or nothing; refused: unknown component or key, unreadable TOML, a variants override of a row that does not matter
+(REFERENCE), or CLAUDECODE set (an agent's shell) without --approved-in-claude-code (the person approved the exact command
+at Claude Code's permission prompt; the entry's header then ends with a comment saying so).
 Exit 0 = written and regenerated, 1 = refused, 2 = written but the regeneration failed. After writing, this tool runs
-`tools/verify.py --regen <the stamped component dirs>` itself: it re-pins the stamp in review.toml and rewrites the README,
-so the stamp PR does not fail CI's lib.readme staleness check. --no-regen skips it (then run the line it prints).
+`tools/verify.py --regen <the stamped component dirs>` itself: it re-pins the stamp in review.toml and the top-level
+summaries, so the stamp PR does not fail CI's staleness checks. --no-regen skips it (then run the line it prints).
 """
 
 import argparse
@@ -34,12 +35,13 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lib import stamps as STAMPS  # noqa: E402  (where a person's stamps live)
 from lib.component import GITHUB_LOGIN, override_rows, pinout_hash, row_hash  # noqa: E402  (the stamp's name part and hashes, as lib checks them)
 
 WHO_RE = re.compile(f"^{GITHUB_LOGIN}\\Z")
 AGENT = ("refused: running inside Claude Code (CLAUDECODE is set); a person runs stamp.py in their own shell, or approves "
          "the Claude Code permission prompt for the exact command with --approved-in-claude-code")
-MARK = "# stamped via Claude Code, approved by the person at its permission prompt"
+MARK = STAMPS.MARK
 GH_FIX = "run `gh auth login`, or pass --who <github-login>"
 
 
@@ -56,7 +58,6 @@ def github_login(timeout=20):
         detail = (r.stderr.strip().splitlines() or ["no login printed"])[-1]
         return None, f"gh api user failed ({detail}): {GH_FIX}"
     return login, None
-VERIFIED_LINE = re.compile(r'^(\s*verified\s*=\s*)("[^"\\]*"|\'[^\']*\')(.*)$', re.S)
 
 
 def component_dir(root, value):
@@ -88,7 +89,7 @@ def check_row(root, value, key):
             return None, None, f"no override {key} in {d.name}/variants.toml"
         return None, None, f"no [[pin]] in {d.name}/component.toml" if pin else f"no [param.{key}] in {d.name}/component.toml"
     try:
-        with open(d / "review" / "review.toml", "rb") as f:
+        with open(STAMPS.review_dir(d) / STAMPS.LEDGER, "rb") as f:
             ledger = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError):
         ledger = {}  # no ledger yet: verify --regen creates it after the stamp
@@ -97,84 +98,6 @@ def check_row(root, value, key):
         return None, None, "reference row, nothing to stamp"
     h = pinout_hash(table) if pin else row_hash(table)
     return d, f"{'pins' if pin else 'row'} {h[:12]}", None
-
-
-def override_ref(key):
-    """("<V>", "<key>") of a `variant.<V>.<key>` row key (a variant name may hold dots, a key does not)."""
-    name, _, k = key[len("variant."):].rpartition(".")
-    return name, k
-
-
-def set_stamp(text, key, stamp):
-    """component.toml text (variants.toml for a `variant.<V>.<key>` row) with `verified = "<stamp>"` in [param.<key>] or
-    [variant."<V>".param.<key>] (replaced keeping any trailing comment and the line ending, else inserted after `cite`).
-    ValueError when the edit is not exactly that."""
-    lines = text.split("\n")  # a "\r" stays at the end of its line
-    if key.startswith("variant."):
-        name, k = override_ref(key)
-        heads = (f'[variant."{name}".param.{k}]', f"[variant.{name}.param.{k}]")
-        label = heads[0]
-    else:
-        heads, label = (f"[param.{key}]",), f"[param.{key}]"
-    start = next((i for i, ln in enumerate(lines) if ln.strip() in heads), None)
-    if start is None:
-        raise ValueError(f"{label} header not found")
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
-    span = range(start + 1, end)
-    old = next((i for i in span if re.match(r"\s*verified\s*=", lines[i])), None)
-    if old is not None:
-        m = VERIFIED_LINE.match(lines[old])
-        if not m:
-            raise ValueError(f"{label}: verified line is not a one-line string")
-        lines[old] = f'{m.group(1)}"{stamp}"{m.group(3)}'
-    else:
-        cite = next((i for i in span if re.match(r"\s*cite\s*=", lines[i])), None)
-        if cite is None:
-            raise ValueError(f"{label} has no cite line")
-        eq = lines[cite].index("=")
-        cr = "\r" if lines[cite].endswith("\r") else ""
-        lines.insert(cite + 1, ("verified".ljust(eq) if eq > len("verified") else "verified ") + f'= "{stamp}"{cr}')
-    out = "\n".join(lines)
-    try:
-        before, after = tomllib.loads(text), tomllib.loads(out)
-    except tomllib.TOMLDecodeError as e:
-        raise ValueError(f"not valid TOML ({e})")
-    if key.startswith("variant."):
-        before["variant"][name]["param"][k]["verified"] = stamp
-    else:
-        before["param"][key]["verified"] = stamp
-    if before != after:
-        raise ValueError(f"{label}: edit would change more than the stamp")
-    return out
-
-
-def set_pinout_stamp(text, stamp):
-    """component.toml text with `verified = "<stamp>"` in [pinout] (the line replaced keeping a trailing comment and the
-    line ending, else inserted under the header; the table appended when absent). ValueError when the edit is not that."""
-    lines = text.split("\n")
-    start = next((i for i, ln in enumerate(lines) if ln.strip() == "[pinout]"), None)
-    if start is None:
-        out = text.rstrip("\n") + f'\n\n[pinout]\nverified = "{stamp}"\n'
-    else:
-        end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
-        old = next((i for i in range(start + 1, end) if re.match(r"\s*verified\s*=", lines[i])), None)
-        if old is None:
-            cr = "\r" if lines[start].endswith("\r") else ""
-            lines.insert(start + 1, f'verified = "{stamp}"{cr}')
-        else:
-            m = VERIFIED_LINE.match(lines[old])
-            if not m:
-                raise ValueError("[pinout]: verified line is not a one-line string")
-            lines[old] = f'{m.group(1)}"{stamp}"{m.group(3)}'
-        out = "\n".join(lines)
-    try:
-        before, after = tomllib.loads(text), tomllib.loads(out)
-    except tomllib.TOMLDecodeError as e:
-        raise ValueError(f"not valid TOML ({e})")
-    before["pinout"] = {**before.get("pinout", {}), "verified": stamp}
-    if before != after:
-        raise ValueError("[pinout]: edit would change more than the stamp")
-    return out
 
 
 def read_refs(args_refs, from_file):
@@ -187,23 +110,10 @@ def read_refs(args_refs, from_file):
     return refs
 
 
-def mark_line(text, stamp):
-    """text with MARK appended to the line carrying `"<stamp>"` when that line has no comment (the stamp string itself,
-    and so every parser of it, is unchanged)."""
-    lines = text.split("\n")
-    for i, ln in enumerate(lines):
-        m = VERIFIED_LINE.match(ln)
-        if m and m.group(2)[1:-1] == stamp and "#" not in m.group(3):
-            cr = "\r" if ln.endswith("\r") else ""
-            lines[i] = ln.rstrip("\r") + "  " + MARK + cr
-            break
-    return "\n".join(lines)
-
-
 def stamp(root, who, refs, today=None, approved=False):
     """(exit code, printed lines). Writes only when every ref passes check_row; files replaced atomically. Under
-    CLAUDECODE only with approved=True (the permission prompt showed the person this exact command); the stamp line then
-    carries MARK as a trailing comment."""
+    CLAUDECODE only with approved=True (the permission prompt showed the person this exact command); each entry written
+    then carries MARK as a comment on its header."""
     via = bool(os.environ.get("CLAUDECODE"))
     if via and not approved:
         return 1, [AGENT]
@@ -222,43 +132,30 @@ def stamp(root, who, refs, today=None, approved=False):
         if why:
             bad.append(f"refused {ref}: {why}")
         else:
-            plan.setdefault(d, []).append((key, f"human:{who} {date} {suffix}"))
+            plan.setdefault(d, []).append((key, suffix.split()[1]))
     if bad:
         return 1, bad + ["nothing written"]
     out, new = [], {}
     for d, rows in plan.items():
-        text = (d / "component.toml").read_bytes().decode()
-        old = tomllib.loads(text)
-        vfile = d / "variants.toml"
-        vtext = vfile.read_bytes().decode() if vfile.is_file() else ""
-        vold, vorig = (tomllib.loads(vtext) if vtext else {}), vtext
-        for key, s in rows:
-            try:
-                if key.startswith("variant."):
-                    vtext = set_stamp(vtext, key, s)
-                    vtext = mark_line(vtext, s) if via else vtext
-                else:
-                    text = set_pinout_stamp(text, s) if key == "pinout" else set_stamp(text, key, s)
-                    text = mark_line(text, s) if via else text
-            except ValueError as e:
-                return 1, [f"refused {d.name}:{key}: {e}", "nothing written"]
-            if key.startswith("variant."):
-                nm, k = override_ref(key)
-                was = vold["variant"][nm]["param"][k]
-            else:
-                was = (old.get("pinout") if key == "pinout" else old["param"][key]) or {}
-            out.append(f"{d.name}:{key}: {was.get('verified') or '(no stamp)'} -> {s}")
-        new[d / "component.toml"] = text
-        if vtext != vorig:
-            new[vfile] = vtext
+        file = STAMPS.review_dir(d) / STAMPS.STAMPS / f"{who}.toml"
+        mine = {k: e for k, e in (_mine(file).get("stamp") or {}).items() if isinstance(e, dict)}
+        try:
+            new[file] = STAMPS.merged_text(file, {key: (h12, date, via) for key, h12 in rows})
+        except ValueError as e:
+            return 1, [f"refused {d.name}: {e}", "nothing written"]
+        for key, h12 in rows:
+            was = mine.get(key)
+            old = STAMPS.line(who, was["date"], was["hash"], key) if was else "(no stamp of yours)"
+            out.append(f"{d.name}:{key}: {old} -> {STAMPS.line(who, date, h12, key)}")
     temps = {}
     try:
         for file, text in new.items():
+            file.parent.mkdir(parents=True, exist_ok=True)
             fd, tmp = tempfile.mkstemp(dir=file.parent, prefix=f".{file.name}.")
             with os.fdopen(fd, "wb") as f:
                 f.write(text.encode())
             temps[file] = tmp
-            os.chmod(tmp, file.stat().st_mode & 0o7777)
+            os.chmod(tmp, (file.stat().st_mode & 0o7777) if file.exists() else 0o644)
         for file, tmp in temps.items():
             os.replace(tmp, file)
     finally:
@@ -267,6 +164,13 @@ def stamp(root, who, refs, today=None, approved=False):
                 os.unlink(tmp)
     out.append("next: python3 tools/verify.py --regen " + " ".join(str(d.relative_to(root)) for d in plan))
     return 0, out
+
+
+def _mine(file):
+    try:
+        return tomllib.loads(Path(file).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return {}
 
 
 def regen(root, dirs, runner=subprocess.run):

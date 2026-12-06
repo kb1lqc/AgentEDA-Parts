@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import capacitor as _cap
 from . import series as _series
+from . import stamps
 from .param import Param
 from .units import to_si
 
@@ -40,7 +41,7 @@ _LEDGER_BAD = ("STALE", "PDF_CHANGED")
 def _ledger_unverified(path):
     """Param keys whose review/review.toml row state is STALE or PDF_CHANGED (none when the file is absent or unreadable;
     lib.check reports a bad ledger)."""
-    f = Path(path) / "review" / "review.toml"
+    f = stamps.review_dir(path) / stamps.LEDGER
     try:
         with open(f, "rb") as fh:
             rows = tomllib.load(fh).get("row", {})
@@ -108,19 +109,37 @@ def ledger_state_of(h, stamp, stamp_hash, pinout=False):
     return "UNVERIFIED" if stamp_hash else "NEW"
 
 
-def override_rows(path, params=None):
-    """{"variant.<V>.<key>": (merged, own)} for every [variant."V".param.K] of a family directory (docs/spec/review.md
-    "Variant overrides"). own = the override table; merged = base [param.K] plus the override's fields (no `verified`, no
-    `variants`): its row_hash is the override's ledger hash, so a base edit stales the override stamp. params: the base
-    [param] tables (read from component.toml when None)."""
-    if params is None:
-        params = (_read_toml(Path(path) / "component.toml") or {}).get("param") or {}
+def override_rows_of(params, variants):
+    """{"variant.<V>.<key>": (merged, own)} for every [variant."V".param.K] of parsed variants ({V: table}); see
+    override_rows."""
     out = {}
-    for name, v in variants_of(path).items():
+    for name, v in (variants or {}).items():
         for key, own in (v.get("param") or {}).items():
             base = {k: x for k, x in (params.get(key) or {}).items() if k not in ("verified", "variants")}
             out[f"variant.{name}.{key}"] = ({**base, **{k: x for k, x in own.items() if k != "verified"}}, own)
     return out
+
+
+def override_rows(path, params=None):
+    """{"variant.<V>.<key>": (merged, own)} for every [variant."V".param.K] of a family directory (docs/spec/review.md
+    "Variant overrides"). own = the override table, its `verified` read from the stamp files (lib.stamps); merged = base
+    [param.K] plus the override's fields (no `verified`, no `variants`): its row_hash is the override's ledger hash, so a
+    base edit stales the override stamp. params: the base [param] tables (read from component.toml when None)."""
+    if params is None:
+        params = (_read_toml(Path(path) / "component.toml") or {}).get("param") or {}
+    variants = variants_of(path)
+    stamps.apply(path, {"param": {k: {x: y for x, y in t.items() if x != "verified"} for k, t in params.items()
+                                  if isinstance(t, dict)}}, variants)
+    return override_rows_of(params, variants)
+
+
+def read_component(path):
+    """component.toml of a component dir, parsed, with each row's `verified` read from the stamp files
+    (review/<Mfr>/<Value>/, lib.stamps); {} when absent or unreadable. The TOML itself carries no stamp."""
+    data = _read_toml(Path(path) / "component.toml") or {}
+    if data:
+        stamps.apply(path, data)
+    return data
 
 
 def _repo_root(path):
@@ -133,7 +152,7 @@ def _review(path, review_key, stamp, local_pdf=True, ledger=None, params=None):
     local_pdf is kept for callers and ignored: no PDF is read. ledger and params: the parsed review.toml and
     component.toml [param] (read from path when None)."""
     path = Path(path)
-    ledger = (_read_toml(path / "review" / "review.toml") or {}) if ledger is None else ledger
+    ledger = (_read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}) if ledger is None else ledger
     pin = review_key == "pinout"  # the pinout record is [pinout], its stamp binds the [[pin]] list's hash
     row = (ledger.get("pinout") if pin else ledger.get("row", {}).get(review_key)) if review_key else None
     row = row if isinstance(row, dict) else None
@@ -585,6 +604,7 @@ def load(name, root=None, variant=None):
     with open(path / "component.toml", "rb") as f:
         raw = tomllib.load(f)
     variants = variants_of(path)
+    stamps.apply(path, raw, variants)  # each row's `verified` from review/<Mfr>/<Value>/ (docs/spec/review.md)
     if variants and variant is None:
         raise ValueError(f"{path.name} is a family; load it with variant= one of: {', '.join(sorted(variants))}")
     if variants:

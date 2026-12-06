@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ds_index as D  # noqa: E402
 from lib.review_status import matters  # noqa: E402
+from lib import stamps as STAMPS  # noqa: E402  (review state outside the package: docs/spec/stamps.md)
 import table_xcheck as T  # noqa: E402
 from lib.component import LEDGER_STATES as STATES, ledger_state_of, override_rows, pinout_hash  # noqa: E402  (one state rule, shared with lib.check)
 
@@ -1154,6 +1155,7 @@ def review_component(root, comp, dpi, poppler):
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         raise InputError("%s/component.toml: unreadable TOML (%s); run python3 -m lib.check" % (rel, e))
+    STAMPS.apply(comp, data)  # each row's `verified` from review/<Mfr>/<Value>/stamps/ (the TOML carries none)
     part, params = data.get("part", {}), data.get("param", {})
     spans = param_spans(text)
     missing_span = [k for k in params if k not in spans]
@@ -1181,14 +1183,15 @@ def review_component(root, comp, dpi, poppler):
                 params = {**params, rk: own}
             else:
                 reference[rk] = "variants.toml override of a row that does not matter: not a stamp"
-    rdir = comp / "review"
+    rdir = STAMPS.review_dir(comp)
+    rrel = rdir.relative_to(root) if rdir.is_relative_to(root) else rdir
     cache = root / CACHE / comp.relative_to(root / "components")  # git-ignored: images and params/<key>.md
     prev, prev_rows, prev_inp = {}, {}, {}
     if (rdir / "review.toml").is_file():
         try:
             prev = tomllib.loads((rdir / "review.toml").read_text())
         except tomllib.TOMLDecodeError as e:
-            raise InputError("%s/review/review.toml: unreadable (%s); delete it to rebuild the ledger" % (rel, e))
+            raise InputError("%s/review.toml: unreadable (%s); delete it to rebuild the ledger" % (rrel, e))
         prev_rows, prev_inp = prev.get("row", {}), prev.get("inputs", {})
     first = not prev
     try:  # the local evidence record (git-ignored): what the PDF and the render decided on the last run with them
@@ -1213,7 +1216,12 @@ def review_component(root, comp, dpi, poppler):
            "legend": "../README.md",
            "sheet": lambda name: get_doc(root / "docs" / "datasheets" / name, "docs/datasheets/" + name)}
     sheets_prev = list(prev_inp.get("sheets") or [])  # names (older ledgers: a name -> SHA table; the names are kept)
-    blame = git_blame(root, str(rel / "component.toml")) if first else None
+    blames = {}  # stamp file -> {line: commit}: a stamp is pinned to the row as it was when its entry was added
+
+    def blame_of(f):
+        if f not in blames:
+            blames[f] = git_blame(root, str(f.relative_to(root))) if f.is_relative_to(root) else None
+        return blames[f]
 
     rows, src, jobs, changed, pending, done = {}, {}, [], [], [], {}
     rerender = {}  # img -> ledger SHA of a re-render with an unchanged render key (compared after rendering)
@@ -1258,8 +1266,9 @@ def review_component(root, comp, dpi, poppler):
                 return h, src[key], False
             if key in over:  # an override has no git-blame baseline here: its stamp is pinned as the baseline
                 return h, src[key], True
-            line = next((n for n in range(sp[0], sp[1] + 1) if text.split("\n")[n - 1].lstrip().startswith("verified")), None)
-            c = blame.get(line) if blame and line else None
+            where = STAMPS.entry_of(comp, key, t.get("verified", ""))
+            b = blame_of(where[0]) if where else None
+            c = b.get(where[1]) if b else None
             if not c or set(c) == {"0"}:
                 return h, src[key], True
             hc, snip = table_at(root, c, str(rel / "component.toml"), key)
@@ -1365,7 +1374,8 @@ def review_component(root, comp, dpi, poppler):
         einp.update(pages=main.count, text_layer=main.text_layer)
     inputs["sheets"] = sorted(set(sheets_prev) | {d.name for d in docs.values() if not d.missing})  # names only: no PDF hash
     if first:
-        inputs["backfill"] = "git blame" if blame is not None else "no git history: stamps pinned as baseline"
+        inputs["backfill"] = "git blame" if any(b is not None for b in blames.values()) or (
+            not blames and git_blame(root, str(rel / "component.toml")) is not None) else "no git history: stamps pinned as baseline"
     ctx.update(render=render_state)
 
     # files
@@ -1416,7 +1426,7 @@ def review_component(root, comp, dpi, poppler):
         write_if_changed(cache / name, body)
     for name, body in files.items():
         if write_if_changed(rdir / name, body):
-            changed.append(str(rel / "review" / name))
+            changed.append(str(rrel / name))
     matched = sum(1 for img, old in rerender.items() if done.get(img) == old)
     mode = ("ledger-only" if all(d.missing for d in docs.values()) else
             "partial" if missing_any else "evidence")
@@ -1433,15 +1443,16 @@ def component_dirs(root):
 
 
 def default_scope(root):
-    rc, out, _ = run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "components"])
+    rc, out, _ = run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "components", "review"])
     if rc != 0:
         raise InputError("git status failed; give component dirs or --all")
     dirs = set()
     for line in out.splitlines():
         parts = line[3:].split(" -> ")[-1].strip().strip('"').split("/")
-        if len(parts) >= 4 and parts[0] == "components" and parts[3] != "review":
-            dirs.add(Path(root, *parts[:3]))
-    dirs |= {d for d in component_dirs(root) if not (d / "review").is_dir()}
+        if len(parts) >= 4 and (parts[0], parts[3]) not in (("components", "review"), ("review", "review.toml")) \
+                and parts[0] in ("components", "review"):
+            dirs.add(Path(root, "components", *parts[1:3]))  # a part, or its stamp files (review/<Mfr>/<Value>/)
+    dirs |= {d for d in component_dirs(root) if not (STAMPS.review_dir(d) / STAMPS.LEDGER).is_file()}
     return sorted(d for d in dirs if (d / "component.toml").is_file())
 
 

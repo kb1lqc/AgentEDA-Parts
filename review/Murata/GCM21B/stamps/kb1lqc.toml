@@ -1,0 +1,65 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."beam_load"]
+hash = "59a9d98cce00"
+date = "2026-11-24"
+
+[stamp."dim_e"]
+hash = "eb83299e8bf2"
+date = "2026-11-24"
+
+[stamp."dim_g"]
+hash = "e7ac2353d798"
+date = "2026-11-24"
+
+[stamp."land_a_015"]
+hash = "d4d4907b47ff"
+date = "2026-11-24"
+
+[stamp."land_a_020"]
+hash = "f3d3da21158e"
+date = "2026-11-24"
+
+[stamp."land_b_015"]
+hash = "03e8686581a9"
+date = "2026-11-24"
+
+[stamp."land_b_020"]
+hash = "490547472ecf"
+date = "2026-11-24"
+
+[stamp."land_c_015"]
+hash = "d24a2c5f4c06"
+date = "2026-11-24"
+
+[stamp."land_c_020"]
+hash = "5322360500e1"
+date = "2026-11-24"
+
+[stamp."length"]
+hash = "6d2f442ee681"
+date = "2026-11-24"
+
+[stamp."op_temp_c0g"]
+hash = "3b4cdf48518c"
+date = "2026-11-24"
+
+[stamp."op_temp_x7r"]
+hash = "a0bf08233c30"
+date = "2026-11-24"
+
+[stamp."pinout"]
+hash = "b78130ca19ed"
+date = "2026-11-24"
+
+[stamp."solderability"]
+hash = "cee56f181ac4"
+date = "2026-11-24"
+
+[stamp."thickness_t"]
+hash = "5385e890d6e5"
+date = "2026-11-24"
+
+[stamp."width"]
+hash = "625eb5e9829c"
+date = "2026-11-24"

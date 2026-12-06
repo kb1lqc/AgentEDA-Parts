@@ -192,7 +192,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Absolute maximum, referenced to GND"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, VS, CS+, CS- to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row bb80c25725b1"
 note       = "Reference GND from the row title ('to GND'). Pin-pair rows (CS+ to CS-) are a separate row below."
 check_pins = ["VS", "CS+", "CS-"]
 
@@ -208,7 +207,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Absolute maximum, referenced to GND"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, SRC to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d97ed9e284c2"
 note       = "Reference GND from the row title ('to GND')."
 unchecked  = "SRC is the external FET source node; its voltage is set by the external MOSFET and load; owner: module"
 
@@ -224,7 +222,6 @@ max_ref    = "SRC"
 unit       = "V"
 conditions = "Absolute maximum, referenced to SRC"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, PU, PD, BST to SRC"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 9fd02675c735"
 note       = "Reference SRC from the row title ('to SRC'). The DS prints the same -0.3 V to 19 V for each of the three pins."
 unchecked  = "PU, PD and BST are driven by the part (gate driver and charge pump); owner: module"
 
@@ -240,7 +237,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Absolute maximum, referenced to GND"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, ISCP, TMR, SCP_TEST to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a105d1204995"
 note       = "Reference GND from the row title ('to GND'). SCP_TEST is checked; ISCP and TMR are not (below)."
 check_pins = ["SCP_TEST"]
 unchecked  = "ISCP and TMR voltages are set by the internal sources and the external RISCP / CTMR components (an external ISCP bias, if used, must stay <= 3 V: rec_iscp_bias); owner: module"
@@ -257,7 +253,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "V(VS) > 0 V"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) > 0 V"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 4cda5660f884"
 note       = "Reference GND from the row title (the DS prints the range to GND only for VS > 0). The second row below is the VS <= 0 V case. The DS has no rec-op row for OV (EN/UVLO, INP, CS_SEL have 0-65 V, rec_en_inp_cs_sel); OV usually shares their divider, so 65 V is the practical module bound."
 check_pins = ["EN/UVLO", "OV", "INP", "CS_SEL"]
 
@@ -273,7 +268,6 @@ max_ref    = "VS"
 unit       = "V"
 conditions = "V(VS) <= 0 V"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, EN/UVLO, OV, INP, CS_SEL, V(VS) <= 0 V (V(VS) to (70 + V(VS)))"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 24eb3f4c3988"
 note       = "Printed as V(VS) (MIN) and (70 + V(VS)) (MAX): min = 0 V and max = 70 V, both relative to VS (min_ref/max_ref = VS). Rail-relative row (Defaults table)."
 unchecked  = "Reverse-polarity condition (V(VS) <= 0 V) is not the normal operating point; the module must keep the input pins within V(VS)..V(VS)+70 V; owner: module"
 
@@ -289,7 +283,6 @@ max_ref    = "CS-"
 unit       = "V"
 conditions = "Absolute maximum, pin pair"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, CS+ to CS-"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row dc7bff64c9dc"
 note       = "Pin-pair row: the second pin (CS-) is the reference (Defaults table). Checked on the CS+ net. Zener checks each net range independently: declare CS+ and CS- with a correlated (tight) tolerance, or the real mV drop shows as a large worst-case difference (open item)."
 check_pins = ["CS+"]
 
@@ -305,7 +298,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Absolute maximum, referenced to GND"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Input Pins, FLT, FLT_GD to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 500ea2de8025"
 note       = "Reference GND from the row title. Open drain: the high level is set by the circuit's pull-up rail, so both pins are checked."
 check_pins = ["FLT", "FLT_GD"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)
 
@@ -318,7 +310,6 @@ max        = 10
 unit       = "mA"
 conditions = ""
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(FLT)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a130a04b9198"
 note       = "Printed MAX only (no MIN column value). A sink-current rating, not a voltage."
 unchecked  = "Current rating, not a voltage check; module must keep V(pull-up) / R(pull-up) < 10 mA; owner: module"
 
@@ -332,7 +323,6 @@ max        = 100
 unit       = "mA"
 conditions = "1 ms"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Sink current, I(CS+), I(CS-), 1 msec"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 33bc6ad85fe2"
 note       = "Printed MIN -100 and MAX 100 mA. Stored numerically (min <= max). Current rating, not a voltage."
 unchecked  = "Current rating over 1 ms, not a voltage check; owner: module"
 
@@ -348,7 +338,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Absolute maximum, referenced to GND"
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Output Pins, PU, PD, G2, BST to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row fe1ff0a636e5"
 note       = "The DS prints G2 in this row; G2 is not in the DGX pin table (Table 4-1). Stored as printed; G2 is not a pin of this package."
 unchecked  = "PU, PD and BST are driven by the part (see abs_gate_bst_src); owner: module"
 
@@ -362,7 +351,6 @@ max        = 150
 unit       = "degC"
 conditions = ""
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Operating junction temperature, Tj"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row af8d2f84af06"
 note       = "Junction temperature, not ambient. TJ = TA + P x RthJA (RthJA DS p.6, 92.3 degC/W). The module must check the dissipation."
 unchecked  = "TJ rating; needs dissipation; owner: module"
 
@@ -376,7 +364,6 @@ max        = 150
 unit       = "degC"
 conditions = ""
 cite       = "DS p.5, 5.1 Absolute Maximum Ratings, Storage temperature, Tstg"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 83b1804835be"
 unchecked  = "Storage temperature; owner: assembly"
 
 # ESD ratings: DS p.5, 5.2 ESD Ratings. Printed as +/- values (min = -X, max = X).
@@ -391,7 +378,6 @@ max        = 2000
 unit       = "V"
 conditions = "HBM per AEC Q100-002"
 cite       = "DS p.5, 5.2 ESD Ratings, Human body model (HBM), per AEC Q100-002"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 2b58c0662630"
 note       = "Printed +/-2000 V; min = -2000, max = 2000 (Defaults table, +/- limit)."
 unchecked  = "ESD rating; owner: assembly"
 
@@ -405,7 +391,6 @@ max        = 750
 unit       = "V"
 conditions = "CDM per AEC Q100-011, corner pins EN/UVLO, VS, SCP_TEST"
 cite       = "DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Corner pins (EN/UVLO, VS, SCP_TEST)"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 1050eb3e3806"
 note       = "Printed +/-750 V; min = -750, max = 750."
 unchecked  = "ESD rating; owner: assembly"
 
@@ -419,7 +404,6 @@ max        = 500
 unit       = "V"
 conditions = "CDM per AEC Q100-011, other pins"
 cite       = "DS p.5, 5.2 ESD Ratings, Charged device model (CDM), Other pins"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 7165fd719ac2"
 note       = "Printed +/-500 V; min = -500, max = 500."
 unchecked  = "ESD rating; owner: assembly"
 
@@ -440,7 +424,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Recommended operating, to GND"
 cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, VS to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row adfafd30424d"
 note       = "Same span as the electrical row vs_op (DS p.6, 5.5 Supply voltage, VS 3.5 to 95 V). Checked here once."
 check_pins = ["VS"]
 
@@ -454,7 +437,6 @@ min_ref    = "GND"
 unit       = "V"
 conditions = "Minimum voltage on the VS pin for short circuit protection"
 cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, Minimum voltage on VS pin for Short Circuit Protection"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 3126844efdd7"
 note       = "Printed MIN only. Reference GND assumed as for the VS row (the DS gives none here). Scope partial (waivable): applies only with short-circuit protection in use; below 4 V the part still operates per rec_vs (3.5 V). A module that disables SCP (CS+, CS-, VS tied; ISCP and TMR to GND, DS p.4 Table 4-1) waives it with waive_rec_vs_scp_min."
 check_pins = ["VS"]
 
@@ -482,7 +464,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Recommended operating, to GND"
 cite       = "DS p.5, 5.3 Recommended Operating Conditions, Input Pins, EN/UVLO, INP, CS_SEL to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 848b1e834c66"
 note       = "Reference GND from the row title."
 check_pins = ["EN/UVLO", "INP", "CS_SEL"]
 
@@ -498,7 +479,6 @@ max_ref    = "GND"
 unit       = "V"
 conditions = "Recommended operating, to GND"
 cite       = "DS p.5, 5.3 Recommended Operating Conditions, Output Pins, FLT to GND"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d8ec42ad7f9a"
 note       = "Open-drain output of the part; the pull-up rail is set by the module."
 check_pins = ["FLT"]  # open drain: the circuit's pull-up rail sets the high level (DS p.3 Table 4-1)
 
@@ -523,7 +503,6 @@ min        = 0.1
 unit       = "uF"
 conditions = "External capacitor, BST to SRC"
 cite       = "DS p.5, 5.3 Recommended Operating Conditions, External Capacitor, BST to SRC"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MIN 0.1 uF only. Charge-pump capacitor (see also DS p.17-18 for the sizing equations)."
 unchecked  = "Capacitance requirement, not a voltage check; owner: module"
 
@@ -549,7 +528,6 @@ max        = 125
 unit       = "degC"
 conditions = "Device temperature grade 1, ambient operating temperature range"
 cite       = "DS p.1, Features, AEC-Q100 bullet 'Device temperature grade 1: -40 degC to +125 degC ambient operating temperature range'"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "From a Features bullet, not a table row. The only ambient range printed; the grade is AEC-Q100 grade 1. Checked through the ambient config."
 check_ambient = true
 
@@ -566,7 +544,6 @@ typ        = 92.3
 unit       = "degC/W"
 conditions = "DGX, 19 pins"
 cite       = "DS p.6, 5.4 Thermal Information, RthJA, DGX 19 PINS"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Single printed value; typ only (not a bound). JEDEC board condition not printed in this table."
 
 [param.rth_jc_top]
@@ -578,7 +555,6 @@ typ        = 28.6
 unit       = "degC/W"
 conditions = "DGX, 19 pins"
 cite       = "DS p.6, 5.4 Thermal Information, RthJC(top), DGX 19 PINS"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 68f5bfc836c6"
 note       = "Single printed value; typ only."
 
 [param.rth_jb]
@@ -667,7 +643,6 @@ max        = 56
 unit       = "uA"
 conditions = "V(EN/UVLO) = 2 V, TJ = -40 to +150 degC"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(GND), V(EN/UVLO) = 2 V"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed TYP 46, MAX 56 uA; no MIN. Quiescent current cannot be negative: the printed max is the worst case."
 
 [param.i_gnd_m40_85]
@@ -691,7 +666,6 @@ max        = 4.3
 unit       = "uA"
 conditions = "V(EN/UVLO) = 0 V, V(SRC) = 0 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Supply Voltage, I(SHDN), V(EN/UVLO) = 0 V, V(SRC) = 0 V"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed TYP 1, MAX 4.3 uA; no MIN."
 
 [param.i_rev]
@@ -719,7 +693,6 @@ max        = 1.29
 unit       = "V"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOR)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row ff24a9526c34"
 
 [param.v_uvlof]
 name       = "UVLO threshold voltage, falling (EN/UVLO)"
@@ -732,7 +705,6 @@ max        = 1.19
 unit       = "V"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, UVLO, V(UVLOF)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_enr]
 name       = "Enable threshold voltage, rising"
@@ -766,7 +738,6 @@ max        = 490
 unit       = "nA"
 conditions = "V(EN/UVLO) = 70 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, I(EN/UVLO), V(EN/UVLO) = 70 V"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed TYP 174, MAX 490 nA; no MIN."
 
 [param.v_scp_test_h]
@@ -778,7 +749,6 @@ max        = 2
 unit       = "V"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Enable, V(SCP_TEST_H)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MAX only."
 
 [param.v_scp_test_l]
@@ -817,7 +787,6 @@ max        = 1.28
 unit       = "V"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVR)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row a6f71f4ee0da"
 note       = "The design example text (DS p.24) uses V(OVR) = 1.225 V; that value is not in this row (see the decision log)."
 
 [param.v_ovf]
@@ -831,7 +800,6 @@ max        = 1.19
 unit       = "V"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, V(OVF)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.i_ov]
 name       = "OV input leakage current"
@@ -843,7 +811,6 @@ max        = 205
 unit       = "nA"
 conditions = ""
 cite       = "DS p.6, 5.5 Electrical Characteristics, Overvoltage Protection, I(OV)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed TYP 86, MAX 205 nA; no MIN."
 
 # Charge pump (BST-SRC)
@@ -859,7 +826,6 @@ max        = 555
 unit       = "uA"
 conditions = "V(BST-SRC) = 10 V, V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, I(BST)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row d487d326072b"
 note       = "Used by the bootstrap delay equation (DS p.14 eq. 1; DS p.14 text quotes 345 uA)."
 
 [param.v_bst_uvlor]
@@ -873,7 +839,6 @@ max        = 10.81
 unit       = "V"
 conditions = "V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST_UVLOR)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row 8c3d5234eb79"
 note       = "DS p.14 text: 'V(BST_UVLOR) = 10.81 V (max)' is used in eq. 1."
 
 [param.v_bst_uvlof]
@@ -899,7 +864,6 @@ max        = 12.46
 unit       = "V"
 conditions = "V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC_ON)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_bst_src_off]
 name       = "Charge pump turn OFF voltage"
@@ -912,7 +876,6 @@ max        = 13.86
 unit       = "V"
 conditions = "V(EN/UVLO) = 2 V"
 cite       = "DS p.6, 5.5 Electrical Characteristics, Charge Pump, V(BST-SRC_OFF)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_bst_src_3v5]
 name       = "Charge pump voltage at VS = 3.5 V"
@@ -962,7 +925,6 @@ max        = 8.48
 unit       = "V"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Gate Driver Outputs, V(G_GOOD)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 # Short circuit protection (ISCP)
 
@@ -977,7 +939,6 @@ max        = 12.51
 unit       = "uA"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, I(ISCP)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "The ISCP bias current row. The equations use the printed 2 uA constant (DS p.17 eq. 5); see the decision log."
 
 [param.v_scp_r140k5]
@@ -991,7 +952,6 @@ max        = 318
 unit       = "mV"
 conditions = "R(ISCP) = 140.5 kohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 140.5 kohm"
-verified   = "human:kb1lqc 2026-11-26 page-image ds_review f4566ecc335e row 9b710edc2ec1"
 
 [param.v_scp_r28k]
 name       = "SCP threshold, R(ISCP) = 28 kohm"
@@ -1004,7 +964,6 @@ max        = 91.6
 unit       = "mV"
 conditions = "R(ISCP) = 28 kohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 28 kohm"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_scp_r10k5]
 name       = "SCP threshold, R(ISCP) = 10.5 kohm"
@@ -1017,7 +976,6 @@ max        = 48.9
 unit       = "mV"
 conditions = "R(ISCP) = 10.5 kohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 10.5 kohm"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_scp_r500]
 name       = "SCP threshold, R(ISCP) = 500 ohm"
@@ -1030,7 +988,6 @@ max        = 25.2
 unit       = "mV"
 conditions = "R(ISCP) = 500 ohm"
 cite       = "DS p.7, 5.5 Electrical Characteristics, Short Circuit Protection, V(SCP), R(ISCP) = 500 ohm"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.v_scp_r_open]
 name       = "SCP threshold, R(ISCP) open"
@@ -1105,7 +1062,6 @@ max        = 106
 unit       = "uA"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), I(TMR_SRC_CB)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row b15c098c04bd"
 note       = "DS p.19 eq. 8 and DS p.25 design eq. 11 use I(TMR_SRC_CB). Typ 87 uA is the value eq. 11 prints (see the decision log)."
 
 [param.i_tmr_src_flt]
@@ -1143,7 +1099,6 @@ max        = 1.26
 unit       = "V"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Delay Timer (TMR), V(TMR_SC)"
-verified   = "human:kb1lqc 2026-11-24 page-image ds_review f4566ecc335e row c41b4ec8cdca"
 
 [param.v_tmr_low]
 name       = "TMR input low level"
@@ -1181,7 +1136,6 @@ max        = 107
 unit       = "ohm"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, FLT, FLT_GD Pull-down resistance, R(FLT), R(FLT_GD)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.i_flt_leak]
 name       = "FLT, FLT_GD input leakage current"
@@ -1203,7 +1157,6 @@ max        = 2
 unit       = "V"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_H)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MAX only."
 
 [param.v_inp_l]
@@ -1215,7 +1168,6 @@ min        = 0.8
 unit       = "V"
 conditions = ""
 cite       = "DS p.7, 5.5 Electrical Characteristics, Input Control, V(INP_L)"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MIN only."
 
 [param.i_inp]
@@ -1279,7 +1231,6 @@ max        = 1.68
 unit       = "us"
 conditions = "INP rising to PU rising, CL = 47 nF"
 cite       = "DS p.7, 5.6 Switching Characteristics, tPU(INP_H), CL = 47 nF"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MIN 0.32, MAX 1.68 us; no TYP."
 
 [param.t_pd_inp_l]
@@ -1305,7 +1256,6 @@ max        = 6.52
 unit       = "us"
 conditions = "EN falling to PD falling, CL = 47 nF"
 cite       = "DS p.7, 5.6 Switching Characteristics, tPD(EN_OFF), CL = 47 nF"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 
 [param.t_pd_uvlo_off]
 name       = "UVLO turn-OFF propagation delay (to PD and FLT)"
@@ -1340,7 +1290,6 @@ max        = 4
 unit       = "us"
 conditions = "V(CS+ - CS-) rising to V(SCP) to PD falling, CL = 47 nF, C(TMR) = open"
 cite       = "DS p.7, 5.6 Switching Characteristics, tSC, C(TMR) = Open"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed MAX only."
 
 [param.t_sc_pus]
@@ -1386,7 +1335,6 @@ typ        = 120
 unit       = "us"
 conditions = "V(PD-SRC) rising, V(BST_UVLOR), to FLT_GD falling"
 cite       = "DS p.8, 5.6 Switching Characteristics (continued), tPD(FLT_GD) assertion, V(PD-SRC) rising"
-verified   = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
 note       = "Printed TYP 120 us only. Assertion row."
 
 [param.t_pd_flt_gd_off]
@@ -1414,6 +1362,3 @@ unit       = "uA"
 conditions = "Stated in the text of the CTMR equation section"
 cite       = "DS p.18, 7.3.3.1 Short-Circuit Protection With Auto-Retry, 'ITMR is internal pull-up current of 80 uA' (text under eq. 6)"
 note       = "Typ-only value from the text, not an Electrical Characteristics row; the table gives I(TMR_SRC_CB) 87 uA typ (DS p.7). Eq. 6 uses 80 uA as printed; design eq. 11 uses 87 uA. Conflict is recorded in the decision log. Stored as typ (never a bound). The DS states no temperature for it (scope na). Not used by INPUTS."
-
-[pinout]
-verified = "human:kb1lqc 2026-11-26 page-image pinout f4566ecc335e pins 285bf2bbd55a"
