@@ -1,8 +1,15 @@
 name: release
-# Manual release from main. It runs the full gate, asks `pcb publish --check` which component tags the current main
-# needs, and creates exactly those (annotated, name and message as printed), plus an optional library tag vX.Y.Z.
-# Dry run by default: the plan appears in the run summary and nothing is pushed.
+# Component tags on main (AgentEDA docs/workspace.md rule 11). It runs the full gate, asks `pcb publish --check` which
+# component tags the current main needs, and creates exactly those (annotated, name and message as printed).
+# - push to main that changes components/**: tags pushed (a person's merge). Stamp-only merges change no package and
+#   create no tag (review state is outside the packages).
+# - workflow_dispatch: automerge.yml starts it after CI merges a part PR (a merge by the workflow token starts no push
+#   workflow), with dry_run false. By hand it is a dry run by default; give `version` for a library tag vX.Y.Z
+#   (mentor only).
 on:
+  push:
+    branches: [main]
+    paths: ["components/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -45,7 +52,7 @@ jobs:
       - name: Tag
         env:
           VERSION: ${{ inputs.version }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          DRY_RUN: ${{ github.event_name == 'push' && 'false' || inputs.dry_run }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"

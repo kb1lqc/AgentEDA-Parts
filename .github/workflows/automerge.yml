@@ -3,7 +3,8 @@ name: automerge
 # passes on a PR, or an approving review arrives, it runs main's tools/automerge.py (never the PR's) on the PR head:
 # stamp-only and part PRs merge; a part PR that lapses a current human stamp gets the <!-- lapsed-stamps --> comment
 # and merges only after one approval from someone other than the author; everything else waits for a person.
-# Same-repo, non-draft, open PRs only; an open "changes requested" review blocks it; the merge is pinned to the head SHA
+# After a merge it starts verify (and, for a part PR, release) on main by workflow_dispatch, the one event a
+# workflow-token action may start; no App or PAT secret is needed. Same-repo, non-draft, open PRs only; an open "changes requested" review blocks it; the merge is pinned to the head SHA
 # that passed.
 on:
   workflow_run:
@@ -13,6 +14,7 @@ permissions:
   contents: write
   pull-requests: write
   checks: read
+  actions: write  # starts verify and release on main after a merge (a token merge starts no push workflow)
 concurrency:
   group: automerge-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
@@ -76,4 +78,8 @@ jobs:
             echo "PR #$pr: changes requested by $blocked; a person merges"
           elif [ "$(jq -r .merge "$RUNNER_TEMP/verdict.json")" = true ]; then
             gh pr merge "$pr" --repo "$REPO" --merge --match-head-commit "$SHA"
+            gh workflow run verify.yml --repo "$REPO" --ref main
+            if [ "$(jq -r .class "$RUNNER_TEMP/verdict.json")" = part ]; then
+              gh workflow run release.yml --repo "$REPO" --ref main -f dry_run=false
+            fi
           fi
