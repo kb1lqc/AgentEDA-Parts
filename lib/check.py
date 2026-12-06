@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 
 from . import capacitor, catalog, equations, kicad, land, rules, series
-from . import review_status
+from . import review_status, stamps
 from .component import (EVIDENCE, ROOT, _read_toml, _repo_root, ledger_state_of, load_calc, merge_variant, override_rows, pinout_hash, row_hash,
                         run_example, variants_of)
 from .units import to_si
@@ -522,13 +522,10 @@ REVIEW_FILES = ("review.toml", catalog.EXPORT_RECORD)  # the only committed file
 EXPORT_STAMP = capacitor.parse_group_stamp  # one parser for the machine and the legacy human `verified` line
 
 
-def stray_review_files(folder):
-    """ERROR per file under review/ that is not a committed review record (docs/spec/review.md)."""
-    folder = Path(folder)
-    return [("ERROR", f"review/{p.relative_to(folder / 'review')}: only review/review.toml and review/export_check.toml are "
-                     f"committed (page images and generated pages live in the git-ignored .review-cache/); delete it")
-            for p in sorted((folder / "review").rglob("*")) if p.is_file() and p.name not in REVIEW_FILES
-            and not p.name.startswith(".")]
+def stray_review_files(folder, known=None):
+    """The review dir's own findings (lib.stamps.problems): stray files, malformed stamp files, a pre-T1 review/ left in
+    the package (docs/spec/review.md "Stamp files"). known: stampable keys (stamps of other keys are a WARN)."""
+    return stamps.problems(folder, known)
 
 
 def check_export_record(folder):
@@ -538,7 +535,7 @@ def check_export_record(folder):
     again on the cited export (docs/datasheets/, docs/vendor/, then the committed docs/exports/ subset; a missing export
     is an error), and the export rows hash and every group hash must match the record."""
     folder = Path(folder)
-    f = folder / "review" / catalog.EXPORT_RECORD
+    f = stamps.review_dir(folder) / catalog.EXPORT_RECORD
     if not f.exists():
         return []
     rerun = f"rerun python3 -m lib.catalog export-check <export> {folder}"
@@ -618,7 +615,7 @@ def check_ledger(folder):
     docs/datasheets/): a missing or differing cache image (.review-cache/<Mfr>/<Value>/) is a WARN, not an error: the cache
     is a local convenience and decides no stamp."""
     folder = Path(folder)
-    f = folder / "review" / "review.toml"
+    f = stamps.review_dir(folder) / stamps.LEDGER
     if not f.exists():
         return stray_review_files(folder)
     rerun = f"rerun python3 tools/ds_review.py {folder}"
@@ -627,10 +624,14 @@ def check_ledger(folder):
             ledger = tomllib.load(fh)
         with open(folder / "component.toml", "rb") as fh:
             comp = tomllib.load(fh)
+        stamps.apply(folder, comp)  # each row's `verified` from the stamp files
         params = comp.get("param", {})
     except (OSError, tomllib.TOMLDecodeError) as e:
         return [("ERROR", f"review/review.toml or component.toml is not valid TOML ({e}): {rerun}")]
-    out = stray_review_files(folder)
+    known = set(params) | ({"pinout"} if comp.get("pin") else set())
+    if (folder / "variants.toml").is_file():
+        known |= set(override_rows(folder, params))
+    out = stray_review_files(folder, known)
     rows, inp = ledger.get("row", {}), ledger.get("inputs", {})
     main = Path(inp.get("datasheet_file", "")).name
     # a variants.toml override: a row that matters is a full row (hash of base row + override fields, stamp = its own
@@ -733,7 +734,7 @@ def review_mode_line():
 
 def ledger_notes(folder):
     """Non-failing REVIEW notes for rows whose review state is STALE or PDF_CHANGED."""
-    f = Path(folder) / "review" / "review.toml"
+    f = stamps.review_dir(folder) / stamps.LEDGER
     try:
         rows = _ledger_rows(f)
     except (OSError, tomllib.TOMLDecodeError):
@@ -747,7 +748,7 @@ def sheet_names(folder, root):
     PDFs in root/docs/datasheets/ when that directory exists locally."""
     names = set()
     try:
-        with open(Path(folder) / "review" / "review.toml", "rb") as f:
+        with open(stamps.review_dir(folder) / stamps.LEDGER, "rb") as f:
             names |= set((tomllib.load(f).get("inputs") or {}).get("sheets") or {})
     except (OSError, tomllib.TOMLDecodeError):
         pass

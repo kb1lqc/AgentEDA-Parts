@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ds_index as D  # noqa: E402
 from lib.review_status import matters  # noqa: E402
+from lib import stamps as STAMPS  # noqa: E402  (review state outside the package: docs/spec/review.md "Stamp files")
 import table_xcheck as T  # noqa: E402
 from lib.component import LEDGER_STATES as STATES, ledger_state_of, override_rows, pinout_hash  # noqa: E402  (one state rule, shared with lib.check)
 
@@ -1154,6 +1155,7 @@ def review_component(root, comp, dpi, poppler):
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         raise InputError("%s/component.toml: unreadable TOML (%s); run python3 -m lib.check" % (rel, e))
+    STAMPS.apply(comp, data)  # each row's `verified` from review/<Mfr>/<Value>/stamps/ (the TOML carries none)
     part, params = data.get("part", {}), data.get("param", {})
     spans = param_spans(text)
     missing_span = [k for k in params if k not in spans]
@@ -1181,14 +1183,15 @@ def review_component(root, comp, dpi, poppler):
                 params = {**params, rk: own}
             else:
                 reference[rk] = "variants.toml override of a row that does not matter: not a stamp"
-    rdir = comp / "review"
+    rdir = STAMPS.review_dir(comp)
+    rrel = rdir.relative_to(root) if rdir.is_relative_to(root) else rdir
     cache = root / CACHE / comp.relative_to(root / "components")  # git-ignored: images and params/<key>.md
     prev, prev_rows, prev_inp = {}, {}, {}
     if (rdir / "review.toml").is_file():
         try:
             prev = tomllib.loads((rdir / "review.toml").read_text())
         except tomllib.TOMLDecodeError as e:
-            raise InputError("%s/review/review.toml: unreadable (%s); delete it to rebuild the ledger" % (rel, e))
+            raise InputError("%s/review.toml: unreadable (%s); delete it to rebuild the ledger" % (rrel, e))
         prev_rows, prev_inp = prev.get("row", {}), prev.get("inputs", {})
     first = not prev
     try:  # the local evidence record (git-ignored): what the PDF and the render decided on the last run with them
@@ -1416,7 +1419,7 @@ def review_component(root, comp, dpi, poppler):
         write_if_changed(cache / name, body)
     for name, body in files.items():
         if write_if_changed(rdir / name, body):
-            changed.append(str(rel / "review" / name))
+            changed.append(str(rrel / name))
     matched = sum(1 for img, old in rerender.items() if done.get(img) == old)
     mode = ("ledger-only" if all(d.missing for d in docs.values()) else
             "partial" if missing_any else "evidence")
@@ -1433,15 +1436,16 @@ def component_dirs(root):
 
 
 def default_scope(root):
-    rc, out, _ = run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "components"])
+    rc, out, _ = run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "components", "review"])
     if rc != 0:
         raise InputError("git status failed; give component dirs or --all")
     dirs = set()
     for line in out.splitlines():
         parts = line[3:].split(" -> ")[-1].strip().strip('"').split("/")
-        if len(parts) >= 4 and parts[0] == "components" and parts[3] != "review":
-            dirs.add(Path(root, *parts[:3]))
-    dirs |= {d for d in component_dirs(root) if not (d / "review").is_dir()}
+        if len(parts) >= 4 and (parts[0], parts[3]) not in (("components", "review"), ("review", "review.toml")) \
+                and parts[0] in ("components", "review"):
+            dirs.add(Path(root, "components", *parts[1:3]))  # a part, or its stamp files (review/<Mfr>/<Value>/)
+    dirs |= {d for d in component_dirs(root) if not (STAMPS.review_dir(d) / STAMPS.LEDGER).is_file()}
     return sorted(d for d in dirs if (d / "component.toml").is_file())
 
 

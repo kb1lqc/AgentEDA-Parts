@@ -217,7 +217,7 @@ def build_model(root, used_by_dir):
         rev = RS.review(d, root)
         status = rev["status"]
         line, released = RS.summary(d.name, rev)
-        ledger = evidence_merge(read_toml(d / "review" / "review.toml"), cache_dir(root, d))
+        ledger = evidence_merge(read_toml(stamps.review_dir(d) / stamps.LEDGER), cache_dir(root, d))
         comp = read_toml(d / "component.toml")
         params, done = comp.get("param", {}), RS.checked_rows(d)
         items = []
@@ -295,7 +295,7 @@ def build_groups(root, dirs):
         res = CAT.export_check(d, export)
         with open(export, newline="", encoding="utf-8-sig") as f:
             expected, _, _ = CAT.build_rows(list(csv.DictReader(f)), d.name[3:], set(part.get("tc_param", {})), export.name)
-        record = read_toml(d / "review" / CAT.EXPORT_RECORD)
+        record = read_toml(stamps.review_dir(d) / CAT.EXPORT_RECORD)
         current = record.get("catalog", {}).get("sha256") == res["catalog_sha256"]
         for diel, g in res["groups"].items():
             prior = record.get("group", {}).get(diel, {})

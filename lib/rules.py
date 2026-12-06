@@ -170,12 +170,16 @@ def _verified_ok(text):
 
 
 def verified_findings(data, variants=None):
-    """`verified` is "<who> <YYYY-MM-DD> <method>" (docs/spec/extract.md, Fields)."""
+    """No `verified` in component.toml or variants.toml: stamps live outside the package, in review/<Mfr>/<Value>/
+    (docs/spec/review.md "Stamp files"). data and variants: the TOML as parsed, before lib.stamps lays stamps in."""
     items = [(f"param {k}", t) for k, t in data.get("param", {}).items()]
+    if isinstance(data.get("pinout"), dict):
+        items.append(("pinout", data["pinout"]))
     for v, table in (variants or {}).items():
         items += [(f"variant {v} param {k}", t) for k, t in table.get("param", {}).items()]
-    return [Finding("verified-format", "", loc, f"verified '{t['verified']}' is not '<who> <YYYY-MM-DD> <method>'")
-            for loc, t in items if "verified" in t and not _verified_ok(t["verified"])]
+    return [Finding("verified-in-toml", "", loc, "a `verified` line in the package: stamps live in "
+                    "review/<Mfr>/<Value>/ (python3 tools/migrate_stamps.py moves them)")
+            for loc, t in items if isinstance(t, dict) and "verified" in t]
 
 
 def cite_sheets(data, variants=None):
