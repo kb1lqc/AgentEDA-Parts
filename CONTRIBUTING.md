@@ -29,7 +29,7 @@ Underneath: [docs/reference.md](docs/reference.md).
 | rows that matter | Rows a person must tick: absolute maximums, package dimension and land rows (not assembly-test, mass or weight rows), junction-to-case and maximum junction temperature, every value a calculation uses (including a catalog series' temperature-coefficient rows), and the pinout. Rule: `docs/spec/review-view.md`. |
 | derived | A value a script proves on every verify (catalog rows against the manufacturer export). Needs no tick. |
 | used value not covered | A value the library uses that the review record does not cover yet (a catalog or variant key). It is not counted in k or n. |
-| stamp (verified line) | The `verified = "human:<login> ..."` line a person writes after ticking a row against the page image. |
+| stamp | A person's entry in `review/<Mfr>/<Value>/stamps/<login>.toml` (row hash and date), written after ticking a row against the page image; read as `human:<login> <date> row <hash12>`. Never in the part's own folder. |
 | checked, needs check, reference | Row states on the review page. |
 | scope `25C`, `partial`, `full`, `na` | Temperature scope: 25 °C only; part of the grade's range; the full range; `na` = not temperature-scoped (abs max, mechanical, or a single stated temperature). |
 | `check_pins`, `check_ambient` | Which pins, or the board ambient, the generated Zener wrapper checks against the row. |

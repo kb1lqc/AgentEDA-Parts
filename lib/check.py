@@ -524,7 +524,7 @@ EXPORT_STAMP = capacitor.parse_group_stamp  # one parser for the machine and the
 
 def stray_review_files(folder, known=None):
     """The review dir's own findings (lib.stamps.problems): stray files, malformed stamp files, a pre-T1 review/ left in
-    the package (docs/spec/review.md "Stamp files"). known: stampable keys (stamps of other keys are a WARN)."""
+    the package (docs/spec/stamps.md). known: stampable keys (stamps of other keys are a WARN)."""
     return stamps.problems(folder, known)
 
 
@@ -666,8 +666,8 @@ def check_ledger(folder):
         out.append(("ERROR", f"review/review.toml has a pinout record but component.toml has no [[pin]]: {rerun}"))
     for key, (_m, own) in over.items():
         if key not in mat and own.get("verified"):
-            out.append(("ERROR", f"{key}: a reference override (the row does not matter) carries a `verified` line; remove it: "
-                                 f"nothing to stamp"))
+            out.append(("ERROR", f"{key}: a reference override (the row does not matter) has a stamp in "
+                                 f"review/<Mfr>/<Value>/; remove it: nothing to stamp"))
     for key in over:
         if key not in mat and (not isinstance(rows.get(key), dict) or rows[key].get("state") != "REFERENCE"):
             out.append(("ERROR", f"review/review.toml row {key}: an override of a row that does not matter must have state "

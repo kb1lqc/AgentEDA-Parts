@@ -1,0 +1,89 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."eas"]
+hash = "8c2fa7dbdca7"
+date = "2026-11-24"
+
+[stamp."id_pcb"]
+hash = "adcb5b0355ec"
+date = "2026-11-24"
+
+[stamp."id_pulse"]
+hash = "7fcf7ce936ed"
+date = "2026-11-24"
+
+[stamp."id_tc100"]
+hash = "7e9b30ed83af"
+date = "2026-11-26"
+
+[stamp."id_tc25"]
+hash = "453031af6861"
+date = "2026-11-26"
+
+[stamp."norm_rds_150c"]
+hash = "02bbe506ec38"
+date = "2026-11-26"
+
+[stamp."pinout"]
+hash = "532281e14093"
+date = "2026-11-26"
+
+[stamp."ptot_pcb"]
+hash = "f65fd8b1da0e"
+date = "2026-11-24"
+
+[stamp."ptot_tc25"]
+hash = "70d80d9017c5"
+date = "2026-11-26"
+
+[stamp."qg"]
+hash = "7de9b511f44a"
+date = "2026-11-24"
+
+[stamp."rds_on_10v"]
+hash = "90269e837d0f"
+date = "2026-11-24"
+
+[stamp."rth_ja"]
+hash = "20c6bc89e073"
+date = "2026-11-24"
+
+[stamp."rth_jc_bottom"]
+hash = "89ad5c647aab"
+date = "2026-11-24"
+
+[stamp."rth_jc_top"]
+hash = "4645c4454185"
+date = "2026-11-26"
+
+[stamp."tj_tstg"]
+hash = "56f704e6f617"
+date = "2026-11-24"
+
+[stamp."vds_rating"]
+hash = "5e489e72c156"
+date = "2026-11-24"
+
+[stamp."vgs"]
+hash = "06510cdcc5b7"
+date = "2026-11-24"
+
+[stamp."zthjc_single_100ms"]
+hash = "1c1c61d29b06"
+date = "2026-11-24"
+
+[stamp."zthjc_single_100us"]
+hash = "2aef98efc7a0"
+date = "2026-11-24"
+
+[stamp."zthjc_single_10ms"]
+hash = "6bcf89c49b6b"
+date = "2026-11-24"
+
+[stamp."zthjc_single_10us"]
+hash = "db2fe19d9d5d"
+date = "2026-11-24"
+
+[stamp."zthjc_single_1ms"]
+hash = "88ead1f243f6"
+date = "2026-11-24"

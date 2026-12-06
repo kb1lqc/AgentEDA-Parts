@@ -181,8 +181,8 @@ Read `docs/spec/extract.md` for the defaults used for every judgement call. The 
 
 Run this in your own terminal, not an agent's, from the repo root, with the PDFs in `docs/datasheets/` and poppler
 installed (see Setup). A person ticks each row; no agent runs this tool. Do the check on a `review/<part>-<login>-<date>`
-branch whose PR contains only stamps (`verified` lines, the part's `review/` and README); fixes to numbers, code or docs
-go in a separate PR.
+branch whose PR contains only stamps (your `review/<Mfr>/<Value>/stamps/<login>.toml`, the ledger and the top-level
+summaries; never a file under `components/`); fixes to numbers, code or docs go in a separate PR.
 
 ```sh
 python3 tools/review.py INA229AIDGS                     # one part (its folder name under components/<Mfr>/)
@@ -212,7 +212,7 @@ Full rules: `docs/spec/review-view.md` and `docs/spec/review.md`.
 
 - **Matches:** tick it.
 - **Wrong:** leave it unticked. Fix the TOML with the correct number and cite, run `tools/verify.py --regen`, and
-  commit `review/review.toml` too. Never stamp a wrong row.
+  commit `review/<Mfr>/<Value>/review.toml` too. Never stamp a wrong row.
 - **Unclear:** leave it unticked and open an issue. `.review-cache/<Mfr>/<Value>/github-issue.md` has the text.
 
 ### What to compare

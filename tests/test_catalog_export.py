@@ -176,7 +176,7 @@ class RecordTests(unittest.TestCase):
         self.export = self.tmp / "docs" / "exports" / "export.csv"  # the committed subset: the only export CI has
         write_export(self.export, EXPORT_ROWS)
         write_catalog(self.folder / "catalog.csv", CATALOG)
-        self.record =self.folder / "review" / "export_check.toml"
+        self.record = self.tmp / "review" / "Murata" / "GCM21B" / "export_check.toml"  # outside the package
         env = mock.patch.dict(os.environ)  # stamping is refused under CLAUDECODE: clear it for these tests only
         env.start()
         self.addCleanup(env.stop)
@@ -365,7 +365,7 @@ class RecordTests(unittest.TestCase):
 
     def test_stray_review_file_is_flagged_but_record_is_not(self):
         self.run_cmd()
-        (self.folder / "review" / "notes.txt").write_text("x")
+        (self.record.parent / "notes.txt").write_text("x")
         flagged = [m for _, m in K.stray_review_files(self.folder)]
         self.assertEqual(len(flagged), 1)
         self.assertIn("notes.txt", flagged[0])

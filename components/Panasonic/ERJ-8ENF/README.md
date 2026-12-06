@@ -2,7 +2,7 @@
 
 # ERJ-8ENF
 
-Checked by a person: 0 of 16 rows that matter (28 rows in all). Review: python3 tools/review.py ERJ-8ENF
+Review status: `python3 tools/status.py ERJ-8ENF` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

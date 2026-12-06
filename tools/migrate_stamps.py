@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move review state out of the `pcb` packages, once per repo (docs/spec/review.md "Stamp files"; AgentEDA
+"""Move review state out of the `pcb` packages, once per repo (docs/spec/stamps.md; AgentEDA
 docs/workspace.md rules 3, 4 and 6).
 
 Usage (repo root):
@@ -116,12 +116,23 @@ def plan_part(folder):
 
 
 def machine_text(rows):
-    text = ("# Machine stamps (docs/spec/review.md \"Stamp files\"): never a human check. Moved out of the package by "
+    text = ("# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by "
             "tools/migrate_stamps.py.\n")
     for k in sorted(rows):
         text += f'\n[row."{k}"]\nverified = {json.dumps(rows[k])}\n'
     tomllib.loads(text)
     return text
+
+
+def write_machine(rdir, rows):
+    """Merge {key: line} into review/<Mfr>/<Value>/machine.toml (a key there is replaced)."""
+    f = Path(rdir) / stamps.MACHINE
+    old = {}
+    if f.is_file():
+        old = {k: e["verified"] for k, e in (tomllib.loads(f.read_text(encoding="utf-8")).get("row") or {}).items()
+               if isinstance(e, dict) and "verified" in e}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(machine_text({**old, **rows}), encoding="utf-8")
 
 
 def git_mv(root, src, dst):
@@ -164,8 +175,7 @@ def migrate(root, dry_run=False):
         for login, entries in p["stamps"].items():
             stamps.write_stamps(rdir / stamps.STAMPS / f"{login}.toml", entries)
         if p["machine"]:
-            (rdir / stamps.MACHINE).parent.mkdir(parents=True, exist_ok=True)
-            (rdir / stamps.MACHINE).write_text(machine_text(p["machine"]), encoding="utf-8")
+            write_machine(rdir, p["machine"])
         for f, text in p["files"].items():
             f.write_text(text, encoding="utf-8")
     out.append(f"{'would move' if dry_run else 'moved'}: {n_h} human stamp(s), {n_m} machine stamp(s), {n_mv} review "

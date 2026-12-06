@@ -1,0 +1,61 @@
+# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+
+[stamp."category_temp"]
+hash = "4ea48947d5e0"
+date = "2026-11-26"
+
+[stamp."derate_knee"]
+hash = "847f50ae63eb"
+date = "2026-11-26"
+
+[stamp."derate_zero"]
+hash = "6b637750b504"
+date = "2026-11-26"
+
+[stamp."dim_a"]
+hash = "92aa2cb6ee9d"
+date = "2026-11-26"
+
+[stamp."dim_b"]
+hash = "eb7cf91d46bd"
+date = "2026-11-26"
+
+[stamp."dim_l"]
+hash = "7dba16d8884d"
+date = "2026-11-26"
+
+[stamp."dim_t"]
+hash = "87a7fe66c84d"
+date = "2026-11-26"
+
+[stamp."dim_w"]
+hash = "36db17641e6a"
+date = "2026-11-26"
+
+[stamp."mass"]
+hash = "29c804669fbe"
+date = "2026-11-26"
+
+[stamp."p70"]
+hash = "dd577a2703b9"
+date = "2026-11-22"
+
+[stamp."pinout"]
+hash = "0b6eb34da570"
+date = "2026-11-26"
+
+[stamp."res_range"]
+hash = "602d85d3f0ac"
+date = "2026-12-04"
+
+[stamp."tcr_10r_1m"]
+hash = "1c01c395fc05"
+date = "2026-11-22"
+
+[stamp."tol"]
+hash = "59b999798609"
+date = "2026-11-22"
+
+[stamp."v_limit"]
+hash = "166852cbea76"
+date = "2026-11-24"

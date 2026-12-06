@@ -17,6 +17,9 @@ import stamp as S  # noqa: E402
 from lib import check, review_status  # noqa: E402
 from test_check_stamps import AL, BOB, Repo  # noqa: E402
 from test_ds_review import BODY, COMP, Base  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+import stampfix as SF  # noqa: E402
+from lib.component import read_component  # noqa: E402
 
 OVERRIDES = '''[variant."X1"]
 mpn = "X1"
@@ -84,14 +87,16 @@ class Overrides(Family):
         self.assertEqual(review_status.not_covered(self.d), {})  # no override is listed as not covered
         self.assertEqual([m for lvl, m in check.check_ledger(self.d) if lvl == "ERROR"], [])
 
-    def test_stamp_writes_verified_under_the_quoted_header_and_counts(self):
+    def test_stamp_writes_the_override_key_and_counts(self):
         no_agent(self)
+        before = self.vtext()
         rc, out = S.stamp(self.root, "alice", [f"X:{KEY}"], today=DAY)
         self.assertEqual(rc, 0, out)
-        v = tomllib.loads(self.vtext())["variant"]["X1"]["param"]["vos"]["verified"]
-        self.assertRegex(v, r"^human:alice 2026-11-27 row [0-9a-f]{12}$")
-        self.assertNotIn("verified", tomllib.loads(self.vtext())["variant"]["X1"]["param"]["iq"])
-        self.assertTrue(tomllib.loads((self.d / "component.toml").read_text())["param"]["vos"]["verified"].startswith("tester"))
+        self.assertEqual(self.vtext(), before, "a stamp never changes the package")
+        mine = tomllib.loads((self.root / "review/Acme/X/stamps/alice.toml").read_text())["stamp"]
+        self.assertEqual(sorted(mine), [KEY])
+        self.assertRegex(mine[KEY]["hash"], r"^[0-9a-f]{12}$")
+        self.assertTrue(read_component(self.d)["param"]["vos"]["verified"].startswith("tester"))  # the base row's stamp
         self.run_r()
         self.assertEqual(self.rows()[KEY]["state"], "HUMAN_VERIFIED")
         self.assertEqual(review_status.checked_rows(self.d, local_pdf=False)[KEY], ("alice", "2026-11-27"))
@@ -116,7 +121,7 @@ class Overrides(Family):
             rc, out = S.stamp(self.root, "alice", [f"X:{KEY}"], today=DAY)
         self.assertEqual(rc, 1)
         self.assertIn("CLAUDECODE", "\n".join(out))
-        self.assertNotIn("verified", self.vtext())
+        self.assertFalse((self.root / "review/Acme/X/stamps/alice.toml").exists())
 
     def test_stamp_refuses_a_reference_override_and_an_unknown_one(self):
         no_agent(self)
@@ -124,27 +129,29 @@ class Overrides(Family):
             rc, out = S.stamp(self.root, "alice", [ref], today=DAY)
             self.assertEqual(rc, 1, out)
             self.assertIn(why, "\n".join(out))
-        self.assertNotIn("verified", self.vtext())
+        self.assertFalse((self.root / "review/Acme/X/stamps/alice.toml").exists())
 
-    def test_lib_check_rejects_a_verified_line_on_a_reference_override(self):
-        self.d.joinpath("variants.toml").write_text(self.vtext().replace(
-            'cite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 1.2', 'cite = "DS p.2, 6.5 Electrical Characteristics, x"\n'
-            'verified = "sonnet-audit 2026-11-27 x"\ntyp = 1.2', 1))
+    def test_lib_check_rejects_a_stamp_on_a_reference_override(self):
+        SF.put(self.d, REFKEY, "sonnet-audit 2026-11-27 x")
         msgs = [m for lvl, m in check.check_ledger(self.d) if lvl == "ERROR"]
         self.assertTrue(any(REFKEY in m and "reference override" in m for m in msgs), msgs)
 
-    def test_set_stamp_with_dotted_and_quoted_variant_names(self):
-        self.assertEqual(S.override_ref("variant.A.1.gain"), ("A.1", "gain"))
-        text = '[variant."A.1".param.gain]\ncite = "DS p.1"\ntyp = 1\n'
-        out = S.set_stamp(text, "variant.A.1.gain", "human:a x")
-        self.assertEqual(tomllib.loads(out)["variant"]["A.1"]["param"]["gain"]["verified"], "human:a x")
-        with self.assertRaises(ValueError):  # a quote in a variant name has no plain header: refused, not guessed
-            S.set_stamp('[variant."A\\"B".param.gain]\ncite = "x"\n', 'variant.A"B.gain', "human:a x")
-
-    def test_lib_check_catches_a_wrong_override_stamp_and_state(self):
+    def test_a_verified_line_in_variants_toml_fails(self):
         self.d.joinpath("variants.toml").write_text(self.vtext().replace(
             'cite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 10', 'cite = "DS p.2, 6.5 Electrical Characteristics, x"\n'
             'verified = "sonnet-audit 2026-11-27 x"\ntyp = 10', 1))
+        msgs = [m for lvl, m in check.check_component(self.d) if lvl == "ERROR"]
+        self.assertTrue(any("verified-in-toml" in m and "variant X1 param vos" in m for m in msgs), msgs)
+
+    def test_stamp_key_with_a_dotted_variant_name(self):
+        """A variant name may hold dots: the stamp key is variant.<V>.<key>, read back by the override's own key."""
+        from lib import stamps
+        f = SF.raw_entry(self.d, "alice", '[stamp."variant.A.1.gain"]\nhash = "0123456789ab"\ndate = "2026-11-27"\n')
+        self.assertEqual(stamps.lines(self.d)["variant.A.1.gain"], "human:alice 2026-11-27 row 0123456789ab")
+        f.unlink()
+
+    def test_lib_check_catches_a_wrong_override_stamp_and_state(self):
+        SF.put(self.d, KEY, "sonnet-audit 2026-11-27 x")  # a stamp added after the ledger was written
         msgs = [m for lvl, m in check.check_ledger(self.d) if lvl == "ERROR"]
         self.assertTrue(any(f"row {KEY}: stamp differs" in m for m in msgs), msgs)
 

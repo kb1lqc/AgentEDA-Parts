@@ -2,7 +2,7 @@
 
 # INA241DGK
 
-Checked by a person: 0 of 51 rows that matter (87 rows in all). Review: python3 tools/review.py INA241DGK
+Review status: `python3 tools/status.py INA241DGK` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

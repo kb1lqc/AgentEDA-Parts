@@ -2,7 +2,7 @@
 
 # BSC040N10NS5
 
-Checked by a person: 0 of 17 rows that matter (48 rows in all). Review: python3 tools/review.py BSC040N10NS5
+Review status: `python3 tools/status.py BSC040N10NS5` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

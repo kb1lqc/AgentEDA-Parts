@@ -2,7 +2,7 @@
 
 Goal: a part's footprint state reaches `VERIFIED` (`docs/spec/labels.md`) from datasheet land rows a human can stamp.
 You receive: this brief's path, the part directory, the land-pattern PDF path(s), a scratch dir. Writable: the part's
-`component.toml` only. Never edit `review/`, `.kicad_mod`, `.kicad_sym`, `.zen` or `calc.py`; never write `verified`.
+`component.toml` only. Never edit `review/`, `.kicad_mod`, `.kicad_sym`, `.zen` or `calc.py`; never write a stamp.
 
 Tool, before and after: `python3 -m lib.land <Value>` prints the pads, the measured quantities, each mapped row against
 the footprint, and the state. Footprint numbers are for orientation only: rows come from the drawing, never from it.

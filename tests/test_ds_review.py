@@ -21,6 +21,7 @@ import ds_review as R  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from lib.component import evidence_merge  # noqa: E402
 import phase3b_pdf as fx  # noqa: E402
+import stampfix as SF  # noqa: E402
 import table_xcheck as T  # noqa: E402
 
 COMP = "components/Acme/X"
@@ -77,6 +78,7 @@ class Base(unittest.TestCase):
         (self.root / "docs/datasheets/x.pdf").write_bytes(self.PDF if pdf is None else pdf)
         (self.root / "docs/spec").mkdir(parents=True, exist_ok=True)
         (self.root / "docs/spec/review.md").write_text("contract")  # README links to it
+        SF.relocate(self.root)  # inline fixture stamps -> review/Acme/X/ (docs/spec/stamps.md)
 
     def run_r(self, *args):
         buf = io.StringIO()
@@ -86,7 +88,7 @@ class Base(unittest.TestCase):
 
     @property
     def rdir(self):
-        return self.root / COMP / "review"
+        return self.root / "review" / "Acme" / "X"
 
     @property
     def cdir(self):  # git-ignored local evidence cache
@@ -605,8 +607,8 @@ class TestIncremental(Base):
         self.run_r()
         self.assertEqual(self.rows()["vos"]["state"], "MACHINE_CHECKED")
         a, rows_a = self.snap(), self.rows()
-        self.edit('conditions = ""\ncite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 10\nmax = 35\nverified',
-                  'conditions = "TA = 25 degC"\ncite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 10\nmax = 35\nverified')
+        self.edit('conditions = ""\ncite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 10\nmax = 35\n',
+                  'conditions = "TA = 25 degC"\ncite = "DS p.2, 6.5 Electrical Characteristics, x"\ntyp = 10\nmax = 35\n')
         self.run_r()
         rows_b = self.rows()
         self.assertEqual(rows_b["vos"]["state"], "STALE")
@@ -617,14 +619,14 @@ class TestIncremental(Base):
         # a machine-stamped row is not a delta (DELTA lists human-stamped rows only); the README index lists it
         self.assertEqual((self.cdir / "DELTA.md").read_text(), "no human-stamped row changed since its stamp\n")
         self.assertIn("| [vos](params/vos.md) | AGREE_TEXT_CHECK | STALE |", (self.cdir / "README.md").read_text())
-        self.edit(STAMP, "tester 2026-11-21 page-image ds_review abc")  # re-stamp
+        SF.put(self.root / COMP, "vos", "tester 2026-11-21 page-image ds_review abc")  # re-stamp
         self.run_r()
         self.assertEqual(self.rows()["vos"]["state"], "MACHINE_CHECKED")
         self.assertEqual(self.rows()["vos"]["stamp_hash"], self.rows()["vos"]["hash"])
 
     def test_stamp_removed_is_unverified(self):
         self.run_r()
-        self.edit('\nverified = "%s"' % STAMP, "")
+        SF.remove(self.root / COMP, "vos")
         self.run_r()
         self.assertEqual(self.rows()["vos"]["state"], "UNVERIFIED")
         self.assertEqual(self.rows()["iq"]["state"], "NEW")
@@ -678,7 +680,7 @@ class TestIncremental(Base):
         git(self.root, "init", "-q")
         git(self.root, "add", "-A")
         git(self.root, "commit", "-qm", "stamped")
-        self.edit("typ = 10\nmax = 35\nverified", "typ = 11\nmax = 35\nverified")
+        self.edit("typ = 10\nmax = 35\n", "typ = 11\nmax = 35\n")
         git(self.root, "commit", "-qam", "changed after the stamp")
         self.make(body=(self.root / COMP / "component.toml").read_text()[len(HEAD):]
                   + prow("fresh", "IB", "nA", typ=0.1, max=0.5, verified=STAMP))  # uncommitted stamp
@@ -777,7 +779,7 @@ class TestCache(Base):
     """Page images and params/<key>.md live in the git-ignored .review-cache/; the committed record has none."""
 
     def test_only_review_toml_committed_and_legacy_removed(self):
-        self.rdir.mkdir(parents=True)
+        self.rdir.mkdir(parents=True, exist_ok=True)
         for name in ("README.md", "DELTA.md", "github-issue.md", "unmapped.md"):
             (self.rdir / name).write_text("old")
         (self.rdir / "evidence").mkdir(parents=True)
@@ -786,7 +788,7 @@ class TestCache(Base):
         (self.rdir / "params" / "old.md").write_text("x")
         rc, out = self.run_r()
         self.assertEqual(rc, 0, out)
-        self.assertEqual(sorted(str(p.relative_to(self.rdir)) for p in self.rdir.rglob("*")), ["review.toml"])
+        self.assertEqual(sorted(str(p.relative_to(self.rdir)) for p in self.rdir.rglob("*")), ["machine.toml", "review.toml"])
         for name in ("README.md", "DELTA.md", "github-issue.md", "unmapped.md", "params/vos.md"):
             self.assertTrue((self.cdir / name).is_file(), name)
         self.assertTrue((self.cdir / self.rows()["vos"]["image"]).is_file())
@@ -797,7 +799,7 @@ class TestCache(Base):
         with mock.patch.object(R, "BUDGET", 1):  # every image over budget, so the README lists them
             self.run_r()
             before = committed()
-            self.assertEqual(sorted(before), ["review.toml"])
+            self.assertEqual(sorted(before), ["machine.toml", "review.toml"])  # the fixture's machine stamp, the ledger
             led = before["review.toml"].decode()
             for field in ("image", "image_sha256", "image_bytes", "render_key", "status", "reason", "crop_box", "text_snippet",
                           "tool", "poppler", "python", "dpi", "pages", "text_layer", "render", "toml_lines"):
@@ -846,14 +848,19 @@ class TestCache(Base):
         msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
         self.assertTrue(any("row iq is missing or older" in m for m in msgs), msgs)
         self.edit("typ = 1.3", "typ = 1.2")
-        self.edit(STAMP, "tester 2026-11-21 page-image ds_review abc")
+        SF.put(self.root / COMP, "vos", "tester 2026-11-21 page-image ds_review abc")
         msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
         self.assertTrue(any("row vos: stamp differs" in m for m in msgs), msgs)
-        self.edit("tester 2026-11-21 page-image ds_review abc", STAMP)
+        SF.put(self.root / COMP, "vos", STAMP)
         (self.rdir / "evidence").mkdir()
         (self.rdir / "evidence" / "x.png").write_bytes(b"x")
         msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
-        self.assertTrue(any("only review/review.toml and review/export_check.toml are committed" in m for m in msgs), msgs)
+        self.assertTrue(any("only review.toml, export_check.toml, machine.toml and stamps/<login>.toml" in m for m in msgs), msgs)
+        legacy = self.root / COMP / "review"  # a pre-T1 review/ left in the package
+        legacy.mkdir()
+        (legacy / "review.toml").write_text("")
+        msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
+        self.assertTrue(any("inside the package" in m for m in msgs), msgs)
 
 
 PINS = ('\n[[pin]]\nnumber = "1"\nname = "IN"\ntype = "input"\nfunction = "Input"\ncite = "DS p.4, Pin Functions"\n'
@@ -877,8 +884,7 @@ class PinBase(Pins, Base):
         return "human:%s 2026-11-20 page-image pinout %s pins %s" % (who, sha[:12], (pins or self.pins_hash())[:12])
 
     def put_stamp(self, stamp):
-        p = self.root / COMP / "component.toml"
-        p.write_text(re.sub(r"\n\[pinout\]\nverified = .*\n", "\n", p.read_text()) + '\n[pinout]\nverified = "%s"\n' % stamp)
+        SF.put(self.root / COMP, "pinout", stamp)
 
     @property
     def pinout(self):
@@ -968,7 +974,7 @@ class TestPinout(PinBase):
         self.put_stamp(self.pinout_stamp())
         self.run_r()
         self.assertEqual(self.pinout["state"], "HUMAN_VERIFIED")
-        self.assertEqual(self.pinout["stamp"], self.pinout_stamp())
+        self.assertEqual(self.pinout["stamp"], f"human:alice 2026-11-20 pins {self.pins_hash()[:12]}")  # read back short
         for old, new in (('function = "Input"', 'function = "Input pin"'), ('type = "input"', 'type = "bidirectional"'),
                          ('name = "OUT"', 'name = "OUT2"'), ('number = "2"', 'number = "3"'),
                          ('cite = "DS p.4, Pin Functions"', 'cite = "DS p.4, Pin Functions x"')):
@@ -985,9 +991,8 @@ class TestPinout(PinBase):
         self.put_stamp("sonnet-audit 2026-11-18 pins read")
         self.run_r()
         self.assertEqual(self.pinout["state"], "MACHINE_CHECKED")
-        self.put_stamp("human:alice 2026-11-20 pinout looks right")
-        self.run_r()
-        self.assertEqual(self.pinout["state"], "UNVERIFIED")
+        with self.assertRaises(ValueError):  # a malformed human stamp has no stamp-file form (lib.check: test_stamps)
+            self.put_stamp("human:alice 2026-11-20 pinout looks right")
         self.put_stamp(self.pinout_stamp(pdf="c" * 64))  # the PDF a stamp names is not checked
         self.run_r()
         self.assertEqual(self.pinout["state"], "HUMAN_VERIFIED")
@@ -1093,7 +1098,7 @@ class TestPinout(PinBase):
         from lib import component as C
         self.run_r()
         d = self.root / COMP
-        ledger = tomllib.loads((d / "review/review.toml").read_text())
+        ledger = tomllib.loads((self.rdir / "review.toml").read_text())
         stamp = self.pinout_stamp()
         self.assertEqual(C._review(d, "pinout", stamp)[1], None)
         self.assertEqual(C._review(d, "pinout", None)[1], "no stamp")

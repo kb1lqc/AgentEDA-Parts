@@ -8,6 +8,11 @@ from pathlib import Path
 import lib
 from lib import rules
 from lib.check import check_component
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
+import stampfix as SF  # noqa: E402
+from lib import stamps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -86,24 +91,26 @@ class Verified(unittest.TestCase):
                      f"GCM188[{c0g.value}]:capacitance", f"GCM188[{c0g.value}]:tc_c0g"):
             self.assertIn(want, used)
 
-    def test_format_rule(self):
-        good = {"param": {"a": {"verified": "jd 2026-11-20 page image"}}}
-        for bad in ("yes", "jd 20261120 page image", "jd 2026-11-20", "jd 2026-13-45 page image"):
-            self.assertEqual([f.rule for f in rules.verified_findings({"param": {"a": {"verified": bad}}})],
-                             ["verified-format"], bad)
-        self.assertEqual(rules.verified_findings(good), [])
+    def test_no_verified_in_the_package(self):
+        for v in ("jd 2026-11-20 page image", "human:jd 2026-11-20 row 0123456789ab", "yes"):
+            self.assertEqual([f.rule for f in rules.verified_findings({"param": {"a": {"verified": v}}})],
+                             ["verified-in-toml"], v)
+            self.assertEqual([f.rule for f in rules.verified_findings({"param": {}, "pinout": {"verified": v}})],
+                             ["verified-in-toml"], v)
+        self.assertEqual(rules.verified_findings({"param": {"a": {"typ": 1}}}), [])
 
-    def test_check_flags_a_bad_stamp(self):
+    def test_machine_stamp_format_rule(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t) / "WSK2512"
             shutil.copytree(ROOT / "components" / "Vishay" / "WSK2512", d)
-            toml = d / "component.toml"
-            s = toml.read_text()
-            i = s.index('verified   = "')
-            j = s.index("\n", i)
-            toml.write_text(s[:i] + 'verified   = "checked"' + s[j:])
-            msgs = [m for _, m in check_component(d)]
-            self.assertTrue(any("verified-format" in m for m in msgs), msgs)
+            for bad in ("checked", "jd 20261120 page image", "jd 2026-11-20", "jd 2026-13-45 page image",
+                        "human:jd 2026-11-20 row 0123456789ab"):
+                SF.put(d, "weight", "jd 2026-11-20 page image")
+                (d / "review" / "machine.toml").write_text('[row.weight]\nverified = "%s"\n' % bad)
+                errs = [m for lvl, m in stamps.problems(d) if lvl == "ERROR"]
+                self.assertTrue(any("machine.toml [row.weight]" in m for m in errs), (bad, errs))
+            SF.put(d, "weight", "jd 2026-11-20 page image")
+            self.assertEqual([m for lvl, m in stamps.problems(d) if lvl == "ERROR"], [])
 
 
 class LedgerStale(unittest.TestCase):
@@ -114,10 +121,7 @@ class LedgerStale(unittest.TestCase):
     def make(self, d, state):
         copy = Path(d) / "LDO1"
         shutil.copytree(ROOT / "tests" / "fixtures" / "Acme" / "LDO1", copy)
-        t = copy / "component.toml"
-        t.write_text(t.read_text().replace('cite = "DS p.5, Electrical Characteristics, VREF"',
-                                           'cite = "DS p.5, Electrical Characteristics, VREF"\nverified = "bob 2026-01-01 page image"'))
-        (copy / "review").mkdir()
+        SF.put(copy, "vref", "bob 2026-01-01 page image")  # review state beside a copy outside a repo: <copy>/review/
         (copy / "review" / "review.toml").write_text(f'[inputs]\npdf_sha256 = "x"\n[row.vref]\nstate = "{state}"\nimage = ""\nimage_sha256 = ""\n')
         return copy
 
@@ -131,7 +135,7 @@ class LedgerStale(unittest.TestCase):
     def test_no_ledger_no_effect(self):
         with tempfile.TemporaryDirectory() as d:
             copy = self.make(d, "STALE")
-            shutil.rmtree(copy / "review")
+            (copy / "review" / "review.toml").unlink()  # no ledger; the machine stamp stays
             lib.load(str(copy)).param("vref")
         self.assertEqual(lib.unverified_inputs(), [])
 
@@ -147,9 +151,8 @@ class HumanReview(unittest.TestCase):
         self.d = Path(self.tmp.name) / "LDO1"
         shutil.copytree(ROOT / "tests" / "fixtures" / "Acme" / "LDO1", self.d, ignore=shutil.ignore_patterns("__pycache__"))
 
-    def stamp(self, key_cite, stamp):
-        t = self.d / "component.toml"
-        t.write_text(t.read_text().replace(key_cite, f'{key_cite}\nverified = "{stamp}"', 1))
+    def stamp(self, key, stamp):
+        SF.put(self.d, key, stamp)
 
     def ledger(self, **states):
         (self.d / "review").mkdir(exist_ok=True)
@@ -157,15 +160,15 @@ class HumanReview(unittest.TestCase):
         (self.d / "review" / "review.toml").write_text('[inputs]\npdf_sha256 = "x"\n' + rows)
 
     def test_reasons(self):
-        self.stamp('cite = "DS p.5, Electrical Characteristics, VREF"', "human:bob 2026-11-20 page-image ds_review abc")
-        self.stamp('cite = "DS p.5, Electrical Characteristics, VOS"', "sonnet-audit 2026-11-18 blind reading")
-        self.stamp('cite = "DS p.4, Absolute Maximum Ratings, VIN"', "bob 2026-11-20 page-image ds_review abc")
+        self.stamp("vref", "human:bob 2026-11-20 row 0123456789ab")
+        self.stamp("vos", "sonnet-audit 2026-11-18 blind reading")
+        self.stamp("vin_abs", "bob 2026-11-20 page-image ds_review abc")
         p = lib.load(str(self.d))
         for k in ("vref", "vos", "vin_abs", "gain_err"):
             p.param(k)
         got = {e["key"]: e["reason"] for e in lib.human_review_needed()}
-        # vref: human prefix without the row-hash binding -> malformed; a who without the prefix is a machine stamp
-        self.assertEqual(got, {"vref": "human stamp: malformed", "vos": "machine stamp", "vin_abs": "machine stamp",
+        # vref: a human stamp with no ledger row; a who without the human: prefix is a machine stamp
+        self.assertEqual(got, {"vref": "no review record", "vos": "machine stamp", "vin_abs": "machine stamp",
                                "gain_err": "no stamp"})
         e = next(e for e in lib.human_review_needed() if e["key"] == "gain_err")
         self.assertEqual((e["input"], e["value"], e["dir"], e["ref"], e["review_key"], e["state"]),
@@ -175,8 +178,8 @@ class HumanReview(unittest.TestCase):
         self.assertEqual(lib.human_review_needed(), [])
 
     def test_bad_ledger_state_overrides_human_stamp(self):
-        self.stamp('cite = "DS p.5, Electrical Characteristics, VREF"', "human:bob 2026-11-20 page-image ds_review abc")
-        for state, want in (("STALE", "STALE"), ("PDF_CHANGED", "PDF_CHANGED"), ("HUMAN_VERIFIED", "human stamp: malformed")):
+        self.stamp("vref", "human:bob 2026-11-20 row 0123456789ab")
+        for state, want in (("STALE", "STALE"), ("PDF_CHANGED", "PDF_CHANGED"), ("HUMAN_VERIFIED", "no review record")):
             lib.reset_inputs()
             self.ledger(vref=state)
             lib.load(str(self.d)).param("vref")

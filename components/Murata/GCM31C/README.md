@@ -2,7 +2,7 @@
 
 # GCM31C
 
-Checked by a person: 0 of 21 rows that matter (84 rows in all). Review: python3 tools/review.py GCM31C; 82 catalog rows derived, checked (export-check record)
+Review status: `python3 tools/status.py GCM31C` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

@@ -272,7 +272,7 @@ def build(folder):
     variants = variants_of(folder)
     part, shared = data.get("part", {}), data.get("param", {})
     # No review status or stamp here: the README is package content, and a stamp must ask `pcb publish` for no tag
-    # (docs/spec/review.md "Stamp files"). Status: python3 tools/status.py <Value>, the review page, docs/PARTS.md.
+    # (docs/spec/stamps.md). Status: python3 tools/status.py <Value>, the review page, docs/PARTS.md.
     checked = {}
     text = f"{HEADER}\n\n# {part.get('value', folder.name)}\n\n"
     text += f"Review status: `python3 tools/status.py {folder.name}` (kept outside the package).\n\n{GLOSSARY}\n\n## Part\n\n"

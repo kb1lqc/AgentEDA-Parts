@@ -2,7 +2,7 @@
 
 # GCM32Q
 
-Checked by a person: 5 of 6 rows that matter (6 rows in all). Review: python3 tools/review.py GCM32Q; 4 catalog rows derived, checked (export-check record)
+Review status: `python3 tools/status.py GCM32Q` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
@@ -40,23 +40,23 @@ Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
 ## Parameters: rec_op
 
-| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite | Checked |
-|---|---|---|---|---|---|---|---|---|
-| Operating temperature range |  | -55 |  | 125 | degC | Applies to: dielectric X7R. Note: Read from the 1210 X7R sheet GCM32ER71C226ME19-01A. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it. | DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC) | checked (kb1lqc, 2026-11-22) |
+| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite |
+|---|---|---|---|---|---|---|---|
+| Operating temperature range |  | -55 |  | 125 | degC | Applies to: dielectric X7R. Note: Read from the 1210 X7R sheet GCM32ER71C226ME19-01A. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it. | DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC) |
 
 ## Parameters: electrical
 
-| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite | Checked |
-|---|---|---|---|---|---|---|---|---|
-| Temperature characteristic, R7 (X7R) | TC | -15 |  | 15 | % | Ref. temp 25 degC; temp range -55 to 125 degC; capacitance change over temperature Applies to: dielectric X7R. Note: Public STD code X7R (EIA). Capacitance change over temperature, not a DC-bias or aging limit. Read from the 1210 X7R sheet of thickness code E, used for every X7R catalog row of thickness code Q (open item: no X7R sheet for thickness code Q). | DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %) |  |
+| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite |
+|---|---|---|---|---|---|---|---|
+| Temperature characteristic, R7 (X7R) | TC | -15 |  | 15 | % | Ref. temp 25 degC; temp range -55 to 125 degC; capacitance change over temperature Applies to: dielectric X7R. Note: Public STD code X7R (EIA). Capacitance change over temperature, not a DC-bias or aging limit. Read from the 1210 X7R sheet of thickness code E, used for every X7R catalog row of thickness code Q (open item: no X7R sheet for thickness code Q). | DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Temp. coeff. or Cap. Change (-15 to 15 %) |
 
 ## Parameters: mechanical
 
-| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite | Checked |
-|---|---|---|---|---|---|---|---|---|
-| Land pattern dimension a (reflow) | a | 2.0 |  | 2.4 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: gap between lands (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, a | checked (kb1lqc, 2026-11-22) |
-| Land pattern dimension b (reflow) | b | 1.0 |  | 1.2 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: land length, outer side (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, b | checked (kb1lqc, 2026-11-22) |
-| Land pattern dimension c (reflow) | c | 1.8 |  | 2.3 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c | checked (kb1lqc, 2026-11-22) |
+| Parameter | Symbol | Min | Typ | Max | Unit | Conditions | Cite |
+|---|---|---|---|---|---|---|---|
+| Land pattern dimension a (reflow) | a | 2.0 |  | 2.4 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: gap between lands (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, a |
+| Land pattern dimension b (reflow) | b | 1.0 |  | 1.2 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: land length, outer side (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, b |
+| Land pattern dimension c (reflow) | c | 1.8 |  | 2.3 | mm | Reflow soldering, chip 3.2x2.5, code 32 Note: Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed). | DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c |
 
 ## Limits of this data
 

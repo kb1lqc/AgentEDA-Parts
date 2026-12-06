@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that every human stamp a pull request adds names the PR author (docs/spec/review.md "Runs").
+"""Check that every human stamp a pull request adds is the PR author's own (docs/spec/review.md "Runs"; docs/spec/stamps.md).
+A changed review/<Mfr>/<Value>/stamps/<login>.toml must be the author's file (<login> = the author, case-insensitive).
 
 Usage (repo root, CI on pull requests):
   python3 tools/check_stamps.py --author LOGIN --base REF [--head REF] [--root R]
@@ -23,8 +24,10 @@ import tomllib
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib.component import GITHUB_LOGIN  # noqa: E402  (the stamp's name part, as lib checks it)
 
-PATHSPECS = (":(glob)components/**/component.toml", ":(glob)components/**/variants.toml",  # override stamps live in variants.toml
-             ":(glob)components/**/equations.toml")  # equation stamps (docs/spec/equations.md)
+PATHSPECS = (":(glob)components/**/component.toml", ":(glob)components/**/variants.toml",  # pre-T1 inline stamps (lib.check fails them)
+             ":(glob)components/**/equations.toml",  # equation stamps (docs/spec/equations.md)
+             ":(glob)review/*/*/stamps/*.toml")  # row stamps: one file per person (docs/spec/stamps.md)
+STAMP_FILE = re.compile(r"^review/[^/]+/[^/]+/stamps/([^/]+)\.toml$")
 NAME_RE = re.compile(rf"human:({GITHUB_LOGIN}) ")
 
 
@@ -96,11 +99,29 @@ def findings(head_text, base_text, path, author):
     return out
 
 
+def stamp_file_findings(head_text, path, author):
+    """A stamps/<login>.toml the PR adds, changes or deletes must be the author's own (a person edits only their own
+    file; docs/spec/stamps.md); at HEAD it must be valid TOML. head_text None = deleted."""
+    login = STAMP_FILE.match(path)[1]
+    if login.casefold() != author.casefold():
+        return [f"{path}: changes {login}'s stamp file, but the PR author is {author} (a person edits only their own file)"]
+    if head_text is not None:
+        try:
+            tomllib.loads(head_text)
+        except tomllib.TOMLDecodeError as e:
+            raise ToolError(f"{path}: not valid TOML at HEAD ({e})")
+    return []
+
+
 def check(root, base, head, author):
     msgs, n = [], 0
     mb = git(root, "merge-base", base, head).decode().strip()
     for path in changed_files(root, base, head):
         text = blob(root, head, path)
+        if STAMP_FILE.match(path):
+            n += 1
+            msgs += stamp_file_findings(text, path, author)
+            continue
         if text is None:
             continue  # deleted at HEAD
         n += 1
@@ -125,7 +146,7 @@ def main(argv=None):
     if msgs:
         print("\n".join(msgs))
         return 1
-    print(f"check_stamps: OK ({n} changed component.toml/variants.toml file(s); every new human stamp names {a.author})")
+    print(f"check_stamps: OK ({n} changed stamp or component file(s); every new human stamp is {a.author}'s own)")
     return 0
 
 

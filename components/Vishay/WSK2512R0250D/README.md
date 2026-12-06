@@ -2,7 +2,7 @@
 
 # WSK2512R0250D
 
-Checked by a person: 0 of 22 rows that matter (34 rows in all). Review: python3 tools/review.py WSK2512R0250D
+Review status: `python3 tools/status.py WSK2512R0250D` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

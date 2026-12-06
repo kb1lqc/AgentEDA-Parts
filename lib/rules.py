@@ -158,20 +158,9 @@ VERIFIED_RE = re.compile(r"^\S+ (\d{4}-\d{2}-\d{2}) \S.*$")
 SHEET_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.pdf$")
 
 
-def _verified_ok(text):
-    m = VERIFIED_RE.match(str(text))
-    if not m:
-        return False
-    try:
-        datetime.date.fromisoformat(m[1])
-    except ValueError:
-        return False
-    return True
-
-
 def verified_findings(data, variants=None):
     """No `verified` in component.toml or variants.toml: stamps live outside the package, in review/<Mfr>/<Value>/
-    (docs/spec/review.md "Stamp files"). data and variants: the TOML as parsed, before lib.stamps lays stamps in."""
+    (docs/spec/stamps.md). data and variants: the TOML as parsed, before lib.stamps lays stamps in."""
     items = [(f"param {k}", t) for k, t in data.get("param", {}).items()]
     if isinstance(data.get("pinout"), dict):
         items.append(("pinout", data["pinout"]))

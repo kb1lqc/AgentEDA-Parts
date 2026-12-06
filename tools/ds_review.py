@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ds_index as D  # noqa: E402
 from lib.review_status import matters  # noqa: E402
-from lib import stamps as STAMPS  # noqa: E402  (review state outside the package: docs/spec/review.md "Stamp files")
+from lib import stamps as STAMPS  # noqa: E402  (review state outside the package: docs/spec/stamps.md)
 import table_xcheck as T  # noqa: E402
 from lib.component import LEDGER_STATES as STATES, ledger_state_of, override_rows, pinout_hash  # noqa: E402  (one state rule, shared with lib.check)
 
@@ -1216,7 +1216,12 @@ def review_component(root, comp, dpi, poppler):
            "legend": "../README.md",
            "sheet": lambda name: get_doc(root / "docs" / "datasheets" / name, "docs/datasheets/" + name)}
     sheets_prev = list(prev_inp.get("sheets") or [])  # names (older ledgers: a name -> SHA table; the names are kept)
-    blame = git_blame(root, str(rel / "component.toml")) if first else None
+    blames = {}  # stamp file -> {line: commit}: a stamp is pinned to the row as it was when its entry was added
+
+    def blame_of(f):
+        if f not in blames:
+            blames[f] = git_blame(root, str(f.relative_to(root))) if f.is_relative_to(root) else None
+        return blames[f]
 
     rows, src, jobs, changed, pending, done = {}, {}, [], [], [], {}
     rerender = {}  # img -> ledger SHA of a re-render with an unchanged render key (compared after rendering)
@@ -1261,8 +1266,9 @@ def review_component(root, comp, dpi, poppler):
                 return h, src[key], False
             if key in over:  # an override has no git-blame baseline here: its stamp is pinned as the baseline
                 return h, src[key], True
-            line = next((n for n in range(sp[0], sp[1] + 1) if text.split("\n")[n - 1].lstrip().startswith("verified")), None)
-            c = blame.get(line) if blame and line else None
+            where = STAMPS.entry_of(comp, key, t.get("verified", ""))
+            b = blame_of(where[0]) if where else None
+            c = b.get(where[1]) if b else None
             if not c or set(c) == {"0"}:
                 return h, src[key], True
             hc, snip = table_at(root, c, str(rel / "component.toml"), key)
@@ -1368,7 +1374,8 @@ def review_component(root, comp, dpi, poppler):
         einp.update(pages=main.count, text_layer=main.text_layer)
     inputs["sheets"] = sorted(set(sheets_prev) | {d.name for d in docs.values() if not d.missing})  # names only: no PDF hash
     if first:
-        inputs["backfill"] = "git blame" if blame is not None else "no git history: stamps pinned as baseline"
+        inputs["backfill"] = "git blame" if any(b is not None for b in blames.values()) or (
+            not blames and git_blame(root, str(rel / "component.toml")) is not None) else "no git history: stamps pinned as baseline"
     ctx.update(render=render_state)
 
     # files

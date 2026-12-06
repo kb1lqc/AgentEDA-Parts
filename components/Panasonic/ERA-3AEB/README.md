@@ -2,7 +2,7 @@
 
 # ERA-3AEB
 
-Checked by a person: 0 of 16 rows that matter (28 rows in all). Review: python3 tools/review.py ERA-3AEB
+Review status: `python3 tools/status.py ERA-3AEB` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 

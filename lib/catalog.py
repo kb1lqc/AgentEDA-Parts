@@ -405,7 +405,7 @@ def export_check_command(args):
         print("not written: the export check must be MATCH")
         return 1
     record = stamps.review_dir(folder) / EXPORT_RECORD
-    record.parent.mkdir(exist_ok=True)
+    record.parent.mkdir(parents=True, exist_ok=True)
     if groups is not None and not groups <= set(result["groups"]):
         print(f"ERROR: --groups {sorted(groups - set(result['groups']))} not in this catalog")
         return 2

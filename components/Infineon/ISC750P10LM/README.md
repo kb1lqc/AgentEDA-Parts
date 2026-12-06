@@ -2,7 +2,7 @@
 
 # ISC750P10LM
 
-Checked by a person: 0 of 17 rows that matter (45 rows in all). Review: python3 tools/review.py ISC750P10LM
+Review status: `python3 tools/status.py ISC750P10LM` (kept outside the package).
 
 Terms: [glossary](../../../CONTRIBUTING.md#glossary).
 
