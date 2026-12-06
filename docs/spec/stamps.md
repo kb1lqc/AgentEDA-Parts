@@ -45,6 +45,11 @@ a stamp on `main` of a row the pinned tag holds differently is STALE there. Unse
 checkout's stamp files (a WARN when set). Opt-in (`lib.stamps.use_source`, for one `lib.label` run, restored after it): the stamp writer, the CI
 checks and `lib.check` of the stamp files themselves read the checkout. `machine.toml` stays with the part's content.
 
+A `pcb` cache copy of a tagged part (`<...>/components/<Mfr>/<Value>/<X.Y.Z>/` with its `component.toml`, AgentEDA
+`docs/workspace.md` rule 7) has no `review/` beside it. `lib.stamps.pcb_cached` recognises it; its review dir is
+`review/<Mfr>/<Value>/` (version dropped), and its stamp files and `machine.toml` are read from the `use_source` tree.
+Without a source it reads none, so a caller that loads parts from the cache sets one first.
+
 ## Auto-merge (T1 step 2)
 `tools/automerge.py` gives the verdict and `.github/workflows/automerge.yml` acts on it. The workflow runs on
 `workflow_run` after `verify` passes on a PR, or after an approving review (`review-approved.yml`). It runs main's copy

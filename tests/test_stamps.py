@@ -124,6 +124,23 @@ class StampSource(Part):
         self.on_main("carol", f'[revoke."iq"]\ntarget = "alice {H}"\nreason = "wrong row"\n')
         self.assertNotIn("iq", stamps.lines(self.d, {"iq": self.cur}))
 
+    def test_pcb_cache_copy_reads_the_source_tree(self):
+        """A `pcb` cache copy (components/<Mfr>/<Value>/<X.Y.Z>/) has no review/ beside it: stamps and machine stamps
+        come from the source tree at review/<Mfr>/<Value>/, never review/<Mfr>/<Value>/<X.Y.Z>/."""
+        import shutil
+        cache = self.root / "pcb-cache/AgentEDA-Parts/components/Acme/X/0.9.0"
+        shutil.copytree(self.d, cache)
+        self.assertTrue(stamps.pcb_cached(cache))
+        self.assertFalse(stamps.pcb_cached(self.d))
+        self.assertEqual(stamps.review_dir(cache), self.root / "pcb-cache/AgentEDA-Parts/review/Acme/X")
+        self.on_main("alice", f'[stamp."iq"]\nhash = "{self.cur}"\ndate = "2026-11-01"\n')
+        shutil.copy(self.root / "review/Acme/X/machine.toml", self.main / "review/Acme/X/machine.toml")
+        self.assertEqual(stamps.lines(cache, {"iq": self.cur}), {})  # no source: nothing beside the cache
+        stamps.use_source(self.main, "abc123")
+        got = stamps.lines(cache, {"iq": self.cur})
+        self.assertEqual(got["iq"], f"human:alice 2026-11-01 row {self.cur}")
+        self.assertEqual(got["vos"], "tester 2026-11-20 page-image ds_review abc")  # machine.toml from the source
+
     def test_env_and_missing_tree(self):
         self.on_main("alice", "")
         with mock.patch.dict(os.environ, {stamps.ENV: str(self.main), stamps.ENV_SHA: "f00"}):
