@@ -93,6 +93,54 @@ class Lines(Part):
         self.assertIn("review/ inside the package", errs)
 
 
+class StampSource(Part):
+    """Rule 8 of AgentEDA docs/workspace.md: labels read human stamps from a `main` tree, rows from the checkout."""
+
+    def setUp(self):
+        super().setUp()
+        self.main = self.root / "main-tree"
+        self.cur = row_hash(tomllib.loads((self.d / "component.toml").read_text())["param"]["iq"])[:12]
+        self.addCleanup(stamps.use_source, "", "")  # back to the checkout for the next test
+
+    def on_main(self, login, text):
+        f = self.main / "review/Acme/X/stamps" / f"{login}.toml"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+
+    def test_main_stamps_count_checkout_ones_do_not(self):
+        self.on_main("alice", f'[stamp."iq"]\nhash = "{self.cur}"\ndate = "2026-11-01"\n')
+        SF.raw_entry(self.d, "bob", f'[stamp."iq"]\nhash = "{self.cur}"\ndate = "2026-12-01"\n')  # not merged yet
+        self.assertEqual(stamps.use_source(self.main, "abc123"), {"from": "main", "sha": "abc123"})
+        self.assertEqual(stamps.lines(self.d, {"iq": self.cur})["iq"], f"human:alice 2026-11-01 row {self.cur}")
+        self.assertEqual([f.stem for f in stamps.stamp_files(self.d, own=True)], ["bob"])  # lib.check: the checkout
+        stamps.use_source("", "")
+        self.assertEqual(stamps.source(), {"from": "checkout", "sha": ""})
+        self.assertTrue(stamps.lines(self.d, {"iq": self.cur})["iq"].startswith("human:bob"))
+
+    def test_other_hash_is_not_current_and_a_revoke_on_main_drops_it(self):
+        self.on_main("alice", f'[stamp."iq"]\nhash = "{H}"\ndate = "2026-11-01"\n')
+        stamps.use_source(self.main)
+        self.assertEqual(stamps.lines(self.d, {"iq": self.cur})["iq"], f"human:alice 2026-11-01 row {H}")  # STALE pin
+        self.on_main("carol", f'[revoke."iq"]\ntarget = "alice {H}"\nreason = "wrong row"\n')
+        self.assertNotIn("iq", stamps.lines(self.d, {"iq": self.cur}))
+
+    def test_env_and_missing_tree(self):
+        self.on_main("alice", "")
+        with mock.patch.dict(os.environ, {stamps.ENV: str(self.main), stamps.ENV_SHA: "f00"}):
+            self.assertEqual(stamps.use_source(), {"from": "main", "sha": "f00"})
+        with mock.patch.dict(os.environ, {stamps.ENV: str(self.root / "nowhere")}):
+            self.assertEqual(stamps.use_source()["from"], "checkout")
+
+    def test_label_json_carries_the_source(self):
+        self.on_main("alice", f'[stamp."iq"]\nhash = "{self.cur}"\ndate = "2026-11-01"\n')
+        out = []
+        with mock.patch.dict(os.environ, {stamps.ENV: str(self.main), stamps.ENV_SHA: "f00"}), \
+                mock.patch("builtins.print", lambda *a, **k: out.append(a[0] if a else "")):
+            label.main(["--all", "--json"], root=self.root)
+        self.assertEqual(json.loads(out[0])[0]["stamp_source"], {"from": "main", "sha": "f00"})
+        self.assertEqual(stamps.source(), {"from": "checkout", "sha": ""})  # nothing leaks past main()
+
+
 class Migration(Part):
     def make(self, body=None, pdf=None):  # a pre-T1 part: inline stamps, ledger inside the package
         body = BODY + PINS if body is None else body
