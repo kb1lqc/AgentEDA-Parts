@@ -35,6 +35,16 @@ that step), then `python3 tools/verify.py --regen --all` drops the stamp fields 
 checks every stamp still counts and machine pins are kept, and `--snapshot FILE` records labels for a real repo. After it
 the inline format is not read.
 
+## Stamp source (T1 step 4)
+
+Labels read human stamps from `main` (AgentEDA `docs/workspace.md` rule 8), rows from the checkout or pinned tag.
+`lib.label` reads `$AGENTEDA_STAMPS_FROM`, a tree holding `review/<Mfr>/<Value>/stamps/` (a `git archive` of `main`;
+`agenteda status` fetches and caches it), and `$AGENTEDA_STAMPS_SHA`, its commit; `--json` gives each label
+`stamp_source = {from = "main" | "checkout", sha}`. A stamp counts only if its hash is the row's hash in the checkout, so
+a stamp on `main` of a row the pinned tag holds differently is STALE there. Unset, or a path without `review/`: the
+checkout's stamp files (a WARN when set). Opt-in (`lib.stamps.use_source`, for one `lib.label` run, restored after it): the stamp writer, the CI
+checks and `lib.check` of the stamp files themselves read the checkout. `machine.toml` stays with the part's content.
+
 ## Auto-merge (T1 step 2)
 `tools/automerge.py` gives the verdict and `.github/workflows/automerge.yml` acts on it. The workflow runs on
 `workflow_run` after `verify` passes on a PR, or after an approving review (`review-approved.yml`). It runs main's copy

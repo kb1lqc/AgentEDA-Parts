@@ -62,9 +62,36 @@ def _toml(f):
         return None
 
 
-def stamp_files(folder):
-    """Sorted stamps/<login>.toml files of a component."""
+ENV = "AGENTEDA_STAMPS_FROM"  # a tree holding review/<Mfr>/<Value>/stamps/: Parts `main`, fetched by agenteda
+ENV_SHA = "AGENTEDA_STAMPS_SHA"  # that tree's commit
+_source = None  # (root, sha) while use_source() is on: human stamp files are read there, rows from the checkout
+
+
+def use_source(root=None, sha=None):
+    """Read human stamp files from root/review/<Mfr>/<Value>/stamps/ instead of the checkout's (AgentEDA
+    docs/workspace.md rule 8: labels read stamps from `main`; a stamp counts only if its hash is the row's here). root
+    None: $AGENTEDA_STAMPS_FROM and $AGENTEDA_STAMPS_SHA; unset, or not a dir with review/, reads the checkout. Opt-in:
+    only lib.label calls it; writers and CI checks always read the checkout. Returns source()."""
+    global _source
+    import os
+    if root is None:
+        root, sha = os.environ.get(ENV) or None, os.environ.get(ENV_SHA) or sha
+    _source = (Path(root), sha or "") if root and (Path(root) / REVIEW).is_dir() else None
+    return source()
+
+
+def source():
+    """{"from": "main" | "checkout", "sha": commit or ""}: where human stamp files are read."""
+    return {"from": "main", "sha": _source[1]} if _source else {"from": "checkout", "sha": ""}
+
+
+def stamp_files(folder, own=False):
+    """Sorted stamps/<login>.toml files of a component: from the use_source() tree when on (own=True: always the
+    checkout's, for lib.check of the files themselves)."""
     d = review_dir(folder) / STAMPS
+    root = repo_root(folder)
+    if _source and not own and root is not None:
+        d = _source[0] / review_dir(folder).relative_to(root) / STAMPS
     return sorted(d.glob("*.toml")) if d.is_dir() else []
 
 
@@ -217,7 +244,7 @@ def problems(folder, known=None):
             continue
         out.append(("ERROR", f"{_shown(rdir)}/{rel}: only review.toml, export_check.toml, machine.toml and stamps/<login>.toml "
                              f"belong in the review dir (page images live in the git-ignored .review-cache/); delete it"))
-    for f in stamp_files(folder):
+    for f in stamp_files(folder, own=True):
         name = f"stamps/{f.name}"
         if not LOGIN_RE.match(f.stem):
             out.append(("ERROR", f"{name}: the file name must be a GitHub login"))

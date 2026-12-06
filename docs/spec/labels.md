@@ -75,7 +75,8 @@ name and type). `--stock-footprint <Lib>:<Name>` copies a KiCad stock footprint 
 
 ## Commands
 
-- `python3 -m lib.label [Value ...] [--all] [--json]`: one label line per part; exit 0.
+- `python3 -m lib.label [Value ...] [--all] [--json]`: one label line per part; exit 0. Human stamps from
+  `$AGENTEDA_STAMPS_FROM` when set (`docs/spec/stamps.md`, "Stamp source").
 - `python3 -m lib.land <Value | components/<Mfr>/<Value>> [--json]`: the measured pads and quantities, then each mapped
   row against its datasheet value and the footprint state; exit 2 when the part is not found or ambiguous.
 - `python3 tools/status.py <Value> [--json]`: the release status with the label line, reasons and footprint findings.
