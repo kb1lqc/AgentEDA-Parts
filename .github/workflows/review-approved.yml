@@ -1,0 +1,14 @@
+name: review-approved
+# An approving review wakes the automerge workflow (workflow_run), which runs main's copy of its code with a write
+# token. This workflow has no permissions and runs nothing of the PR's.
+on:
+  pull_request_review:
+    types: [submitted]
+permissions: {}
+jobs:
+  approved:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo "approved"

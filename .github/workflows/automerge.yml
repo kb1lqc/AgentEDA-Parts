@@ -1,0 +1,79 @@
+name: automerge
+# CI's own merge path (docs/spec/stamps.md "Auto-merge"; AgentEDA docs/workspace.md rules 5, 9, 10). After `verify`
+# passes on a PR, or an approving review arrives, it runs main's tools/automerge.py (never the PR's) on the PR head:
+# stamp-only and part PRs merge; a part PR that lapses a current human stamp gets the <!-- lapsed-stamps --> comment
+# and merges only after one approval from someone other than the author; everything else waits for a person.
+# Same-repo, non-draft, open PRs only; an open "changes requested" review blocks it; the merge is pinned to the head SHA
+# that passed.
+on:
+  workflow_run:
+    workflows: [verify, review-approved]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+concurrency:
+  group: automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'pull_request_review') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verdict, comment, merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.state == "open")][0].number // empty')
+          [ -n "$pr" ] || { echo "no open PR for $SHA"; exit 0; }
+          gh pr view "$pr" --repo "$REPO" --json author,headRefOid,isDraft,isCrossRepository > "$RUNNER_TEMP/pr.json"
+          author=$(jq -r .author.login "$RUNNER_TEMP/pr.json")
+          if [ "$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")" != "$SHA" ] || [ "$(jq -r .isDraft "$RUNNER_TEMP/pr.json")" = true ] \
+             || [ "$(jq -r .isCrossRepository "$RUNNER_TEMP/pr.json")" = true ]; then
+            echo "PR #$pr: head moved, draft, or from a fork; nothing to do"; exit 0
+          fi
+          verify=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=verify" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion // empty')
+          [ "$verify" = success ] || { echo "PR #$pr: verify is '${verify:-missing}' on $SHA"; exit 0; }
+          gh api --paginate "repos/$REPO/pulls/$pr/reviews" > "$RUNNER_TEMP/reviews.json"
+          approvals=$(jq -rs 'add // [] | map(select(.commit_id == env.SHA and (.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")))
+            | group_by(.user.login) | map(select(last.state == "APPROVED") | last.user.login) | join(",")' "$RUNNER_TEMP/reviews.json")
+          blocked=$(jq -rs 'add // [] | map(select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED"))
+            | group_by(.user.login) | map(select(last.state == "CHANGES_REQUESTED") | last.user.login) | join(",")' "$RUNNER_TEMP/reviews.json")
+          git fetch -q origin "$SHA"
+          python3 tools/automerge.py --main origin/main --head "$SHA" --author "$author" --approvals "$approvals" \
+            | tee "$RUNNER_TEMP/verdict.json"
+          python3 tools/automerge.py --main origin/main --head "$SHA" --author "$author" --comment > "$RUNNER_TEMP/comment.md"
+          gh api --paginate "repos/$REPO/issues/$pr/comments" > "$RUNNER_TEMP/comments.json"
+          id=$(jq -rs 'add // [] | map(select(.body | contains("<!-- lapsed-stamps -->")))[0].id // empty' "$RUNNER_TEMP/comments.json")
+          if [ ! -s "$RUNNER_TEMP/comment.md" ]; then
+            [ -z "$id" ] || gh api -X DELETE "repos/$REPO/issues/comments/$id"
+          elif [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          fi
+          {
+            echo "### automerge: PR #$pr"
+            echo '```json'; cat "$RUNNER_TEMP/verdict.json"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$blocked" ]; then
+            echo "PR #$pr: changes requested by $blocked; a person merges"
+          elif [ "$(jq -r .merge "$RUNNER_TEMP/verdict.json")" = true ]; then
+            gh pr merge "$pr" --repo "$REPO" --merge --match-head-commit "$SHA"
+          fi

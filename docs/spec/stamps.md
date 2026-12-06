@@ -24,4 +24,25 @@ A stamp counts once it is on `main` (rule 1): a label needs no tag. Part READMEs
 Migration, once per repo: `python3 tools/migrate_stamps.py` (`--dry-run`) moves every inline `verified` line and the
 in-package `review/` here, then `python3 tools/verify.py --regen --all`; `tests/test_stamps.py` shows every label and count
 is the same before and after, and `--snapshot FILE` records them for a real repo. After it the inline format is not read.
-Planned (T1 step 2): stamp-only PRs auto-merge when CI proves own file, append-only and hash match.
+
+## Auto-merge (T1 step 2)
+`tools/automerge.py` gives the verdict and `.github/workflows/automerge.yml` acts on it. The workflow runs on
+`workflow_run` after `verify` passes on a PR, or after an approving review (`review-approved.yml`). It runs main's copy
+of the tool on the PR head, never the PR's copy. It skips forks, drafts and a head that has moved since the run.
+- **stamp-only**: every changed file is the author's own `review/<Mfr>/<Value>/stamps/<login>.toml`, and none is
+  deleted. Each change must be append-only and hash-matched:
+  - a new `[stamp]` whose hash is the row's hash on main's ledger;
+  - a changed `[stamp]` only when its old hash no longer matches main (refreshing one's own stale stamp);
+  - a new `[revoke]` naming a stamp that is on main (anyone may revoke; it needs no approval);
+  - no entry removed and no revoke changed.
+  It merges. Any other file in the PR (even a generated one) makes it manual.
+- **part**: only `components/<Mfr>/<Value>/**` (no component.toml deleted), the review dir's `review.toml`,
+  `export_check.toml` and `machine.toml`, `docs/PARTS.md`, `docs/EQUATIONS.md`, and `README.md` inside its generated
+  block. It merges, unless it lapses a stamp. A lapse is a row or pinout that main's ledger has HUMAN_VERIFIED and the
+  head's ledger hashes differently or drops. Then CI posts the `<!-- lapsed-stamps -->` comment (lapsed keys, the
+  `.github/CODEOWNERS` owners, the review command). The PR merges after one approval of the head commit from someone
+  other than the author.
+- **manual**: anything else, including stamps mixed with other changes. A person merges.
+A reviewer's open "changes requested" blocks every auto-merge.
+The merge is `gh pr merge --merge --match-head-commit <sha>` with the workflow token. `tools/check_stamps.py` still fails
+any PR that changes someone else's stamp file.
