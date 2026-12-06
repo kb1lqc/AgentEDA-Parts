@@ -33,7 +33,7 @@ def put(folder, key, line):
     elif line.startswith("human:"):
         raise ValueError(f"a malformed human stamp has no stamp-file form: {line!r}")
     else:
-        M.write_machine(rdir, {key: line})
+        M.write_machine(rdir, {key: line}, {key: (M.current_hashes(folder).get(key) or "0" * 12)[:12]})
 
 
 def remove(folder, key):
@@ -48,10 +48,11 @@ def remove(folder, key):
                 S.write_stamps(f, rest)
     mf = rdir / S.MACHINE
     if mf.is_file():
-        rows = {k: e["verified"] for k, e in (tomllib.loads(mf.read_text()).get("row") or {}).items() if k != key}
+        rows, hashes = M._machine(mf)
+        rows.pop(key, None)
         mf.unlink()
         if rows:
-            M.write_machine(rdir, rows)
+            M.write_machine(rdir, rows, {k: h for k, h in hashes.items() if k in rows})
 
 
 def raw_entry(folder, login, text):

@@ -5,174 +5,145 @@ datasheet_url = ""
 datasheet_file = "docs/datasheets/panasonic-fixed-resistors-catalog-2026-05.pdf"
 datasheet_rev = "Products catalog 2026.5; page footers dated 29-May-25 (printed pp.8-11)"
 component_sha256 = "81f626dc686df430bf76e31387785649cf67e65ab53b52880045772a0123047c"
-backfill = "git blame"
 sheets = ["DMM0000COL17.pdf", "panasonic-fixed-resistors-catalog-2026-05.pdf"]
 
 [pinout]
-state = "NEW"
 hash = "cc2c2093ccd6b24c61c111b83f263713a26ba0041ad4436a6a097fc007caf5ed"
 
 [[pinout.page]]
 pdf_page = 12
 
 [row.p70]
-state = "NEW"
 hash = "9c012dc1d9cfc5c8e794a48f7c7720fe4af79451d43ed678750f0cb912177086"
 printed_page = 10
 pdf_page = 12
 
 [row.v_limit]
-state = "NEW"
 hash = "8294e5c53b5786afd3b981c9c9356f12aead38577cc9f0c1e074295a16550a53"
 printed_page = 10
 pdf_page = 12
 
 [row.v_overload]
-state = "NEW"
 hash = "5687d99d46b34366772686038ad364fc4b9dbd261ff58713056a7f3eb6f7c2c4"
 printed_page = 10
 pdf_page = 12
 
 [row.rcwv_rule]
-state = "NEW"
 hash = "910a844f0d91b7bfdba697f9176ccea7c6803cc48ce8c3d1e3eee055c39eb520"
 printed_page = 10
 pdf_page = 12
 
 [row.category_temp]
-state = "NEW"
 hash = "7d81152a31235e881de5e689ee2a077829d26d1b3e4de2569df8433d19bb3b77"
 printed_page = 10
 pdf_page = 12
 
 [row.derate_knee]
-state = "NEW"
 hash = "b3eafaba4180ef6d41d6413f1e299541535787a2a4884067097b637310c87521"
 printed_page = 10
 pdf_page = 12
 
 [row.derate_zero]
-state = "NEW"
 hash = "af578442b4f06aace424de2dadd731e2b3daf98a2bcaa711a5955fea41c6e47e"
 printed_page = 10
 pdf_page = 12
 
 [row.tol]
-state = "NEW"
 hash = "54d80b25d8ad9ee212da6f259b1ef59ff033f0ba7de57809ce54458b3cde8f54"
 printed_page = 10
 pdf_page = 12
 
 [row.res_range]
-state = "NEW"
 hash = "a078f83465dd9b745b720b3d6a8555138a7d4bd13e09c214febcfa19d42e7a8b"
 printed_page = 10
 pdf_page = 12
 
 [row.tcr_10r_2m2]
-state = "NEW"
 hash = "d483e2ff09f9b551c1db08eeeaa692878c5935b8fe4a1989abfbbbdc7e2c8a4e"
 printed_page = 10
 pdf_page = 12
 
 [row.perf_overload]
-state = "NEW"
 hash = "66ea04f679389f7277e37a2db366149ccdc61190ae5b181e3c02b115e57da24a"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_soldering_heat]
-state = "NEW"
 hash = "6db78448b6e13b346c2ddc8785e13c4eb2bc57e486d5d02327f9973a38a82cd1"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_rapid_change]
-state = "NEW"
 hash = "76f178ff3a59809e55622d8dcd193dba1e4e5af027f8e84341b9fa000e20bce9"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_high_temp_exposure]
-state = "NEW"
 hash = "0d5203ddf96ce0541ac696353ba0f58389b8c5bbc77089ca053a4f56747db492"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_damp_heat]
-state = "NEW"
 hash = "3bb06f8dad610df4c6532d83b5fa0b3fccb55ba9b5337844e53da13c3daa8ecb"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_load_life_humidity]
-state = "NEW"
 hash = "6d8093bb51339eb8eda093d75be62e1148cc46a8324e71730ced42dc5d9b9ecc"
 printed_page = 11
 pdf_page = 13
 
 [row.perf_endurance_70c]
-state = "NEW"
 hash = "365c02d48bbd147e818de226a9649076e0be871a4c6284deb33243db8da341e9"
 printed_page = 11
 pdf_page = 13
 
 [row.aec_grade]
-state = "NEW"
 hash = "441ca56fe81fb515b67a1c288e7c79bd1bd80dee2f8cc7c372461d5c9c365a2e"
 printed_page = 10
 pdf_page = 12
 
 [row.dim_l]
-state = "NEW"
 hash = "d8583f6c47f08e192ea6393737cc904a5b385c2e479e99e97a6f464ebe6760c7"
 printed_page = 11
 pdf_page = 13
 
 [row.dim_w]
-state = "NEW"
 hash = "8706d857d44dd1b4d22a2217b2ae643946ccab4b018638d7f9b371d64dc1a420"
 printed_page = 11
 pdf_page = 13
 
 [row.dim_a]
-state = "NEW"
 hash = "ae9905bbe99e3b19aa7211b2888cebac6faf27d0cbd6ecf2169ba33012ff759b"
 printed_page = 11
 pdf_page = 13
 
 [row.dim_b]
-state = "NEW"
 hash = "a24b3817a9ea1bcc438ca6455ca5f42818df2fb875ec81d5046016d1edfcb79c"
 printed_page = 11
 pdf_page = 13
 
 [row.dim_t]
-state = "NEW"
 hash = "fdf563c7e78dc445aef65050939c7f4d59896bf5ca8d0b265f659a0bffb18e26"
 printed_page = 11
 pdf_page = 13
 
 [row.mass]
-state = "NEW"
 hash = "6fb86251980adc40892a6e2a453db9c00d017f6fd783fa0762f4728b5f3840cc"
 printed_page = 11
 pdf_page = 13
 
 [row.land_a]
-state = "NEW"
 hash = "d4cab6515fbff94fe4b47a94da5fda1dac7c496647235350cae7d83a4e9ddf3b"
 sheet = "DMM0000COL17.pdf"
 pdf_page = 1
 
 [row.land_b]
-state = "NEW"
 hash = "836cc93702a37f1eae649f59ad9b740cf8c96c4006f6337d14fcdd2d89994c6a"
 sheet = "DMM0000COL17.pdf"
 pdf_page = 1
 
 [row.land_c]
-state = "NEW"
 hash = "772cc408bd1f32828f13b87e59dc76602b25bf316114b6b651936c9ef07b1566"
 sheet = "DMM0000COL17.pdf"
 pdf_page = 1

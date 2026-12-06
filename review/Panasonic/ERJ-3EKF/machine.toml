@@ -1,4 +1,5 @@
-# Machine stamps (docs/spec/review.md "Stamp files"): never a human check. Moved out of the package by tools/migrate_stamps.py.
+# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by tools/migrate_stamps.py.
 
 [row."perf_soldering_heat"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "40ba56d3e4b0"

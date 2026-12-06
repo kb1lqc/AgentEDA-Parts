@@ -14,7 +14,10 @@ Per component dir:
     review/<Mfr>/<Value>/machine.toml;
   - the `verified` lines are removed (a [pinout] table left empty goes too); the parsed TOML is otherwise unchanged
     (checked before writing);
-  - components/<Mfr>/<Value>/review/review.toml and export_check.toml move to review/<Mfr>/<Value>/ (`git mv`).
+  - components/<Mfr>/<Value>/review/review.toml and export_check.toml move to review/<Mfr>/<Value>/ (`git mv`);
+  - each machine stamp gets `hash`: the ledger's stamp_hash[:12] for its row (pin_machine; --pin-machine runs only this
+    step, for a repo migrated before the ledger stopped holding stamps). It must run before the regeneration, which
+    drops stamp fields from the ledger.
 A malformed `human:` stamp is refused (nothing is written); fix it first. Then run
 `python3 tools/verify.py --regen --all` (ledgers and READMEs). --snapshot writes every part's label, counts and checked
 rows as JSON, so the labels before and after can be compared (tests/test_migrate_stamps.py; the PR's evidence).
@@ -115,24 +118,80 @@ def plan_part(folder):
     return plan
 
 
-def machine_text(rows):
+def machine_text(rows, hashes=None):
+    """machine.toml text: rows {key: line}, hashes {key: hash12} (written when known)."""
+    hashes = hashes or {}
     text = ("# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by "
             "tools/migrate_stamps.py.\n")
     for k in sorted(rows):
         text += f'\n[row."{k}"]\nverified = {json.dumps(rows[k])}\n'
+        if hashes.get(k):
+            text += f'hash = "{hashes[k]}"\n'
     tomllib.loads(text)
     return text
 
 
-def write_machine(rdir, rows):
-    """Merge {key: line} into review/<Mfr>/<Value>/machine.toml (a key there is replaced)."""
+def _machine(f):
+    """({key: line}, {key: hash12}) of a machine.toml ({} and {} when absent)."""
+    if not Path(f).is_file():
+        return {}, {}
+    rows = tomllib.loads(Path(f).read_text(encoding="utf-8")).get("row") or {}
+    return ({k: e["verified"] for k, e in rows.items() if isinstance(e, dict) and "verified" in e},
+            {k: e["hash"] for k, e in rows.items() if isinstance(e, dict) and isinstance(e.get("hash"), str)})
+
+
+def write_machine(rdir, rows, pins=None):
+    """Merge {key: line} into review/<Mfr>/<Value>/machine.toml (a key there is replaced; its hash dropped unless pins
+    {key: hash12} gives one)."""
     f = Path(rdir) / stamps.MACHINE
-    old = {}
-    if f.is_file():
-        old = {k: e["verified"] for k, e in (tomllib.loads(f.read_text(encoding="utf-8")).get("row") or {}).items()
-               if isinstance(e, dict) and "verified" in e}
+    old, hashes = _machine(f)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(machine_text({**old, **rows}), encoding="utf-8")
+    keep = {k: h for k, h in hashes.items() if k not in rows}
+    f.write_text(machine_text({**old, **rows}, {**keep, **(pins or {})}), encoding="utf-8")
+
+
+def current_hashes(folder):
+    """{key: row hash} of a component dir now: [param] rows, variants.toml overrides and `pinout`."""
+    from lib.component import override_rows, pinout_hash, row_hash, variants_of
+    data = tomllib.loads((Path(folder) / "component.toml").read_text(encoding="utf-8")) \
+        if (Path(folder) / "component.toml").is_file() else {}
+    params = data.get("param") or {}
+    out = {k: row_hash(t) for k, t in params.items() if isinstance(t, dict)}
+    if variants_of(folder):
+        out.update({k: row_hash(m) for k, (m, _o) in override_rows(folder, params).items()})
+    if data.get("pin"):
+        out["pinout"] = pinout_hash(data["pin"])
+    return out
+
+
+def pin_machine(root, dry_run=False):
+    """(exit code, printed lines): give every machine stamp without `hash` the ledger's stamp_hash[:12] for its row (the
+    hash it was made on); when no ledger pins it (a new machine stamp, or no ledger yet), the row's current hash, as a
+    ledger run pinned a new stamp. Refused, nothing written, for a key that is no row of the part."""
+    root = Path(root)
+    plans, bad = {}, []
+    for f in sorted(root.glob(f"{stamps.REVIEW}/*/*/{stamps.MACHINE}")):
+        rows, hashes = _machine(f)
+        led = tomllib.loads((f.parent / stamps.LEDGER).read_text(encoding="utf-8")) \
+            if (f.parent / stamps.LEDGER).is_file() else {}
+        now = current_hashes(root / "components" / f.parent.relative_to(root / stamps.REVIEW))
+        add = {}
+        for k in sorted(set(rows) - set(hashes)):
+            r = led.get("pinout") if k == "pinout" else (led.get("row") or {}).get(k)
+            h = (r.get("stamp_hash") if isinstance(r, dict) else None) or now.get(k)
+            if isinstance(h, str) and re.fullmatch(r"[0-9a-f]{12,64}", h):
+                add[k] = h[:12]
+            else:
+                bad.append(f"refused: {f.relative_to(root)} [row.{k}]: no such row in the part (nothing to pin)")
+        if add:
+            plans[f] = (rows, {**hashes, **add})
+    if bad:
+        return 1, bad + ["nothing written"]
+    for f, (rows, hashes) in plans.items():
+        if not dry_run:
+            f.write_text(machine_text(rows, hashes), encoding="utf-8")
+    n = sum(len(h) for _r, h in plans.values())
+    return 0, [f"{'would pin' if dry_run else 'pinned'} machine stamps in {len(plans)} part(s) ({n} entries)"]
 
 
 def git_mv(root, src, dst):
@@ -179,7 +238,13 @@ def migrate(root, dry_run=False):
         for f, text in p["files"].items():
             f.write_text(text, encoding="utf-8")
     out.append(f"{'would move' if dry_run else 'moved'}: {n_h} human stamp(s), {n_m} machine stamp(s), {n_mv} review "
-               f"record(s)" + ("" if dry_run else "; next: python3 tools/verify.py --regen --all"))
+               f"record(s)")
+    if not dry_run:
+        rc, more = pin_machine(root)
+        out += more
+        if rc:
+            return rc, out
+        out.append("next: python3 tools/verify.py --regen --all")
     return 0, out
 
 
@@ -202,12 +267,13 @@ def main(argv=None):
     ap.add_argument("--root", default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--dry-run", action="store_true", help="print what would move; write nothing")
     ap.add_argument("--snapshot", metavar="FILE", help="write every part's label and checked rows as JSON, then exit")
+    ap.add_argument("--pin-machine", action="store_true", help="only give machine stamps the hash their ledger row pins")
     a = ap.parse_args(argv)
     if a.snapshot:
         Path(a.snapshot).write_text(json.dumps(snapshot(a.root), indent=1, sort_keys=True) + "\n")
         print(f"snapshot: {a.snapshot}")
         return 0
-    rc, lines = migrate(a.root, a.dry_run)
+    rc, lines = pin_machine(a.root, a.dry_run) if a.pin_machine else migrate(a.root, a.dry_run)
     print("\n".join(lines))
     return rc
 

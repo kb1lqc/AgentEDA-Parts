@@ -41,12 +41,7 @@ _LEDGER_BAD = ("STALE", "PDF_CHANGED")
 def _ledger_unverified(path):
     """Param keys whose review/review.toml row state is STALE or PDF_CHANGED (none when the file is absent or unreadable;
     lib.check reports a bad ledger)."""
-    f = stamps.review_dir(path) / stamps.LEDGER
-    try:
-        with open(f, "rb") as fh:
-            rows = tomllib.load(fh).get("row", {})
-    except (OSError, tomllib.TOMLDecodeError):
-        return set()
+    rows = stamps.ledger(path).get("row") or {}
     return {k for k, r in rows.items() if isinstance(r, dict) and r.get("state") in _LEDGER_BAD}
 
 
@@ -96,12 +91,12 @@ LEDGER_STATES = ("HUMAN_VERIFIED", "MACHINE_CHECKED", "STALE", "PDF_CHANGED", "N
 
 
 def ledger_state_of(h, stamp, stamp_hash, pinout=False):
-    """The review.toml state of a Param row (docs/spec/review.md): h = row hash, stamp = its `verified`, stamp_hash = the
-    ledger's pin of the stamped row. pinout=True: h is the pins hash and the stamp the pinout format. No PDF is read: a
-    changed datasheet file does not lapse a stamp. Shared by tools/ds_review.py and lib.check."""
+    """The ledger state of a Param row (docs/spec/review.md): h = row hash, stamp = its `verified`, stamp_hash = the hash
+    the stamp was made on (12 hex or full; lib.stamps.state_fields). pinout=True: h is the pins hash and the stamp the
+    pinout format. No PDF is read: a changed datasheet file does not lapse a stamp. Read through lib.stamps.ledger."""
     if stamp:
         m = (PINOUT_RE if pinout else HUMAN_RE).match(stamp)
-        if h != stamp_hash or (m and m["row"] != h[:12]):
+        if not stamp_hash or h[:12] != stamp_hash[:12] or (m and m["row"] != h[:12]):
             return "STALE"
         if stamp.startswith(HUMAN):
             return "HUMAN_VERIFIED" if m else "UNVERIFIED"  # a malformed human stamp verifies nothing
@@ -152,7 +147,7 @@ def _review(path, review_key, stamp, local_pdf=True, ledger=None, params=None):
     local_pdf is kept for callers and ignored: no PDF is read. ledger and params: the parsed review.toml and
     component.toml [param] (read from path when None)."""
     path = Path(path)
-    ledger = (_read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}) if ledger is None else ledger
+    ledger = stamps.ledger(path) if ledger is None else ledger
     pin = review_key == "pinout"  # the pinout record is [pinout], its stamp binds the [[pin]] list's hash
     row = (ledger.get("pinout") if pin else ledger.get("row", {}).get(review_key)) if review_key else None
     row = row if isinstance(row, dict) else None

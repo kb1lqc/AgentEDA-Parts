@@ -122,8 +122,8 @@ class Status(Stamped):
         self.edit("typ = 1.2\nmax = 3", "typ = 1.2\nmax = 2")
         led = self.rdir / "review.toml"
         text = led.read_text()
-        led.write_text(text.replace('state = "HUMAN_VERIFIED"', 'state = "NEW"'))
-        self.assertEqual(RS.checked_rows(self.d), {}, "ledger not HUMAN_VERIFIED: not checked")
+        led.write_text(text.replace("[row.iq]\n", '[row.iq]\nstate = "NEW"\n'))  # a written state decides nothing
+        self.assertEqual(RS.checked_rows(self.d), {"iq": ("alice", "2026-11-20")})
         led.write_text(text)
         pdf = self.root / "docs/datasheets/x.pdf"
         pdf.write_bytes(pdf.read_bytes() + b"\n% changed\n")
@@ -338,13 +338,14 @@ class Readme(Stamped):
 
     def test_top_summary_index_and_markers(self):
         (self.d / "calc.py").write_text('INPUTS = {"f": {"a": "iq.typ"}}\n')
-        self.assertIn("1 parts from 1 manufacturers, 1 released", readme.top_table(self.root))
+        self.assertIn("1 parts from 1 manufacturers. ", readme.top_table(self.root))
         self.assertNotIn("Acme/X", readme.top_table(self.root))  # no per-part line in the README
         idx = readme.parts_index(self.root)
-        self.assertIn("## Acme\n\n| Part | What | Status |", idx)
-        self.assertIn("| [X](../components/Acme/X/README.md) |  | released |", idx)
-        (self.d / "calc.py").write_text('INPUTS = {"f": {"a": "iq.typ", "b": "vos"}}\n')
-        self.assertIn("| [X](../components/Acme/X/README.md) |  | 1 of 2 |", readme.parts_index(self.root))
+        self.assertIn("## Acme\n\n| Part | What |\n", idx)
+        self.assertIn("| [X](../components/Acme/X/README.md) |  |\n", idx)
+        before = (readme.top_table(self.root), idx)  # no review status: a stamp changes neither (docs/spec/stamps.md)
+        SF.remove(self.d, "iq")
+        self.assertEqual((readme.top_table(self.root), readme.parts_index(self.root)), before)
         top = self.root / "README.md"
         self.assertFalse(readme.update_top(self.root))  # no file or no markers: nothing written
         top.write_text("hand\n<!-- review-status:start -->\nold\n<!-- review-status:end -->\ntail\n")
@@ -785,8 +786,7 @@ class Fake:
     def __init__(self, **over):
         self.calls = []
         self.status = iter([(0, "?? scratch.txt\n"),
-                            (0, " M review/Acme/X/review.toml\n"
-                                "?? review/Acme/X/stamps/alice.toml\n")])  # a stamp changes no package file
+                            (0, "?? review/Acme/X/stamps/alice.toml\n")])  # a stamp changes only its stamp file
         self.over = over
 
     def __call__(self, cmd):
@@ -834,7 +834,7 @@ class Publish(unittest.TestCase):
         self.assertFalse(os.path.exists(f.calls[6][5]), "the ref list is removed")
         self.assertEqual(f.calls[7], ["py", "tools/verify.py", "--regen", "components/Acme/X"])  # only stamped parts
         self.assertEqual(f.calls[8], ["git", "status", "--porcelain", "--untracked-files=all"])  # a new stamp file shows
-        self.assertEqual(f.calls[9], ["git", "add", "--", "review/Acme/X/review.toml", "review/Acme/X/stamps/alice.toml"])
+        self.assertEqual(f.calls[9], ["git", "add", "--", "review/Acme/X/stamps/alice.toml"])
         self.assertEqual(f.calls[10][:3], ["git", "commit", "-m"])
         self.assertEqual(f.calls[10][3], "X: human check of 2 rows\n\nRows checked on the datasheet page image "
                                          "(tools/review.py):\n- X:iq\n- X:vos")
@@ -897,26 +897,20 @@ class Publish(unittest.TestCase):
         f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n M lib/readme.py\n M components/Acme/X/component.toml\n"
                                       "?? review/Acme/X/stamps/bob.toml\n")])
         rc, lines, calls = self.go(f)
-        self.assertEqual(rc, 1)  # a package file or another person's stamp file is never part of a stamp PR
-        self.assertIn("unexpected changes (lib/readme.py, components/Acme/X/component.toml, review/Acme/X/stamps/bob.toml)",
-                      lines[-1])
+        self.assertEqual(rc, 1)  # the ledger, a package file or another person's stamp file is never part of a stamp PR
+        self.assertIn("unexpected changes (review/Acme/X/review.toml, lib/readme.py, components/Acme/X/component.toml, "
+                      "review/Acme/X/stamps/bob.toml)", lines[-1])
         self.assertNotIn(["git", "add", "--"], calls)
 
-    def test_root_readme_status_table_is_committed(self):
-        f = Fake()
-        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n?? review/Acme/X/stamps/alice.toml\n M README.md\n")])
-        rc, lines, _ = self.go(f)
-        self.assertEqual(rc, 0, lines)
-        self.assertEqual(f.calls[9], ["git", "add", "--", "README.md", "review/Acme/X/review.toml",
-                                      "review/Acme/X/stamps/alice.toml"])
-
-    def test_parts_index_is_committed(self):
-        f = Fake()
-        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n?? review/Acme/X/stamps/alice.toml\n M docs/PARTS.md\n")])
-        rc, lines, _ = self.go(f)
-        self.assertEqual(rc, 0, lines)
-        self.assertEqual(f.calls[9], ["git", "add", "--", "docs/PARTS.md", "review/Acme/X/review.toml",
-                                      "review/Acme/X/stamps/alice.toml"])
+    def test_summaries_are_never_committed(self):
+        """A stamp changes no generated file (docs/spec/stamps.md): a changed README.md or docs/PARTS.md stops the job."""
+        for name in ("README.md", "docs/PARTS.md"):
+            f = Fake()
+            f.status = iter([(0, ""), (0, f"?? review/Acme/X/stamps/alice.toml\n M {name}\n")])
+            rc, lines, calls = self.go(f)
+            self.assertEqual(rc, 1, lines)
+            self.assertIn(f"unexpected changes ({name})", lines[-1])
+            self.assertNotIn(["git", "add", "--"], [c[:3] for c in calls])
 
     def test_top_files_match_what_regen_writes_and_verify_hashes(self):
         import tempfile
@@ -933,7 +927,7 @@ class Publish(unittest.TestCase):
 
     def test_other_root_files_still_unexpected(self):
         f = Fake()
-        f.status = iter([(0, ""), (0, " M review/Acme/X/review.toml\n M CONTRIBUTING.md\n M docs/README.md\n")])
+        f.status = iter([(0, ""), (0, "?? review/Acme/X/stamps/alice.toml\n M CONTRIBUTING.md\n M docs/README.md\n")])
         rc, lines, _ = self.go(f)
         self.assertEqual(rc, 1)
         self.assertIn("unexpected changes (CONTRIBUTING.md, docs/README.md)", lines[-1])
@@ -961,7 +955,7 @@ class Publish(unittest.TestCase):
         cmds = [ln for ln in lines if ln.startswith("$ ")]
         self.assertEqual(len(cmds), 13)
         self.assertEqual(lines[-1], "PR: https://github.com/OWNER/AgentEDA-Parts/pull/0")
-        self.assertIn("$ git add -- review/Acme/X/review.toml review/Acme/X/stamps/your-login.toml", lines)  # only the stamped part
+        self.assertIn("$ git add -- review/Acme/X/stamps/your-login.toml", lines)  # only the person's own stamp file
 
 
 class Server(unittest.TestCase):

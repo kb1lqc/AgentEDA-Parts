@@ -5,64 +5,43 @@ datasheet_url = ""
 datasheet_file = "docs/datasheets/GCM32Q7U2J682JX01-00B-EN.pdf"
 datasheet_rev = "00B"
 component_sha256 = "1e22555061d55490ee0489aa0a3e97734949c0a6ba1fefcadacdbfe9e10b11dc"
-backfill = "git blame"
 sheets = ["GCM32ER71C226ME19-01A-EN.pdf", "GCM32Q7U2J682JX01-00B-EN.pdf"]
 
 [pinout]
-state = "HUMAN_VERIFIED"
 hash = "b78130ca19ed0eade2fb8cbf7eb362327e8855e063f1ae174954c0bdb57b1a3b"
-stamp = "human:kb1lqc 2026-11-22 pins b78130ca19ed"
-stamp_hash = "b78130ca19ed0eade2fb8cbf7eb362327e8855e063f1ae174954c0bdb57b1a3b"
 
 [[pinout.page]]
 pdf_page = 2
 
 [row.land_a]
-state = "HUMAN_VERIFIED"
 hash = "59ce756e3e2361fe278eba47464d2c5c5b85d8fa6a71eaa785e0fea4b565067d"
-stamp = "human:kb1lqc 2026-11-22 row 59ce756e3e23"
-stamp_hash = "59ce756e3e2361fe278eba47464d2c5c5b85d8fa6a71eaa785e0fea4b565067d"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
-stamped_toml = "[param.land_a]\nname       = \"Land pattern dimension a (reflow)\"\nsymbol     = \"a\"\nkind       = \"mechanical\"\nscope      = \"na\"\nmin        = 2.0\nmax        = 2.4\nunit       = \"mm\"\nconditions = \"Reflow soldering, chip 3.2x2.5, code 32\"\ncite       = \"DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, a\"\nnote       = \"Letter label only in the DS figure; neutral name. Inferred meaning: gap between lands (not printed).\""
 
 [row.land_b]
-state = "HUMAN_VERIFIED"
 hash = "f76a9f0c4582ae7f08d7816e367f160e8ece401aa93a6654f377f021e7372ef5"
-stamp = "human:kb1lqc 2026-11-22 row f76a9f0c4582"
-stamp_hash = "f76a9f0c4582ae7f08d7816e367f160e8ece401aa93a6654f377f021e7372ef5"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
-stamped_toml = "[param.land_b]\nname       = \"Land pattern dimension b (reflow)\"\nsymbol     = \"b\"\nkind       = \"mechanical\"\nscope      = \"na\"\nmin        = 1.0\nmax        = 1.2\nunit       = \"mm\"\nconditions = \"Reflow soldering, chip 3.2x2.5, code 32\"\ncite       = \"DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, b\"\nnote       = \"Letter label only in the DS figure; neutral name. Inferred meaning: land length, outer side (not printed).\""
 
 [row.land_c]
-state = "HUMAN_VERIFIED"
 hash = "75b6f69143eede898525b0c98f592404c21a06319c7029a0af1ffa13bdb4415d"
-stamp = "human:kb1lqc 2026-11-22 row 75b6f69143ee"
-stamp_hash = "75b6f69143eede898525b0c98f592404c21a06319c7029a0af1ffa13bdb4415d"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 28
 pdf_page = 28
-stamped_toml = "[param.land_c]\nname       = \"Land pattern dimension c (reflow)\"\nsymbol     = \"c\"\nkind       = \"mechanical\"\nscope      = \"na\"\nmin        = 1.8\nmax        = 2.3\nunit       = \"mm\"\nconditions = \"Reflow soldering, chip 3.2x2.5, code 32\"\ncite       = \"DS p.28 (GCM32ER71C226ME19-01A-EN.pdf), 2. Land Dimensions, Table 2 Reflow Soldering Method, 3.2x2.5, c\"\nnote       = \"Letter label only in the DS figure; neutral name. Inferred meaning: land width across the chip (not printed).\""
 
 [row.tc_x7r]
-state = "NEW"
 hash = "90c3fccfef9f794405caa7ba48a16b9d0a399455e7880f4d626deca4f51aa458"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 2
 pdf_page = 2
 
 [row.op_temp_x7r]
-state = "HUMAN_VERIFIED"
 hash = "e53fccd1fbf96c5ed756bb0dd88956520728d69a2c5c384b3df5fa94cd4f63aa"
-stamp = "human:kb1lqc 2026-11-22 row e53fccd1fbf9"
-stamp_hash = "e53fccd1fbf96c5ed756bb0dd88956520728d69a2c5c384b3df5fa94cd4f63aa"
 sheet = "GCM32ER71C226ME19-01A-EN.pdf"
 printed_page = 2
 pdf_page = 2
-stamped_toml = "[param.op_temp_x7r]\ndielectric = \"X7R\"\nname       = \"Operating temperature range\"\nkind       = \"rec_op\"\nscope      = \"na\"\nmin        = -55\nmax        = 125\nunit       = \"degC\"\nconditions = \"\"\ncite       = \"DS p.2 (GCM32ER71C226ME19-01A-EN.pdf), Rated Value, Operating Temp. Range (-55 to 125 degC)\"\ncheck_ambient = true\nnote       = \"Read from the 1210 X7R sheet GCM32ER71C226ME19-01A. lib.catalog refuses an export row whose Operating Temperature is not -55 to 125 degC, so every X7R catalog row uses it.\""
 
 [row.catalog]
 state = "NOT_COVERED"

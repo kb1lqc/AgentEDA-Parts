@@ -5,25 +5,35 @@ AgentEDA `docs/workspace.md` rules 1 to 6, decision T1. Code: `lib/stamps.py`, `
 
 Review state is outside every `pcb` package, so a stamp changes no component and asks `pcb publish` for no tag: any file in
 `components/<Mfr>/<Value>/` is package content (`pcb` 0.4.105 has no exclude option). Per part, `review/<Mfr>/<Value>/` holds:
-- `review.toml` (the ledger) and `export_check.toml` (above);
+- `review.toml` (the ledger: row hashes and cite pages, never a stamp or a state a stamp decides) and `export_check.toml`
+  (above);
 - `stamps/<login>.toml`, one file per person (the file name is their GitHub login): `[stamp."<key>"]` with exactly
   `hash` (the row's hash[:12]; the pins hash for `pinout`) and `date` (`YYYY-MM-DD`), keys sorted; and
   `[revoke."<key>"]` with exactly `target = "<login> <hash12>"` and `reason`. A person edits only their own file, so two
   people's stamp PRs never conflict. <key> is a `[param]` key, `pinout`, or `variant.<V>.<key>`;
-- `machine.toml`: `[row."<key>"] verified = "<who> <YYYY-MM-DD> <method>"` (sonnet-audit and other machine stamps; never
-  `human:`, never a human check).
+- `machine.toml`: `[row."<key>"] verified = "<who> <YYYY-MM-DD> <method>"` and `hash` (the row's hash[:12] when the machine
+  checked it) (sonnet-audit and other machine stamps; never `human:`, never a human check).
+
+**A stamp changes only its stamp file.** No committed file holds anything a stamp decides: the ledger has no stamp,
+stamp_hash or state (but REFERENCE and NOT_COVERED, which the component files decide), and `docs/PARTS.md` and the top
+README carry no review status. So a stamp PR is the author's own stamp files and nothing else, two people stamping one
+part never conflict, and CI may merge it (below). `lib.check` fails a stamp field or state left in the ledger.
 
 Reading (`lib.stamps`, laid into the parsed TOML as `verified` by `lib.component.read_component`, `load`, `override_rows`):
 per key, of the human stamps nobody revoked, one whose hash is the row's current hash (several people may stamp one
 row; any one current stamp counts), else the latest (the ledger then says STALE), else the machine line. Logins compare
-case-insensitively. A malformed entry or a revoke without a reason counts for nothing and fails lib.check. Backfill
-(no ledger yet) pins a stamp to the row at the commit that added its entry (git blame of the stamp file).
+case-insensitively. A malformed entry or a revoke without a reason counts for nothing and fails lib.check.
+States (`lib.stamps.ledger`, every reader of ledger states goes through it): the ledger's row hash against the chosen
+stamp's pin (a human stamp's own hash12; a machine stamp's `hash`); HUMAN_VERIFIED, MACHINE_CHECKED or STALE as
+docs/spec/review.md "Ledger state"; no stamp is NEW, every stamp revoked is UNVERIFIED.
 A stamp counts once it is on `main` (rule 1): a label needs no tag. Part READMEs carry no review status or stamp
 (`tools/status.py`, `docs/PARTS.md` and the review page show it).
 
 Migration, once per repo: `python3 tools/migrate_stamps.py` (`--dry-run`) moves every inline `verified` line and the
-in-package `review/` here, then `python3 tools/verify.py --regen --all`; `tests/test_stamps.py` shows every label and count
-is the same before and after, and `--snapshot FILE` records them for a real repo. After it the inline format is not read.
+in-package `review/` here and gives each machine stamp the `hash` its old ledger row pinned (`--pin-machine` runs only
+that step), then `python3 tools/verify.py --regen --all` drops the stamp fields from the ledgers; `tests/test_stamps.py`
+checks every stamp still counts and machine pins are kept, and `--snapshot FILE` records labels for a real repo. After it
+the inline format is not read.
 
 ## Auto-merge (T1 step 2)
 `tools/automerge.py` gives the verdict and `.github/workflows/automerge.yml` acts on it. The workflow runs on
@@ -38,7 +48,7 @@ of the tool on the PR head, never the PR's copy. It skips forks, drafts and a he
   It merges. Any other file in the PR (even a generated one) makes it manual.
 - **part**: only `components/<Mfr>/<Value>/**` (no component.toml deleted), the review dir's `review.toml`,
   `export_check.toml` and `machine.toml`, `docs/PARTS.md`, `docs/EQUATIONS.md`, and `README.md` inside its generated
-  block. It merges, unless it lapses a stamp. A lapse is a row or pinout that main's ledger has HUMAN_VERIFIED and the
+  block. It merges, unless it lapses a stamp. A lapse is a row or pinout HUMAN_VERIFIED on main (main's ledger and stamp files) that the
   head's ledger hashes differently or drops. Then CI posts the `<!-- lapsed-stamps -->` comment (lapsed keys, the
   `.github/CODEOWNERS` owners, the review command). The PR merges after one approval of the head commit from someone
   other than the author.

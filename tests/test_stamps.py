@@ -57,16 +57,6 @@ class Lines(Part):
         stamps.apply(self.d, data)
         self.assertNotIn("verified", data["param"]["iq"])  # only the stamp files count
 
-    def test_entry_of_finds_the_header_line(self):
-        f = SF.raw_entry(self.d, "alice", f'# x\n\n[stamp."iq"]\nhash = "{H}"\ndate = "2026-11-01"\n')
-        self.assertEqual(stamps.entry_of(self.d, "iq", f"human:alice 2026-11-01 row {H}"), (f, 3))
-        mf = self.root / "review/Acme/X/machine.toml"
-        want = next(i for i, ln in enumerate(mf.read_text().splitlines(), 1) if ln == '[row."vos"]')
-        self.assertEqual(stamps.entry_of(self.d, "vos", "tester 2026-11-20 x"), (mf, want))  # machine.toml
-        self.assertIsNone(stamps.entry_of(self.d, "iq", f"human:zed 2026-11-01 row {H}"))
-
-
-class Problems(Part):
     def errors(self, known=None):
         return [m for lvl, m in stamps.problems(self.d, known) if lvl == "ERROR"]
 
@@ -110,8 +100,9 @@ class Migration(Part):
         for f in self.root.glob("review/Acme/X/*.toml"):
             f.unlink()
 
-    def legacy(self):
-        """Write the inline stamps (machine on vos, human on iq and the pinout) and the ledger in the package."""
+    def legacy(self, vos_pin=None):
+        """Write the inline stamps (machine on vos, human on iq and the pinout) and the ledger in the package, its
+        [row.vos] pinning the machine stamp at vos_pin (default: the row as it is) as the pre-T1 ledger did."""
         t = (self.d / "component.toml").read_text()
         data = tomllib.loads(t)
         iq = row_hash(data["param"]["iq"])[:12]
@@ -126,7 +117,10 @@ class Migration(Part):
             before = self.snapshot()
         led = self.root / "review/Acme/X/review.toml"
         (self.d / "review").mkdir()
-        os.replace(led, self.d / "review" / "review.toml")
+        vos = row_hash(tomllib.loads(t)["param"]["vos"])
+        text = led.read_text().replace("[row.vos]\n", f'[row.vos]\nstamp_hash = "{vos_pin or vos}"\n')
+        (self.d / "review" / "review.toml").write_text(text)
+        led.unlink()
         return before
 
     def snapshot(self):
@@ -135,20 +129,27 @@ class Migration(Part):
         return json.dumps({"maturity": lab["maturity"], "counts": lab["counts"], "k": r["k"], "n": r["n"],
                            "checked": review_status.checked_rows(self.d, local_pdf=False)}, sort_keys=True)
 
-    def test_labels_identical_before_and_after(self):
-        before = self.legacy()
-        self.assertIn('"checked": {"iq"', before)  # the fixture has checked rows to keep
-        rc, out = M.migrate(self.root)
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(self.run_r()[0], 0)
-        self.assertEqual(self.snapshot(), before)
+    def test_every_stamp_counts_after_and_machine_pins_are_kept(self):
+        """The stamps the inline lines held count after the migration (the real repo's before/after label snapshot is
+        the PR's evidence), and a machine stamp keeps the row hash the old ledger pinned, not the row as it is now."""
+        for pin, vos in ((None, "MACHINE_CHECKED"), ("0" * 64, "STALE")):
+            with self.subTest(pin=pin):
+                self.make()
+                self.legacy(vos_pin=pin)
+                rc, out = M.migrate(self.root)
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(self.run_r()[0], 0)
+                self.assertEqual(review_status.checked_rows(self.d, local_pdf=False),
+                                 {"iq": ("alice", "2026-11-20"), "pinout": ("bob", "2026-11-21")})
+                self.assertEqual(stamps.ledger(self.d)["row"]["vos"]["state"], vos)
 
     def test_moves_and_strips_exactly(self):
         self.legacy()
         old = tomllib.loads((self.d / "component.toml").read_text())
         rc, out = M.migrate(self.root)
         self.assertEqual(rc, 0, out)
-        self.assertIn("2 human stamp(s), 1 machine stamp(s), 1 review record(s)", out[-1])
+        self.assertIn("moved: 2 human stamp(s), 1 machine stamp(s), 1 review record(s)", "\n".join(out))
+        self.assertEqual(out[-1], "next: python3 tools/verify.py --regen --all")
         new = tomllib.loads((self.d / "component.toml").read_text())
         self.assertNotIn("pinout", new)  # the [pinout] table held only the stamp
         self.assertEqual(new, M._no_verified({k: v for k, v in old.items() if k != "pinout"}))
@@ -162,8 +163,9 @@ class Migration(Part):
         self.assertEqual(tomllib.loads((rdir / "machine.toml").read_text())["row"]["vos"]["verified"],
                          "tester 2026-11-20 page-image ds_review abc")
         self.assertTrue(read_component(self.d)["param"]["iq"]["verified"].startswith("human:alice 2026-11-20 row "))
-        self.assertEqual(M.migrate(self.root)[1][-1].split(";")[0], "moved: 0 human stamp(s), 0 machine stamp(s), "
-                                                                    "0 review record(s)")  # a second run: nothing
+        again = M.migrate(self.root)[1]  # a second run: nothing
+        self.assertIn("moved: 0 human stamp(s), 0 machine stamp(s), 0 review record(s)", again)
+        self.assertIn("pinned machine stamps in 0 part(s) (0 entries)", again)
 
     def test_malformed_human_stamp_refuses_everything(self):
         t = (self.d / "component.toml").read_text()

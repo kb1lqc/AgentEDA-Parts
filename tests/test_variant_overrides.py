@@ -150,10 +150,13 @@ class Overrides(Family):
         self.assertEqual(stamps.lines(self.d)["variant.A.1.gain"], "human:alice 2026-11-27 row 0123456789ab")
         f.unlink()
 
-    def test_lib_check_catches_a_wrong_override_stamp_and_state(self):
-        SF.put(self.d, KEY, "sonnet-audit 2026-11-27 x")  # a stamp added after the ledger was written
+    def test_lib_check_catches_a_stamp_written_into_the_ledger(self):
+        SF.put(self.d, KEY, "sonnet-audit 2026-11-27 x")  # a stamp added after the ledger was written: nothing to rerun
+        self.assertEqual([m for lvl, m in check.check_ledger(self.d) if lvl == "ERROR"], [])
+        led = self.root / "review/Acme/X/review.toml"
+        led.write_text(led.read_text().replace(f'[row."{KEY}"]\n', f'[row."{KEY}"]\nstamp = "x"\n'))
         msgs = [m for lvl, m in check.check_ledger(self.d) if lvl == "ERROR"]
-        self.assertTrue(any(f"row {KEY}: stamp differs" in m for m in msgs), msgs)
+        self.assertTrue(any(f"row {KEY}: stamp in the committed ledger" in m for m in msgs), msgs)
 
     def test_human_review_needed_names_a_stampable_ref_for_an_override(self):
         from lib import component

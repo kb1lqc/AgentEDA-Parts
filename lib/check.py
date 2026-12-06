@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import capacitor, catalog, equations, kicad, land, rules, series
 from . import review_status, stamps
-from .component import (EVIDENCE, ROOT, _read_toml, _repo_root, ledger_state_of, load_calc, merge_variant, override_rows, pinout_hash, row_hash,
+from .component import (EVIDENCE, ROOT, _read_toml, _repo_root, load_calc, merge_variant, override_rows, pinout_hash, row_hash,
                         run_example, variants_of)
 from .units import to_si
 
@@ -510,11 +510,6 @@ def abstentions(folder):
     return notes
 
 
-def _ledger_rows(f):
-    with open(f, "rb") as fh:
-        return tomllib.load(fh).get("row", {})
-
-
 REVIEW_MODES = {}  # component dir -> (mode, images matched); check_ledger fills it, main prints one mode line
 
 
@@ -643,25 +638,18 @@ def check_ledger(folder):
         r = rows.get(key)
         if not isinstance(r, dict) or r.get("hash") != row_hash(table):
             out.append(("ERROR", f"review/review.toml row {key} is missing or older than component.toml: {rerun}"))
-        elif (r.get("stamp") or "") != (own.get("verified") or ""):
-            out.append(("ERROR", f"review/review.toml row {key}: stamp differs from its verified line: {rerun}"))
-        else:  # the state follows from the stamp, the row hash and the ledger's pins; never trust the written word
-            want = ledger_state_of(r["hash"], r.get("stamp") or "", r.get("stamp_hash") or "")
-            if r.get("state") != want:
-                out.append(("ERROR", f"review/review.toml row {key}: state {r.get('state')!r} but the stamp and pins give "
-                                     f"{want!r}: {rerun}"))
+    # a stamp decides nothing committed (docs/spec/stamps.md): no stamp field, and no state but REFERENCE or NOT_COVERED
+    for key, r in list(rows.items()) + [("pinout", ledger.get("pinout"))]:
+        if not isinstance(r, dict):
+            continue
+        extra = [f for f in stamps.DERIVED if f in r] + (["state"] if "state" in r and r["state"] not in stamps.STATIC else [])
+        if extra:
+            out.append(("ERROR", f"review/review.toml {'pinout' if key == 'pinout' else 'row ' + key}: {', '.join(extra)} "
+                                 f"in the committed ledger (stamps live only in stamps/<login>.toml): {rerun}"))
     pins, pr = comp.get("pin"), ledger.get("pinout")
     if pins:  # the pinout record (docs/spec/review-view.md "Pinout stamp"), checked like a row
-        stamp = (comp.get("pinout") or {}).get("verified") or ""
         if not isinstance(pr, dict) or pr.get("hash") != pinout_hash(pins):
             out.append(("ERROR", f"review/review.toml pinout is missing or older than component.toml: {rerun}"))
-        elif (pr.get("stamp") or "") != stamp:
-            out.append(("ERROR", f"review/review.toml pinout: stamp differs from its verified line: {rerun}"))
-        else:
-            want = ledger_state_of(pr["hash"], stamp, pr.get("stamp_hash") or "", pinout=True)
-            if pr.get("state") != want:
-                out.append(("ERROR", f"review/review.toml pinout: state {pr.get('state')!r} but the stamp and pins give "
-                                     f"{want!r}: {rerun}"))
     elif pr is not None:
         out.append(("ERROR", f"review/review.toml has a pinout record but component.toml has no [[pin]]: {rerun}"))
     for key, (_m, own) in over.items():
@@ -734,11 +722,7 @@ def review_mode_line():
 
 def ledger_notes(folder):
     """Non-failing REVIEW notes for rows whose review state is STALE or PDF_CHANGED."""
-    f = stamps.review_dir(folder) / stamps.LEDGER
-    try:
-        rows = _ledger_rows(f)
-    except (OSError, tomllib.TOMLDecodeError):
-        return []
+    rows = stamps.ledger(folder).get("row") or {}
     return [f"{Path(folder).name}: {k} is {r['state']} (counts as unverified; rerun python3 tools/ds_review.py {folder})"
             for k, r in rows.items() if isinstance(r, dict) and r.get("state") in ("STALE", "PDF_CHANGED")]
 

@@ -15,8 +15,8 @@ REF are git revisions in this repo: --main the current main, --head the PR head.
               current human stamp: then only with an approval from someone other than the author (--approvals).
   manual      anything else (tools, lib, tests, docs, workflows, stamp files mixed with any other file).
               Merge: no; a person merges.
-A stamp lapses when main's ledger (review/<Mfr>/<Value>/review.toml) says HUMAN_VERIFIED for a row or the pinout and
-the PR head's ledger gives it another hash or drops it. Prints JSON {class, merge, reasons, lapsed, needs_approval};
+A stamp lapses when a row or the pinout is HUMAN_VERIFIED on main (main's ledger hashes with main's stamp files,
+lib.stamps.ledger) and the PR head's ledger gives it another hash or drops it. Prints JSON {class, merge, reasons, lapsed, needs_approval};
 with --comment, the lapsed-stamp PR comment markdown instead ('' when nothing lapses). Exit 0 = a verdict, 1 = a tool
 error (git failed).
 """
@@ -28,7 +28,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import stamps as S  # noqa: E402
@@ -77,13 +79,33 @@ def changes(root, mb, head):
 
 
 def ledger_hashes(doc, human_only=False):
-    """{key: full hash} of a parsed review.toml: `pinout` and each [row.<key>]; human_only keeps HUMAN_VERIFIED ones."""
+    """{key: full hash} of a parsed review.toml: `pinout` and each [row.<key>]; human_only keeps HUMAN_VERIFIED ones
+    (doc then has its states laid in: verified_at)."""
     out = {}
     rows = [("pinout", doc.get("pinout"))] + list(_entries(doc, "row").items())
     for k, r in rows:
         if isinstance(r, dict) and isinstance(r.get("hash"), str) and (not human_only or r.get("state") == "HUMAN_VERIFIED"):
             out[k] = r["hash"]
     return out
+
+
+def verified_at(root, rev, mfr, value):
+    """The part's ledger at rev with each row's state laid in from the stamp files at rev (lib.stamps.ledger: the
+    committed ledger holds no stamp), {} when rev has no ledger."""
+    base = f"review/{mfr}/{value}"
+    led = toml_at(root, rev, f"{base}/{S.LEDGER}")
+    if not led:
+        return {}
+    with tempfile.TemporaryDirectory(prefix="automerge-") as t:
+        comp = Path(t) / "components" / mfr / value
+        comp.mkdir(parents=True)
+        names = git(root, "ls-tree", "-r", "--name-only", rev, "--", f"{base}/").splitlines()
+        for name in names:
+            if name.endswith(".toml") and (name == f"{base}/{S.MACHINE}" or name.startswith(f"{base}/{S.STAMPS}/")):
+                f = Path(t) / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(show(root, rev, name) or "", encoding="utf-8")
+        return S.ledger(comp, led)
 
 
 def _entries(doc, table):
@@ -162,7 +184,7 @@ def lapsed(root, main, head, parts):
     out = {}
     for mfr, value in sorted(parts):
         p = f"review/{mfr}/{value}/{S.LEDGER}"
-        was = ledger_hashes(toml_at(root, main, p) or {}, human_only=True)
+        was = ledger_hashes(verified_at(root, main, mfr, value), human_only=True)
         now = ledger_hashes(toml_at(root, head, p) or {})
         keys = sorted(k for k, h in was.items() if now.get(k) != h)
         if keys:

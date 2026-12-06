@@ -2,13 +2,16 @@
 
 A component's review state lives at `<repo>/review/<Mfr>/<Value>/`, never in `components/<Mfr>/<Value>/`, so a stamp
 changes no package and asks `pcb publish` for no tag:
-  review.toml          the ledger (written by tools/ds_review.py)
+  review.toml          the ledger (written by tools/ds_review.py): row hashes and cite pages, never a stamp or a
+                       stamp-derived state (ledger() lays those in when read)
   export_check.toml    a capacitor series' export record (lib.catalog)
-  machine.toml         machine stamps (`[row."<key>"] verified = "<who> <date> <method>"`), never a human check
+  machine.toml         machine stamps (`[row."<key>"] verified = "<who> <date> <method>"`, `hash` = the row's hash, 12
+                       hex), never a human check
   stamps/<login>.toml  one file per person: `[stamp."<key>"]` hash (the row's hash, 12 hex) and date (YYYY-MM-DD);
                        `[revoke."<key>"]` target ("<login> <hash12>") and reason
 <key> is a [param] key, `pinout`, or `variant.<V>.<key>`. A stamp is read back as the line the ledger and lib have always
-compared: `human:<login> <date> row <hash12>` (`pins <hash12>` for the pinout).
+compared: `human:<login> <date> row <hash12>` (`pins <hash12>` for the pinout). A stamp PR changes only stamp files: no
+committed file holds anything a stamp decides.
 """
 
 import re
@@ -21,6 +24,8 @@ MACHINE = "machine.toml"
 LEDGER = "review.toml"
 EXPORT = "export_check.toml"
 FILES = (LEDGER, EXPORT, MACHINE)  # with stamps/*.toml, the only files under review/<Mfr>/<Value>/
+DERIVED = ("stamp", "stamp_hash", "baseline", "stamped_toml")  # what a stamp decides: never in the committed ledger
+STATIC = ("REFERENCE", "NOT_COVERED")  # the only states the committed ledger holds (the component files decide them)
 LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"  # lib.component.GITHUB_LOGIN
 LOGIN_RE = re.compile(rf"^{LOGIN}\Z")
 HASH_RE = re.compile(r"^[0-9a-f]{12}\Z")
@@ -109,23 +114,56 @@ def lines(folder, current=None):
     return out
 
 
-def entry_of(folder, key, stamp_line):
-    """(file, 1-based line of its entry header) holding the stamp line chosen for key: stamps/<login>.toml for a human
-    line, machine.toml for any other; None when not found (git blame pins a stamp to the commit that added it)."""
-    m = re.match(rf"^human:({LOGIN}) ", stamp_line or "")
-    rdir = review_dir(folder)
-    f, head = (rdir / STAMPS / f"{m[1]}.toml", "stamp") if m else (rdir / MACHINE, "row")
-    if not f.is_file():
-        return None
-    pat = re.compile(rf'^\[{head}\.(?:"{re.escape(key)}"|{re.escape(key)})\]')
-    n = next((i for i, ln in enumerate(f.read_text(encoding="utf-8").splitlines(), 1) if pat.match(ln)), None)
-    return (f, n) if n else None
-
-
 def who_stamped(folder):
     """{key: [(login, date, hash12, revoked)]}: every stamp entry, for the review page and `agenteda review`."""
     stamps, revokes, _ = read(folder)
     return {k: [(lg, d, h, (k, lg.casefold(), h) in revokes) for lg, d, h in v] for k, v in stamps.items()}
+
+
+def pins(folder):
+    """{key: hash12} a row's stamp line does not carry: the machine stamp's `hash` (machine.toml), else, for a key whose
+    every human stamp is revoked, the latest revoked hash (the row was checked once: UNVERIFIED, not NEW)."""
+    stamps, revokes, machine = read(folder)
+    out = {}
+    for key, found in stamps.items():
+        gone = [s for s in found if (key, s[0].casefold(), s[2]) in revokes]
+        if gone and len(gone) == len(found):
+            out[key] = max(gone, key=lambda s: (s[1], s[0]))[2]
+    mach = _toml(review_dir(folder) / MACHINE) or {}
+    for k, e in (mach.get("row") or {}).items():
+        if k in machine and isinstance(e.get("hash"), str) and HASH_RE.match(e["hash"]):
+            out[k] = e["hash"]
+    return out
+
+
+HUMAN_H12 = re.compile(r"^human:\S+ \S+ (?:row|pins) ([0-9a-f]{12})$")
+
+
+def state_fields(h, key, stamp, pin=""):
+    """{stamp, stamp_hash, state} of one ledger row or the pinout: h = its current hash, stamp = the line lines() gives
+    (or ""), pin = pins()[key]. The stamp's own hash pins a human stamp; the state rule is lib.component.ledger_state_of."""
+    from .component import ledger_state_of  # lazy: lib.component imports this module
+    m = HUMAN_H12.match(stamp or "")
+    sh = m[1] if m else (pin or "")
+    return {"stamp": stamp or "", "stamp_hash": sh, "state": ledger_state_of(h, stamp or "", sh, key == "pinout")}
+
+
+def ledger(folder, led=None):
+    """review/<Mfr>/<Value>/review.toml parsed (or led, an already parsed copy), with `stamp`, `stamp_hash` and `state`
+    laid into every row and the pinout from the stamp files, as of their current hashes ({} when there is no ledger).
+    REFERENCE and NOT_COVERED rows keep their committed state. Every reader of ledger states reads through here."""
+    if led is None:
+        led = _toml(review_dir(folder) / LEDGER) or {}
+    rows = led.get("row") if isinstance(led.get("row"), dict) else {}
+    pin = led.get("pinout") if isinstance(led.get("pinout"), dict) else None
+    items = [(k, r) for k, r in rows.items() if isinstance(r, dict)] + ([("pinout", pin)] if pin else [])
+    got = lines(folder, {k: str(r.get("hash") or "") for k, r in items})
+    pinned = pins(folder)
+    for k, r in items:
+        if r.get("state") in STATIC:
+            continue
+        r.update(state_fields(str(r.get("hash") or ""), k, got.get(k, ""), pinned.get(k, "")))
+    return led
 
 
 def apply(folder, data, variants=None):
@@ -213,6 +251,9 @@ def problems(folder, known=None):
                 if not isinstance(v, str) or v.startswith("human:") or not _machine_ok(v):
                     out.append(("ERROR", f"{MACHINE} [row.{key}]: needs verified = \"<who> <date> <method>\", never a "
                                          f"human: stamp (those live in stamps/<login>.toml)"))
+                elif set(e) != {"verified", "hash"} or not HASH_RE.match(str(e.get("hash"))):
+                    out.append(("ERROR", f"{MACHINE} [row.{key}]: needs exactly verified and hash = \"<12 hex>\" (the "
+                                         f"row's hash when the machine checked it)"))
     return out
 
 

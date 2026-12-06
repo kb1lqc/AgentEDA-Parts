@@ -33,8 +33,8 @@ that matter (each override that matters counts, no dedupe), M = all rows; releas
 **Part README** line 5: `Review status: \`python3 tools/status.py <Value>\` (kept outside the package).` A part README is
 package content, so it carries no status, count or Checked column: a stamp must change no package (`docs/spec/stamps.md`).
 **Top README:** between `<!-- review-status:start -->` and `<!-- review-status:end -->`, a generated count of parts and
-released parts with a link to `docs/PARTS.md`. `docs/PARTS.md` (generated, same markers rule: never hand-edited): one
-section per manufacturer, one line per component directory (Part, What, Status: `released` or `k of n`), sorted by path.
+manufacturers with a link to `docs/PARTS.md`. `docs/PARTS.md` (generated, same markers rule: never hand-edited): one
+section per manufacturer, one line per component directory (Part, What), sorted by path. Neither carries a review status or count, so a stamp changes no generated file (`docs/spec/stamps.md`); status: `tools/status.py`, `agenteda status`.
 `python3 tools/status.py <Value> [--json]` prints one part's status and the rows still needing a check.
 
 **Statement card** (one per row; built only from committed fields, no model text). Title: `<symbol> — <name>`.
@@ -65,7 +65,7 @@ a click shows the whole page.
 ## Pinout stamp
 The pinout stamp is the stamp-file entry `[stamp."pinout"]` (hash = pins hash[:12]), read as
 `human:<github-login> <YYYY-MM-DD> pins <pins-hash[:12]>` (`docs/spec/stamps.md`). Pins hash: SHA-256 of `json.dumps([[pin]] list, sort_keys=True, separators=(",", ":"))`.
-review.toml `[pinout]`: hash, stamp, stamp_hash, state; then one `[[pinout.page]]` per distinct page any
+review.toml `[pinout]`: hash (its stamp and state are read from the stamp files, never committed); then one `[[pinout.page]]` per distinct page any
 pin cites, in page order: sheet (only when not the main file), pdf_page. The local evidence.toml adds the page's image
 (`evidence/pinout_p<n>.png`, full page render), image_sha256, image_bytes, dpi, render_key (docs/spec/review.md). Same states and checks as a row (`HUMAN_VERIFIED`, `STALE` when
 any pin changes, `NEW`; `PDF_CHANGED` is retired); a STALE human pinout is listed in DELTA.md and github-issue.md

@@ -37,7 +37,7 @@ import ds_index as D  # noqa: E402
 from lib.review_status import matters  # noqa: E402
 from lib import stamps as STAMPS  # noqa: E402  (review state outside the package: docs/spec/stamps.md)
 import table_xcheck as T  # noqa: E402
-from lib.component import LEDGER_STATES as STATES, ledger_state_of, override_rows, pinout_hash  # noqa: E402  (one state rule, shared with lib.check)
+from lib.component import LEDGER_STATES as STATES, override_rows, pinout_hash  # noqa: E402  (the state rule: lib.stamps.state_fields)
 
 TOOL_VERSION = "11"
 DEFAULT_DPI, SMALL_DPI, SMALL_PT = 150, 200, 7.0
@@ -186,11 +186,11 @@ def tk(k):
     return k if re.fullmatch(r"[A-Za-z0-9_-]+", k) else json.dumps(k, ensure_ascii=True)
 
 
-# Committed review.toml: only what the committed files and the PDF's SHA-256 decide (docs/spec/review.md). Everything that
+# Committed review.toml: only what the component files decide, never a stamp (docs/spec/review.md). Everything that
 # varies with the local PDF and the render lives in the git-ignored <cache>/evidence.toml, so the committed bytes are the
 # same with and without the PDF.
-ROW_FIELDS = ("state", "hash", "stamp", "stamp_hash", "baseline", "sheet", "printed_page", "pdf_page",
-              "stamped_toml")
+ROW_FIELDS = ("state", "hash", "sheet", "printed_page", "pdf_page")  # state only when static (STAMPS.STATIC): a stamp
+# decides nothing committed, so a stamp PR is stamp files only (lib.stamps.ledger lays stamp and state in when read)
 EVID_ROW_FIELDS = ("hash", "status", "reason", "toml_lines", "crop", "crop_box", "dpi", "text_snippet", "text_cells",
                    "image", "image_sha256", "image_bytes", "render_key", "header_image", "header_sha256", "header_box",
                    "header_key", "foot_image", "foot_sha256", "foot_box", "foot_key")
@@ -198,10 +198,10 @@ KEPT = ("status", "reason", "crop", "crop_box", "dpi", "text_snippet", "text_cel
         "image_bytes", "render_key", "header_image", "header_sha256", "header_box", "foot_image", "foot_sha256", "foot_box",
         "header_key", "foot_key")  # what a run without the PDF keeps from the last evidence
 KEPT_LOC = ("printed_page", "pdf_page")  # committed cite location a run without the PDF keeps from the ledger
-PIN_FIELDS = ("state", "hash", "stamp", "stamp_hash")  # [pinout] (docs/spec/review-view.md "Pinout stamp")
+PIN_FIELDS = ("hash",)  # [pinout] (docs/spec/review-view.md "Pinout stamp"): its stamp and state are read, not committed
 PAGE_FIELDS = ("sheet", "pdf_page")  # one committed [[pinout.page]]: the cited page
 EVID_PAGE_FIELDS = ("sheet", "pdf_page", "image", "image_sha256", "image_bytes", "dpi", "render_key")  # its evidence
-INPUT_FIELDS = ("datasheet_url", "datasheet_file", "datasheet_rev", "component_sha256", "backfill", "sheets")
+INPUT_FIELDS = ("datasheet_url", "datasheet_file", "datasheet_rev", "component_sha256", "sheets")
 EVID_INPUT_FIELDS = ("tool", "poppler", "python", "dpi", "pages", "text_layer", "render")
 EVIDENCE = "evidence.toml"  # <CACHE>/<Mfr>/<Value>/evidence.toml
 
@@ -820,21 +820,7 @@ def png_info(path):
     return info
 
 
-# ---------------------------------------------------------------- git backfill
-
-def git_blame(root, rel):
-    """{line number: commit} for the working-tree file, or None when git cannot answer."""
-    rc, out, _ = run(["git", "-C", str(root), "blame", "--porcelain", "--", rel])
-    if rc != 0:
-        return None
-    res, cur = {}, None
-    for ln in out.split("\n"):
-        m = re.match(r"^([0-9a-f]{40}) \d+ (\d+)", ln)
-        if m:
-            cur = m.group(1)
-            res[int(m.group(2))] = cur
-    return res
-
+# ---------------------------------------------------------------- git: the row a stamp was made on
 
 def table_at(root, commit, rel, key):
     """(row hash, source snippet) of [param.<key>] at a commit, or (None, None)."""
@@ -849,18 +835,17 @@ def table_at(root, commit, rel, key):
     return (row_hash(t), snippet(out, sp)) if t is not None and sp else (None, None)
 
 
-# ---------------------------------------------------------------- ledger states
-
-def ledger_state(h, stamp, pr, backfill, pinout=False):
-    """-> dict of pins and state. pr: previous ledger row or None. backfill: callable -> (stamp_hash, snippet, base).
-    The PDF decides nothing: a stamp is a person's judgement of the row (docs/spec/review.md "Trust")."""
-    pr = pr or {}
-    o = {"stamp": stamp or "", "stamp_hash": pr.get("stamp_hash", ""),
-         "baseline": pr.get("baseline", False), "stamped_toml": pr.get("stamped_toml", "")}
-    if stamp and stamp != pr.get("stamp"):
-        o["stamp_hash"], o["stamped_toml"], o["baseline"] = backfill()
-    o["state"] = ledger_state_of(h, stamp, o["stamp_hash"], pinout)
-    return o
+def stamped_text(root, rel, key, h12):
+    """Source of [param.<key>] in the newest commit of rel (component.toml) whose row hash starts with h12: the row the
+    stamp was made on, for DELTA.md's diff ('' when git has no such commit). Read only for a STALE stamped row."""
+    if not h12:
+        return ""
+    rc, out, _ = run(["git", "-C", str(root), "log", "--format=%H", "--", rel])
+    for c in (out.split() if rc == 0 else []):
+        hc, snip = table_at(root, c, rel, key)
+        if hc and hc[:12] == h12[:12]:
+            return snip
+    return ""
 
 
 # ---------------------------------------------------------------- markdown
@@ -1118,7 +1103,7 @@ def pinout_record(data, ctx, pr, prev_inp, prev_imgs, cache, sched, pending, fir
         return None
     main = ctx["main"]
     h, stamp, pr = pinout_hash(pins), (data.get("pinout") or {}).get("verified", ""), pr or {}
-    st = ledger_state(h, stamp, pr, lambda: (h, "", True), pinout=True)
+    st = STAMPS.state_fields(h, "pinout", stamp, ctx["pinned"].get("pinout", ""))
     rec = {"state": st["state"], "hash": h, "stamp": st["stamp"], "stamp_hash": st["stamp_hash"], "page": []}
     cited = pinout_pages(pins, ctx)
     if any(d.missing for _, _, d in cited):  # a PDF is absent: keep what was found with it
@@ -1216,12 +1201,8 @@ def review_component(root, comp, dpi, poppler):
            "legend": "../README.md",
            "sheet": lambda name: get_doc(root / "docs" / "datasheets" / name, "docs/datasheets/" + name)}
     sheets_prev = list(prev_inp.get("sheets") or [])  # names (older ledgers: a name -> SHA table; the names are kept)
-    blames = {}  # stamp file -> {line: commit}: a stamp is pinned to the row as it was when its entry was added
-
-    def blame_of(f):
-        if f not in blames:
-            blames[f] = git_blame(root, str(f.relative_to(root))) if f.is_relative_to(root) else None
-        return blames[f]
+    pinned = STAMPS.pins(comp)  # machine stamps' and fully revoked stamps' hashes (a human stamp line carries its own)
+    ctx["pinned"] = pinned
 
     rows, src, jobs, changed, pending, done = {}, {}, [], [], [], {}
     rerender = {}  # img -> ledger SHA of a re-render with an unchanged render key (compared after rendering)
@@ -1261,19 +1242,9 @@ def review_component(root, comp, dpi, poppler):
         ex = examine(key, t, ctx)
         doc = ex["doc"]
 
-        def backfill(key=key, sp=sp, h=h):
-            if not first:
-                return h, src[key], False
-            if key in over:  # an override has no git-blame baseline here: its stamp is pinned as the baseline
-                return h, src[key], True
-            where = STAMPS.entry_of(comp, key, t.get("verified", ""))
-            b = blame_of(where[0]) if where else None
-            c = b.get(where[1]) if b else None
-            if not c or set(c) == {"0"}:
-                return h, src[key], True
-            hc, snip = table_at(root, c, str(rel / "component.toml"), key)
-            return (h, src[key], True) if hc in (None, h) else (hc, snip, False)
-        st = ledger_state(h, stamp, pr, backfill)
+        st = STAMPS.state_fields(h, key, stamp, pinned.get(key, ""))
+        if st["state"] == "STALE" and key not in over and (stamp or "").startswith("human:"):
+            st["stamped_toml"] = stamped_text(root, str(rel / "component.toml"), key, st["stamp_hash"])
         row = dict(st, hash=h, toml_lines="%d-%d" % sp, sheet=ex["sheet"])
         have_pdf = doc is not None and not doc.missing
         if have_pdf:
@@ -1373,9 +1344,6 @@ def review_component(root, comp, dpi, poppler):
     if not main.missing:
         einp.update(pages=main.count, text_layer=main.text_layer)
     inputs["sheets"] = sorted(set(sheets_prev) | {d.name for d in docs.values() if not d.missing})  # names only: no PDF hash
-    if first:
-        inputs["backfill"] = "git blame" if any(b is not None for b in blames.values()) or (
-            not blames and git_blame(root, str(rel / "component.toml")) is not None) else "no git history: stamps pinned as baseline"
     ctx.update(render=render_state)
 
     # files
@@ -1394,9 +1362,8 @@ def review_component(root, comp, dpi, poppler):
     ledger_rows = {}
     for k, r in rows.items():
         lr = {f: r.get(f) for f in ROW_FIELDS}
-        lr["baseline"] = r.get("baseline") or None
-        if lr["stamp"] == "":
-            lr["stamped_toml"] = r.get("stamped_toml") if r.get("stamp_hash") else None
+        if lr["state"] not in STAMPS.STATIC:
+            lr["state"] = None
         ledger_rows[k] = lr
     files = {"review.toml": ledger_text(inputs, ledger_rows, pinout)}  # the only committed file
     for legacy in ("README.md", "DELTA.md", "github-issue.md", "unmapped.md"):  # earlier records committed these

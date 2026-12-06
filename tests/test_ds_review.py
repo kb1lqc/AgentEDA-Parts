@@ -100,8 +100,8 @@ class Base(unittest.TestCase):
     def committed(self):
         return tomllib.loads((self.rdir / "review.toml").read_text())
 
-    def ledger(self):  # the committed record with the cache's evidence.toml laid under it
-        return evidence_merge(self.committed(), self.cdir)
+    def ledger(self):  # the committed record, its stamps and states read from the stamp files, evidence laid under it
+        return evidence_merge(SF.S.ledger(self.root / "components" / "Acme" / "X", self.committed()), self.cdir)
 
     def rows(self):
         return self.ledger()["row"]
@@ -622,14 +622,20 @@ class TestIncremental(Base):
         SF.put(self.root / COMP, "vos", "tester 2026-11-21 page-image ds_review abc")  # re-stamp
         self.run_r()
         self.assertEqual(self.rows()["vos"]["state"], "MACHINE_CHECKED")
-        self.assertEqual(self.rows()["vos"]["stamp_hash"], self.rows()["vos"]["hash"])
+        self.assertEqual(self.rows()["vos"]["stamp_hash"], self.rows()["vos"]["hash"][:12])
 
-    def test_stamp_removed_is_unverified(self):
+    def test_stamp_removed_is_new_and_revoked_is_unverified(self):
+        """The ledger remembers no stamp: a deleted entry leaves the row NEW; a revoke (rule 3) leaves it UNVERIFIED."""
         self.run_r()
         SF.remove(self.root / COMP, "vos")
         self.run_r()
+        self.assertEqual((self.rows()["vos"]["state"], self.rows()["iq"]["state"]), ("NEW", "NEW"))
+        h12 = self.rows()["vos"]["hash"][:12]
+        SF.S.write_stamps(self.rdir / "stamps" / "alice.toml", {"vos": (h12, "2026-11-20", False)})
+        self.assertEqual(self.rows()["vos"]["state"], "HUMAN_VERIFIED")
+        SF.raw_entry(self.root / COMP, "bob", f'[revoke."vos"]\ntarget = "alice {h12}"\nreason = "wrong row"\n')
         self.assertEqual(self.rows()["vos"]["state"], "UNVERIFIED")
-        self.assertEqual(self.rows()["iq"]["state"], "NEW")
+        self.assertEqual(self.committed(), tomllib.loads((self.rdir / "review.toml").read_text()))
 
     def test_pdf_change_changes_no_row_state(self):
         """A new datasheet file is re-rendered, but it decides no stamp: every row keeps its state."""
@@ -685,18 +691,22 @@ class TestIncremental(Base):
         self.make(body=(self.root / COMP / "component.toml").read_text()[len(HEAD):]
                   + prow("fresh", "IB", "nA", typ=0.1, max=0.5, verified=STAMP))  # uncommitted stamp
         self.run_r()
-        self.assertEqual(self.rows()["vos"]["state"], "STALE")
-        self.assertNotIn("baseline", self.rows()["vos"])
-        self.assertIn("typ = 10", self.rows()["vos"]["stamped_toml"])
-        self.assertEqual((self.rows()["fresh"]["state"], self.rows()["fresh"]["baseline"]), ("MACHINE_CHECKED", True))
-        self.assertEqual(self.ledger()["inputs"]["backfill"], "git blame")
+        # machine.toml pins each machine stamp to the row it was made on; a new one to the row as it is now
+        self.assertEqual((self.rows()["vos"]["state"], self.rows()["fresh"]["state"]), ("STALE", "MACHINE_CHECKED"))
 
-    def test_backfill_unchanged_is_baseline(self):
-        git(self.root, "init", "-q")
-        git(self.root, "add", "-A")
-        git(self.root, "commit", "-qm", "stamped")
+    def test_committed_ledger_holds_no_stamp(self):
+        """A stamp decides nothing committed (docs/spec/stamps.md): no stamp field, no state but REFERENCE and NOT_COVERED,
+        and a new stamp leaves review.toml byte for byte as it was."""
         self.run_r()
-        self.assertEqual((self.rows()["vos"]["state"], self.rows()["vos"]["baseline"]), ("MACHINE_CHECKED", True))
+        before = (self.rdir / "review.toml").read_text()
+        for r in list(self.committed()["row"].values()) + [self.committed().get("pinout") or {}]:
+            self.assertFalse(set(r) & {"stamp", "stamp_hash", "stamped_toml", "baseline"}, r)
+            self.assertIn(r.get("state", "REFERENCE"), ("REFERENCE", "NOT_COVERED"), r)
+        self.assertNotIn("backfill", self.committed()["inputs"])
+        SF.S.write_stamps(self.rdir / "stamps" / "alice.toml", {"iq": (self.rows()["iq"]["hash"][:12], "2026-11-20", False)})
+        self.run_r()
+        self.assertEqual(self.rows()["iq"]["state"], "HUMAN_VERIFIED")
+        self.assertEqual((self.rdir / "review.toml").read_text(), before)
 
     def test_tampered_or_missing_image_warns_but_does_not_fail_lib_check(self):
         """The cache is a local convenience and decides no stamp: a bad image is a WARN, never an ERROR."""
@@ -754,7 +764,7 @@ class TestStates(unittest.TestCase):
 
     def state(self, stamp, h=None, P=None):
         h = h or self.H
-        return R.ledger_state(h, stamp, {}, lambda: (h, "", True))["state"]
+        return SF.S.state_fields(h, "x", stamp, h[:12] if stamp else "")["state"]
 
     def human(self, row=None, pdf=None):
         return "human:alice 2026-11-20 page-image ds_review %s row %s" % ((pdf or self.P)[:12], (row or self.H)[:12])
@@ -848,9 +858,14 @@ class TestCache(Base):
         msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
         self.assertTrue(any("row iq is missing or older" in m for m in msgs), msgs)
         self.edit("typ = 1.3", "typ = 1.2")
-        SF.put(self.root / COMP, "vos", "tester 2026-11-21 page-image ds_review abc")
+        SF.put(self.root / COMP, "vos", "tester 2026-11-21 page-image ds_review abc")  # a new stamp: nothing to rerun
+        self.assertEqual([m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"], [])
+        led = self.rdir / "review.toml"
+        text = led.read_text()
+        led.write_text(text.replace("[row.vos]\n", '[row.vos]\nstate = "HUMAN_VERIFIED"\nstamp = "x"\n'))
         msgs = [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]
-        self.assertTrue(any("row vos: stamp differs" in m for m in msgs), msgs)
+        self.assertTrue(any("row vos: stamp, state in the committed ledger" in m for m in msgs), msgs)
+        led.write_text(text)
         SF.put(self.root / COMP, "vos", STAMP)
         (self.rdir / "evidence").mkdir()
         (self.rdir / "evidence" / "x.png").write_bytes(b"x")
@@ -1048,16 +1063,14 @@ class TestPinout(PinBase):
         self.run_r()
         errs = lambda: [m for lvl, m in check.check_ledger(self.root / COMP) if lvl == "ERROR"]  # noqa: E731
         self.assertEqual(errs(), [])
-        self.put_stamp(self.pinout_stamp())  # stamp differs from the ledger's
-        self.assertTrue(any("pinout: stamp differs" in m for m in errs()), errs())
-        self.run_r()
+        self.put_stamp(self.pinout_stamp())  # a new stamp changes nothing committed: no rerun needed
         self.assertEqual(errs(), [])
         self.edit('function = "Input"', 'function = "In"')  # pins edited, record not rerun
         self.assertTrue(any("pinout is missing or older" in m for m in errs()), errs())
         self.run_r()
         led = self.rdir / "review.toml"
-        led.write_text(led.read_text().replace('state = "STALE"', 'state = "HUMAN_VERIFIED"'))
-        self.assertTrue(any("pinout: state" in m for m in errs()), errs())
+        led.write_text(led.read_text().replace("[pinout]\n", '[pinout]\nstate = "HUMAN_VERIFIED"\n'))
+        self.assertTrue(any("pinout: state in the committed ledger" in m for m in errs()), errs())
         led.write_text(re.sub(r"\[pinout\].*?\n\n", "", led.read_text(), flags=re.S))  # record removed
         self.assertTrue(any("pinout is missing or older" in m for m in errs()), errs())
         img = self.cdir / "evidence/pinout_p4.png"
