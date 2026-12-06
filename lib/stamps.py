@@ -63,12 +63,13 @@ def pcb_cached(folder):
     return len(parts) == 3 and bool(VERSION_RE.match(parts[2])) and (folder / "component.toml").is_file()
 
 
-def machine_file(folder):
-    """machine.toml of a component: the use_source() tree's for a pcb cache copy, else the checkout's."""
+def source_file(folder, name):
+    """A review file (MACHINE, LEDGER, EXPORT) to read: the use_source() tree's for a pcb cache copy, else the
+    checkout's. Readers only; writers and lib.check use review_dir (the checkout)."""
     d = review_dir(folder)
     if _source and pcb_cached(folder):
         d = _source[0] / d.relative_to(repo_root(folder))
-    return d / MACHINE
+    return d / name
 
 
 def legacy_dir(folder):
@@ -135,7 +136,7 @@ def read(folder):
                 else None  # a revoke without a reason revokes nothing (lib.check fails it)
             if m:
                 revokes.add((key, m[1].casefold(), m[2]))
-    mach = _toml(machine_file(folder)) or {}
+    mach = _toml(source_file(folder, MACHINE)) or {}
     machine = {k: e["verified"] for k, e in (mach.get("row") or {}).items()
                if isinstance(e, dict) and isinstance(e.get("verified"), str)}
     return stamps, revokes, machine
@@ -178,7 +179,7 @@ def pins(folder):
         gone = [s for s in found if (key, s[0].casefold(), s[2]) in revokes]
         if gone and len(gone) == len(found):
             out[key] = max(gone, key=lambda s: (s[1], s[0]))[2]
-    mach = _toml(machine_file(folder)) or {}
+    mach = _toml(source_file(folder, MACHINE)) or {}
     for k, e in (mach.get("row") or {}).items():
         if k in machine and isinstance(e.get("hash"), str) and HASH_RE.match(e["hash"]):
             out[k] = e["hash"]
@@ -202,7 +203,7 @@ def ledger(folder, led=None):
     laid into every row and the pinout from the stamp files, as of their current hashes ({} when there is no ledger).
     REFERENCE and NOT_COVERED rows keep their committed state. Every reader of ledger states reads through here."""
     if led is None:
-        led = _toml(review_dir(folder) / LEDGER) or {}
+        led = _toml(source_file(folder, LEDGER)) or {}
     rows = led.get("row") if isinstance(led.get("row"), dict) else {}
     pin = led.get("pinout") if isinstance(led.get("pinout"), dict) else None
     items = [(k, r) for k, r in rows.items() if isinstance(r, dict)] + ([("pinout", pin)] if pin else [])

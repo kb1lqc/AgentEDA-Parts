@@ -140,6 +140,11 @@ class StampSource(Part):
         got = stamps.lines(cache, {"iq": self.cur})
         self.assertEqual(got["iq"], f"human:alice 2026-11-01 row {self.cur}")
         self.assertEqual(got["vos"], "tester 2026-11-20 page-image ds_review abc")  # machine.toml from the source
+        self.run_r()  # the ledger (review.toml), copied to the source tree: a cache copy's ledger() reads it there
+        shutil.copy(self.root / "review/Acme/X/review.toml", self.main / "review/Acme/X/review.toml")
+        self.assertEqual(stamps.ledger(cache).get("row", {}).keys(), stamps.ledger(self.d).get("row", {}).keys())
+        self.assertTrue(stamps.ledger(cache).get("row"))
+        self.assertEqual(stamps.source_file(cache, stamps.EXPORT), self.main / "review/Acme/X" / stamps.EXPORT)
 
     def test_env_and_missing_tree(self):
         self.on_main("alice", "")

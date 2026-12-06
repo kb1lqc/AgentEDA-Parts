@@ -192,7 +192,7 @@ def current_groups(folder, catalog_path):
     group. Empty when there is no record or it is stale."""
     from . import catalog as _catalog  # catalog imports this module: import it late
     try:
-        with open(stamps.review_dir(folder) / stamps.EXPORT, "rb") as fh:
+        with open(stamps.source_file(folder, stamps.EXPORT), "rb") as fh:
             record = tomllib.load(fh)
         catalog_sha = hashlib.sha256(Path(catalog_path).read_bytes()).hexdigest()
     except (OSError, tomllib.TOMLDecodeError):
