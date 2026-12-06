@@ -1,5 +1,6 @@
 """tools/stamp.py (person-run human stamp) on temp copies with real ds_review records (docs/spec/review.md "Runs")."""
 import datetime
+import subprocess
 import sys
 import tomllib
 import unittest
@@ -268,24 +269,19 @@ class Stamp(Files, Base):
             rc = S.main(["--root", str(self.root), "--who", "alice", *extra, "X:iq"])
         return rc, buf.getvalue()
 
-    def test_regen_runs_on_the_stamped_dirs_and_replaces_the_next_line(self):
-        body = "import sys\nprint('noise')\nprint('PASS: regenerated ' + ' '.join(sys.argv[1:]))\n"
-        rc, out = self.main_with_verify(body)
-        self.assertEqual(rc, 0, out)
-        self.assertIn("regen: PASS: regenerated --regen " + COMP, out)
-        self.assertNotIn("next:", out)
-        self.assertNotIn("noise", out)  # one verdict line, not the whole output
-
-    def test_regen_failure_exits_2_with_the_rerun_line_and_stamps_stay(self):
-        rc, out = self.main_with_verify("import sys\nprint('FAIL: lib.check')\nsys.exit(1)\n")
-        self.assertEqual(rc, 2, out)
-        self.assertIn("regen: FAIL: lib.check; stamps are written, rerun: python3 tools/verify.py --regen " + COMP, out)
-        self.assertIn("iq", self.mine())
-
-    def test_no_regen_flag_keeps_the_next_line(self):
-        rc, out = self.main_with_verify("raise SystemExit('must not run')\n", "--no-regen")
-        self.assertEqual(rc, 0, out)
-        self.assertIn("next: python3 tools/verify.py --regen " + COMP, out)
+    def test_writes_only_the_stamp_file_and_runs_no_tool(self):
+        """A stamp changes no committed file but the person's own stamp file (docs/spec/stamps.md): nothing to regenerate,
+        so the stamp PR may auto-merge. --no-regen is still accepted."""
+        files = lambda: {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file() and ".review-cache" not in p.parts}  # noqa: E731
+        for extra in ((), ("--no-regen",)):
+            before = files()
+            rc, out = self.main_with_verify("raise SystemExit('must not run')\n", *extra)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("next:", out)
+            after = files()
+            changed = {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
+            self.assertEqual({p.relative_to(self.root).as_posix() for p in changed} - {"tools/verify.py"},
+                             set() if extra else {"review/Acme/X/stamps/alice.toml"})
 
 
 class StampPinout(Files, PinBase):
@@ -412,6 +408,8 @@ class HumanCurrent(Files, Base):
         delta = self.root / ".review-cache/Acme/X/DELTA.md"
         self.assertEqual(self.run_r()[0], 0)
         self.assertEqual(delta.read_text(), "no human-stamped row changed since its stamp\n")  # NEW/machine rows: not a delta
+        for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "stamped"]):
+            subprocess.run(["git", "-C", str(self.root), *cmd], check=True)  # the diff's old side: git history of the row
         self.edit("typ = 1.2\nmax = 2", "typ = 1.2\nmax = 3")
         rc, out = self.run_r()
         self.assertIn("| delta 1", out)

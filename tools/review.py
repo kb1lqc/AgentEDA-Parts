@@ -19,8 +19,9 @@ once, by token URL; tools/ds_review.py runs first when a part has no cache, it n
 stamp.py would refuse the row. Tick the rows whose statement matches the datasheet image and press
 "Stamp N rows and open PR". With the library tree clean (untracked files allowed) it runs, showing each command:
 git fetch origin; git switch -c review/<parts>-<login>-<YYYYMMDD>[-n] origin/main; tools/stamp.py --from <list>
-(a refusal switches back and deletes the new branch); tools/verify.py --regen <parts> (a FAIL leaves the branch,
-uncommitted, for you); git commit of those parts' review/<Mfr>/<Value>/ files (review.toml, stamps/<login>.toml, export_check.toml), plus the top-level README.md summary and docs/PARTS.md; git push -u origin
+(a refusal switches back and deletes the new branch); tools/verify.py --regen <parts> (a gate: a stamp changes no
+generated file, so a FAIL or any change it makes leaves the branch, uncommitted, for you); git commit of your own
+review/<Mfr>/<Value>/stamps/<login>.toml (and export_check.toml for a ticked catalog group); git push -u origin
 <branch>; gh pr create. Then the server exits. --dry-run is for a person trying the page; agents don't run review.py
 (.claude/settings.json denies it; the CLAUDECODE refusal lets only --dry-run through, so the tests can drive it).
 Exit 0 = PR opened (or Done pressed), 1 = refused or a step failed.
@@ -51,7 +52,6 @@ sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import stamps as STAMPS  # noqa: E402  (review state outside the packages)
 import stamp as S  # noqa: E402  (check_row: the exact rule stamp.py applies, so a tickable row is a stampable row)
 from lib import review_status as RS  # noqa: E402
-from lib.readme import TOP_FILES as README_TOP_FILES  # noqa: E402  (files outside components/ that verify --regen rewrites)
 from lib.component import evidence_merge  # noqa: E402  (the committed ledger + the cache's evidence.toml)
 from lib import catalog as CAT  # noqa: E402  (export check of capacitor-series catalogs: docs/spec/capacitor.md)
 
@@ -218,7 +218,7 @@ def build_model(root, used_by_dir):
         rev = RS.review(d, root)
         status = rev["status"]
         line, released = RS.summary(d.name, rev)
-        ledger = evidence_merge(read_toml(STAMPS.review_dir(d) / STAMPS.LEDGER), cache_dir(root, d))
+        ledger = evidence_merge(STAMPS.ledger(d), cache_dir(root, d))
         comp = read_toml(d / "component.toml")
         params, done = comp.get("param", {}), RS.checked_rows(d)
         items = []
@@ -647,11 +647,10 @@ def publish(root, dirs, refs, run, emit, today=None, python=sys.executable, grou
         return stop(f"verify failed (above). The stamps are on branch {branch}, not committed: fix and commit them, "
                     f"or discard them with git restore . && git switch {prev}.", out)
     rc, out = sh("git", "status", "--porcelain", "--untracked-files=all")
-    # only review state outside the packages: the ledger, the export record and the person's own stamp file
-    # (docs/spec/stamps.md); a stamp never changes components/
+    # only the person's own stamp file (and a catalog group's export record): a stamp changes no ledger, summary or
+    # package (docs/spec/stamps.md), so a stamp-only PR may auto-merge
     revs = [str(STAMPS.review_dir(root / r).relative_to(root)) for r in rel]
-    allowed = {f"{r}/{n}" for r in revs for n in (STAMPS.LEDGER, STAMPS.EXPORT, f"{STAMPS.STAMPS}/{login}.toml")}
-    allowed |= set(README_TOP_FILES)  # the top-level summary and the parts index, rewritten by verify.py --regen (lib.readme.update_top)
+    allowed = {f"{r}/{n}" for r in revs for n in (STAMPS.EXPORT, f"{STAMPS.STAMPS}/{login}.toml")}
     changed = [ln[3:] for ln in out.splitlines() if ln.strip()]
     extra = [p for p in changed if p not in allowed]
     if rc or extra or not changed:
@@ -695,8 +694,7 @@ def dry_runner():
         if len(cmd) > 2 and cmd[1] == "tools/verify.py":
             state["parts"] = cmd[3:]
         elif cmd[:3] == ["git", "status", "--porcelain"] and state["parts"]:
-            out = "".join(f" M review/{d.partition('/')[2]}/{n}\n" for d in state["parts"]
-                          for n in ("review.toml", "stamps/your-login.toml"))
+            out = "".join(f" M review/{d.partition('/')[2]}/stamps/your-login.toml\n" for d in state["parts"])
         elif cmd[:3] == ["git", "rev-parse", "--abbrev-ref"]:
             out = "main"
         elif cmd[:2] == ["gh", "api"]:

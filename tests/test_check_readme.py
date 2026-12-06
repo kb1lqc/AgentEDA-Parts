@@ -1,3 +1,4 @@
+import re
 import tempfile
 from unittest import mock
 import unittest
@@ -292,9 +293,7 @@ class TestLedger(unittest.TestCase):
             ct.write_text(ct.read_text().replace(f"[param.{key}]\n", f'[param.{key}]\nverified = "{stamp}"\n', 1))
         SF.relocate(root)  # review/Acme/LDO1/ (docs/spec/stamps.md)
         params = tomllib.loads(ct.read_text())["param"]
-        table = {k: {"state": "NEW", "hash": row_hash(t)} for k, t in params.items()}
-        for k, stamp in (stamps or {}).items():
-            table[k].update(state="MACHINE_CHECKED", stamp=stamp, stamp_hash=table[k]["hash"])
+        table = {k: {"hash": row_hash(t)} for k, t in params.items()}  # a stamp decides nothing committed
         ledger_fields = ("state", "hash", "stamp", "stamp_hash", "sheet", "pdf_page", "printed_page")
         evidence = {}  # what the local PDF decided goes to the cache's evidence.toml (docs/spec/review.md)
         for k, extra in (rows or {}).items():
@@ -306,7 +305,7 @@ class TestLedger(unittest.TestCase):
             f"[row.{k}]\n" + "".join(f"{f} = {json.dumps(v)}\n" for f, v in r.items()) for k, r in table.items())
         pins = tomllib.loads(ct.read_text()).get("pin")
         if raw is None and pins:  # the pinout record (docs/spec/review-view.md "Pinout stamp")
-            text += f'[pinout]\nstate = "NEW"\nhash = "{pinout_hash(pins)}"\n'
+            text += f'[pinout]\nhash = "{pinout_hash(pins)}"\n'
         rdir = root / "review" / "Acme" / "LDO1"
         rdir.mkdir(parents=True, exist_ok=True)
         (rdir / "review.toml").write_text(text)
@@ -335,9 +334,10 @@ class TestLedger(unittest.TestCase):
         import io
         from lib import check
         with tempfile.TemporaryDirectory() as d:
-            copy = self.ledger(d, {"vref": {"state": "STALE", "stamp_hash": "old"}},
-                               stamps={"vref": "bob 2026-01-01 page image", "vin_abs": "bob 2026-01-01 page image"},
+            copy = self.ledger(d, stamps={"vref": "bob 2026-01-01 page image", "vin_abs": "bob 2026-01-01 page image"},
                                raw_inputs='sheets = { "ldo1.pdf" = "now" }\n')
+            mf = Path(d) / "review" / "Acme" / "LDO1" / "machine.toml"  # vref's machine stamp made on an older row
+            mf.write_text(re.sub(r'(\[row\."vref"\]\nverified = .*\nhash = )"[0-9a-f]{12}"', r'\1"000000000000"', mf.read_text()))
             self.assertEqual(self.errors(copy), "")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -378,7 +378,7 @@ class TestLedger(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             text = self.errors(self.ledger(d, {"vref": {"hash": "x"}, "vos": {"stamp": "bob 2026-11-20 x"}}, pdf=False))
         self.assertIn("row vref is missing or older than component.toml", text)
-        self.assertIn("row vos: stamp differs from its verified line", text)
+        self.assertIn("row vos: stamp in the committed ledger", text)
         with tempfile.TemporaryDirectory() as d:
             copy = self.ledger(d, pdf=False)
             rdir = Path(d) / "review" / "Acme" / "LDO1"
@@ -403,7 +403,7 @@ class TestLedger(unittest.TestCase):
                 text = self.errors(self.ledger(d, rows, stamps={"vref": machine}, pdf=False))
                 key = next(iter(rows))
                 self.assertIn(f"row {key}: ", text)
-                self.assertTrue("but the stamp and pins give" in text or "must be 'NOT_COVERED'" in text, text)
+                self.assertTrue("in the committed ledger" in text or "must be 'NOT_COVERED'" in text, text)
 
     def test_invalid_toml_is_error(self):
         with tempfile.TemporaryDirectory() as d:

@@ -5,133 +5,107 @@ datasheet_url = "https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0
 datasheet_file = "docs/datasheets/AOA0000C304.pdf"
 datasheet_rev = "29-May-25 (page footers, pp.1-4)"
 component_sha256 = "8f0c9d151b45dbca4d0cf5a34295875c62789d3326bbc6f85d8a380b0cfb563f"
-backfill = "git blame"
 sheets = ["AOA0000C304.pdf"]
 
 [pinout]
-state = "NEW"
 hash = "0b6eb34da570119a641a4a2599f5a7b74fd4989de8109718bf0757d38e304169"
 
 [[pinout.page]]
 pdf_page = 3
 
 [row.p70]
-state = "NEW"
 hash = "29e9f6b50f0365126b2003c692e4f7ccc940586fbc81ab7e1c547051b37c59c5"
 pdf_page = 3
 
 [row.v_limit]
-state = "NEW"
 hash = "bc280f300543f5412da375ea6f0bc0a5ad317c90ea0e353d76e0f133801487d1"
 pdf_page = 3
 
 [row.v_overload]
-state = "NEW"
 hash = "b32e215b3e587e649fdabee76a3dd9818f8de5f83d37ec23ea16e4e6b3f19292"
 pdf_page = 3
 
 [row.rcwv_rule]
-state = "NEW"
 hash = "f1e9e25ffd7f5a53af1bf3e5cd258904ba80fd96501e1968f36011bb84421109"
 pdf_page = 3
 
 [row.category_temp]
-state = "NEW"
 hash = "f03397f3b02f83ae80252981f5587cab06123cd934a6524f03ee115cec2b2dd8"
 pdf_page = 3
 
 [row.derate_knee]
-state = "NEW"
 hash = "847f50ae63eb62d11c10d89127edd14d3197ce3f7b38b9039e6ff2536979bcbb"
 pdf_page = 3
 
 [row.derate_zero]
-state = "NEW"
 hash = "6b637750b504e550efa2fad5c39f8787a47169e30ad514dd58bb8ce263c54b0e"
 pdf_page = 3
 
 [row.tol]
-state = "NEW"
 hash = "757bbad61466e5a2eda44fcf410e7e1a47bfeb2caed418da564b98dcbc7758fb"
 pdf_page = 3
 
 [row.res_range]
-state = "NEW"
 hash = "1cb121b9079286f75c83803a87ddfb657dfc4dfc7c486d5af84ffa07f4407504"
 pdf_page = 3
 
 [row.tcr_10r_1m]
-state = "NEW"
 hash = "16ea98f907a296801c5efadcc82e3e277e3e4bb1b9a4fcb4fe3c096ae126da9f"
 pdf_page = 3
 
 [row.perf_overload]
-state = "NEW"
 hash = "bab00f0e6e7c4fc4841f46761b7a301d6952f3444330e0c989df16e6dcc312c7"
 pdf_page = 4
 
 [row.perf_soldering_heat]
-state = "NEW"
 hash = "acf64102071282b010eb9791fdfafe955dc3e107f44e42c63167b88ffcd8a448"
 pdf_page = 4
 
 [row.perf_rapid_change]
-state = "NEW"
 hash = "7103f79b1f8b930befb6b51a2e5b3b581267cf0a72d63fb5216065f09ff090c6"
 pdf_page = 4
 
 [row.perf_high_temp_exposure]
-state = "NEW"
 hash = "f3a286386d2fc3f6f89ef43d45fc84db0219a44f458477a15f380481027b1a90"
 pdf_page = 4
 
 [row.perf_damp_heat]
-state = "NEW"
 hash = "ec4d73bf1c3c87b9a9f2511061367cf061ddeae44ae85f6049165bdcabefd30a"
 pdf_page = 4
 
 [row.perf_load_life_humidity]
-state = "NEW"
 hash = "20e0c060f099987db42244ba929336ea092dda437cd4ecaa427ece49a134f2a6"
 pdf_page = 4
 
 [row.perf_endurance_70c]
-state = "NEW"
 hash = "3c676e8b420bfe244a4da2f0c8538b06a42677aa1e2032748624f983e7c1530f"
 pdf_page = 4
 
 [row.aec_grade]
-state = "NEW"
 hash = "9064b3433bc0cae0c8a178abe5f4ac5ed98b664d14b0b76860aa78388ef8a7ce"
 pdf_page = 3
 
 [row.dim_l]
-state = "NEW"
 hash = "7124ad09f8cd2316ee30ade0f3b54cddb3532bb3aefc41ff4a406f457555a86a"
 pdf_page = 4
 
 [row.dim_w]
-state = "NEW"
 hash = "5388188b8af5c3b67b2862bd06f6d47dbf1fb36bb6c2df73abe3ef90832e8dee"
 pdf_page = 4
 
 [row.dim_a]
-state = "NEW"
 hash = "f3d8ec11d317e55cfa6e860a0343699c633d07b49e3554b4bbab01287f2b987a"
 pdf_page = 4
 
 [row.dim_b]
-state = "NEW"
 hash = "034bd01b730bdd6a671f9cb6cc8497c623366f4b95f89565442776ec5d6948d6"
 pdf_page = 4
 
 [row.dim_t]
-state = "NEW"
 hash = "2497b8745c27df79dbc07d94a4f7d8e69f88910d04e94a6a2eb092b53bb84a72"
 pdf_page = 4
 
 [row.mass]
-state = "NEW"
 hash = "0e209c43d0bd72ba2626a8734c586e1367f2ded6d3cffbc0d1f77ffb5e3e32a1"
 pdf_page = 4
 

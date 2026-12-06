@@ -24,7 +24,7 @@ open Claude Code in your `AgentEDA-Parts-dev` clone.
 ## Parts
 
 <!-- review-status:start -->
-34 parts from 7 manufacturers, 5 released (every row that matters checked by a person). One line per part, by manufacturer: [docs/PARTS.md](docs/PARTS.md). Is a part safe to use? Ask in Claude Code: "Is <Value> safe to use?"
+34 parts from 7 manufacturers. One line per part, by manufacturer: [docs/PARTS.md](docs/PARTS.md). Review status is computed, never listed here, so a stamp changes no generated file (docs/spec/stamps.md): `python3 tools/status.py [<Value>]`, `agenteda status`, or ask in Claude Code, "Is <Value> safe to use?"
 <!-- review-status:end -->
 
 ## Documentation

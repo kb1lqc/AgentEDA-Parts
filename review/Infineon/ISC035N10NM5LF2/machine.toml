@@ -1,190 +1,253 @@
-# Machine stamps (docs/spec/review.md "Stamp files"): never a human check. Moved out of the package by tools/migrate_stamps.py.
+# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by tools/migrate_stamps.py.
 
 [row."ioutput_tj25_vgs8v_vds5v"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "36fc79b86996"
 
 [row."norm_rds_100c"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "354a1355944e"
 
 [row."norm_rds_125c"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "f6494a35460d"
 
 [row."norm_rds_175c"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "d04ebc2a610d"
 
 [row."norm_rds_25c"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "15670657462c"
 
 [row."norm_rds_75c"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "8f49fdc6f775"
 
 [row."rds_tj175_vgs10v_id50a"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "b5264420b112"
 
 [row."rds_tj175_vgs8p24v_id50a"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "734e5c8b9acd"
 
 [row."rds_tj25_vgs10v_id50a"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "0e13e4fc9e60"
 
 [row."rds_tj25_vgs8p24v_id50a"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "6ee3f47501a7"
 
 [row."soa_tc125_100ms_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 6 %, the point is behind a label on the figure, library value is the lower one"
+hash = "ff9c476b1087"
 
 [row."soa_tc125_100ms_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "f048d86fd1a3"
 
 [row."soa_tc125_100ms_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "e06a0e4022a9"
 
 [row."soa_tc125_100ms_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "19eeb2665047"
 
 [row."soa_tc125_100ms_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "6a316a8a55f2"
 
 [row."soa_tc125_100us_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "ce3dd03a6e9f"
 
 [row."soa_tc125_100us_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "bfa1c5ae871a"
 
 [row."soa_tc125_100us_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "98e353418ab9"
 
 [row."soa_tc125_100us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "04e18aa1d3ee"
 
 [row."soa_tc125_10ms_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "967f89ec0020"
 
 [row."soa_tc125_10ms_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "932ff0048333"
 
 [row."soa_tc125_10ms_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "4ee49d9ecf20"
 
 [row."soa_tc125_10ms_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "18432b4577ed"
 
 [row."soa_tc125_10ms_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "e102a12d2afa"
 
 [row."soa_tc125_10us_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "dc971258b4e7"
 
 [row."soa_tc125_10us_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 6 %, the point is behind a label on the figure, library value is the lower one"
+hash = "cbcbab4e3fda"
 
 [row."soa_tc125_10us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "1b28db1f0370"
 
 [row."soa_tc125_1ms_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "a58d17a752e6"
 
 [row."soa_tc125_1ms_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "5d6bf7b53106"
 
 [row."soa_tc125_1ms_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "e2f335441ae6"
 
 [row."soa_tc125_1ms_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "8237e0f3a577"
 
 [row."soa_tc125_1us_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "767e94137775"
 
 [row."soa_tc125_1us_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "9051deceb7eb"
 
 [row."soa_tc125_1us_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "35e6e79d5e5e"
 
 [row."soa_tc125_1us_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "1f48726a1308"
 
 [row."soa_tc125_1us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "ed7f7cd1adcc"
 
 [row."soa_tc125_dc_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "002b90833a6a"
 
 [row."soa_tc125_dc_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "e9fc995e51d2"
 
 [row."soa_tc125_dc_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "2517b5fb4b85"
 
 [row."soa_tc125_dc_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "a47050e9fbfd"
 
 [row."soa_tc125_dc_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "5ed8de987e1f"
 
 [row."soa_tc25_100us_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "2df239fe7ba6"
 
 [row."soa_tc25_100us_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "0700288f4316"
 
 [row."soa_tc25_100us_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "18af173f8914"
 
 [row."soa_tc25_100us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "7c400a08d0d0"
 
 [row."soa_tc25_10ms_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "d5bb21371c49"
 
 [row."soa_tc25_10ms_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "2f3c5882072f"
 
 [row."soa_tc25_10ms_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "3a2ac36602e1"
 
 [row."soa_tc25_10ms_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "68ad47b85913"
 
 [row."soa_tc25_10us_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "23e990724d1a"
 
 [row."soa_tc25_10us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "fdda64644cdb"
 
 [row."soa_tc25_1ms_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "e769e2e3e1cb"
 
 [row."soa_tc25_1ms_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "7ef7569bd657"
 
 [row."soa_tc25_1ms_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "499aab6ec035"
 
 [row."soa_tc25_1ms_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "dc5c41da4d20"
 
 [row."soa_tc25_1us_12v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "ab8497ae77c4"
 
 [row."soa_tc25_1us_20v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "ee75388407c8"
 
 [row."soa_tc25_1us_40v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "cb18b2724da2"
 
 [row."soa_tc25_1us_50v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "7b6b8223a73c"
 
 [row."soa_tc25_1us_80v"]
 verified = "sonnet-audit 2026-11-18 blind page-image curve reading at 300 dpi, cross-model (diet-work/audit/AUDIT.md); agrees within 3 %"
+hash = "d4e92c224fa7"
 
 [row."vbr_dss"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "7a0f6bf30496"
 
 [row."vgs_th"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "9c76ff5b6d03"
 
 [row."vsd"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "3e78ab2d3916"

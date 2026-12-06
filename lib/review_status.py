@@ -24,7 +24,7 @@ def checked_rows(path, local_pdf=True):
     path = Path(path)
     data = read_component(path)
     params = data.get("param") or {}
-    ledger = _read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}
+    ledger = stamps.ledger(path)
     out = {}
     for key, t in params.items():
         stamp = t.get("verified") if isinstance(t, dict) else None
@@ -203,7 +203,7 @@ def review(path, root=None, local_pdf=True):
     params = data.get("param") or {}
     mat = matters(path, root)
     done = checked_rows(path, local_pdf)
-    rows = (_read_toml(stamps.review_dir(path) / stamps.LEDGER) or {}).get("row", {})
+    rows = stamps.ledger(path).get("row", {})
     # A value with a citation (a features bullet, design or application text) but no table or figure location is
     # reference, not a check. A row with no min, typ or max, or with no citation, is a defect to fix in the TOML, so it
     # stays checkable (the page shows it as "fix first").

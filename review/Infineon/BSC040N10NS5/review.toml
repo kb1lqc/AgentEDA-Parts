@@ -5,294 +5,245 @@ datasheet_url = "https://www.infineon.com"
 datasheet_file = "docs/datasheets/infineon/infineon-bsc040n10ns5-datasheet-en.pdf"
 datasheet_rev = "Rev.2.4"
 component_sha256 = "44a219e2eb994ef7292624b5811b6ccf1162ebd9c608e7794edb2a1e7eb37b3e"
-backfill = "git blame"
 sheets = ["infineon-bsc040n10ns5-datasheet-en.pdf"]
 
 [pinout]
-state = "NEW"
 hash = "c943891f527d4634de828784cb0e29d0014bd7e78e1395c2f6f0298eea661762"
 
 [[pinout.page]]
 pdf_page = 1
 
 [row.vds_rating]
-state = "NEW"
 hash = "5fe7c514fb8c2c0f875a802293da0a2ecdcf237c3315e234a842a88f79752207"
 printed_page = 1
 pdf_page = 1
 
 [row.id_tc25]
-state = "NEW"
 hash = "fdc4dbd48ae9e03e81101ef427cc23983f5f68b91c771909ce1c2fa100a84b2d"
 printed_page = 3
 pdf_page = 3
 
 [row.id_tc100]
-state = "NEW"
 hash = "3f217872f7bc02dabea531de7ec410a8088649ea55f23f498f7b9e948962b776"
 printed_page = 3
 pdf_page = 3
 
 [row.id_pcb]
-state = "NEW"
 hash = "cebce585ba557bdf88e383380ce2d46f2c6db042581f5be319f6426cc01481c0"
 printed_page = 3
 pdf_page = 3
 
 [row.id_pulse]
-state = "NEW"
 hash = "4c60317021a4bf708847a652f7e35d31d3b6c5f300befe0ca5b77c2c88f8d431"
 printed_page = 3
 pdf_page = 3
 
 [row.vgs]
-state = "NEW"
 hash = "06510cdcc5b7fa3701ebf2a8206f2191a7c6535efc59e2f6c3a0d370b98b6a96"
 printed_page = 3
 pdf_page = 3
 
 [row.ptot_tc25]
-state = "NEW"
 hash = "4c0e56af8a351108905f9b7011c29199d2aae694e17513bda934af4afa5aa860"
 printed_page = 3
 pdf_page = 3
 
 [row.ptot_pcb]
-state = "NEW"
 hash = "e5f20b455273d2715b3420c6e67582649b19b69237db01ec1569136cc3175c2a"
 printed_page = 3
 pdf_page = 3
 
 [row.tj_tstg]
-state = "NEW"
 hash = "c33b0420b6cd6b953c9e463864960a6ce5a84e36ce68252866401f7bc99682f0"
 printed_page = 3
 pdf_page = 3
 
 [row.iec_climatic]
-state = "NEW"
 hash = "44487d5dde192fef664c71fe3f300e5608cdc22781d5e96194c0f2cedbb07ec0"
 printed_page = 3
 pdf_page = 3
 
 [row.rth_jc_bottom]
-state = "NEW"
 hash = "2cac09e5f94ff1d905057a9ae96416e2284aa59769bc5be8f4a5209943101c88"
 printed_page = 3
 pdf_page = 3
 
 [row.rth_jc_top]
-state = "NEW"
 hash = "7b75c788f146cdb8b41835bc266e1b297dd8ace3ace58498e33096e95ba706e6"
 printed_page = 3
 pdf_page = 3
 
 [row.rth_ja]
-state = "NEW"
 hash = "7a8afafa2c7f0aa025b1fa8b2042639c71f6bf4e0dc108df73b34baab2b5a216"
 printed_page = 3
 pdf_page = 3
 
 [row.vbr_dss]
-state = "NEW"
 hash = "f43638bdbe8437585ed4a13e21b97763a3e897fa70698117ee41f9a3403b46d0"
 printed_page = 4
 pdf_page = 4
 
 [row.vgs_th]
-state = "NEW"
 hash = "5302d36864fb361b97498415976d22c7c1f5b6491dcd3533cad5adc270a0b9b7"
 printed_page = 4
 pdf_page = 4
 
 [row.idss_25c]
-state = "NEW"
 hash = "3e3403830537a41f58bc1fc8b7613557c4b9e0873386f9db2419357b03a56d13"
 printed_page = 4
 pdf_page = 4
 
 [row.idss_125c]
-state = "NEW"
 hash = "924d063544fc842f75e3ef7a2efd46719933ca0890349a3c221c655ed5aa522f"
 printed_page = 4
 pdf_page = 4
 
 [row.igss]
-state = "NEW"
 hash = "ed06bbeab83620e3a5015bcaa29632862279642994321e062215e55881e27a3a"
 printed_page = 4
 pdf_page = 4
 
 [row.rds_on_10v]
-state = "NEW"
 hash = "0f3d80b1f74d47fc2a5595f1242017da338537c924589e4c09f059e5d578a409"
 printed_page = 4
 pdf_page = 4
 
 [row.rds_on_6v]
-state = "NEW"
 hash = "1cf8cadde755ad542100c081f7706f502173dc14def7a888b6fb97bb6001552e"
 printed_page = 4
 pdf_page = 4
 
 [row.rds_on_100c_typ]
-state = "NEW"
 hash = "5b541ffa308e467f3acb537132acc5af0ba036c2d549c7b6a8ddf9c678473d0a"
 printed_page = 8
 pdf_page = 8
 
 [row.rds_on_100c_max]
-state = "NEW"
 hash = "1562d685a3fec1b5153eeefdc8c179e9e0fb0bbb3abca787a2947407ea2a82e3"
 printed_page = 8
 pdf_page = 8
 
 [row.rds_on_150c_typ]
-state = "NEW"
 hash = "2f883b974c526593fc97e6b48862e93513aedf4aa227c490c6812cf3b128d250"
 printed_page = 8
 pdf_page = 8
 
 [row.rds_on_150c_max]
-state = "NEW"
 hash = "0179161f3d55e6fc53ed93eacdcb4a013347a833e55d371a9e259af69d9819d6"
 printed_page = 8
 pdf_page = 8
 
 [row.rg]
-state = "NEW"
 hash = "86230b2a5b9b7e1ca48e482ba107c1e4fef6a97569ef42db1e40b991a68f5f19"
 printed_page = 4
 pdf_page = 4
 
 [row.gfs]
-state = "NEW"
 hash = "6d1dc968b408c4ca56286eaeed471eadfe700c4cbc81928822bf82316baf192c"
 printed_page = 4
 pdf_page = 4
 
 [row.ciss]
-state = "NEW"
 hash = "d9bf0b3b883f30c567960e85e1e6ad6f2f111ce9c09c147b0c6165a80a1de6c0"
 printed_page = 4
 pdf_page = 4
 
 [row.coss]
-state = "NEW"
 hash = "7c80f16df94f255d09691e046058d67f53ebd074c47835e264aaa2b90c47e636"
 printed_page = 4
 pdf_page = 4
 
 [row.crss]
-state = "NEW"
 hash = "2a7ac90d2838a894cb1e6d395ed5c93ac3ce093b944cda4c73eda2150bed2b8e"
 printed_page = 4
 pdf_page = 4
 
 [row.td_on]
-state = "NEW"
 hash = "c508ed1c6fbc3efaaaacf132d2b15ceb7670f23a23ac668bad067b04645ff4c9"
 printed_page = 4
 pdf_page = 4
 
 [row.tr]
-state = "NEW"
 hash = "c4f9e7fb1a1c7ce8104b6893a2dde3e076dac3949ee9deb835aa842dd831e4f8"
 printed_page = 4
 pdf_page = 4
 
 [row.td_off]
-state = "NEW"
 hash = "b2d13196e57f854567e2cbd9f50f85362cdf21c438bf420b53b9f3c55c623b6b"
 printed_page = 4
 pdf_page = 4
 
 [row.tf]
-state = "NEW"
 hash = "33978125a5c147f73c12e7dc20101e4ff2758f5d37d33b08bc0d200c32f521db"
 printed_page = 4
 pdf_page = 4
 
 [row.vplateau]
-state = "NEW"
 hash = "d9e23ae7741b075573b0999096035c36ebebbb9c40c57ac66470c94e8a90c948"
 printed_page = 4
 pdf_page = 4
 
 [row.is_cont]
-state = "NEW"
 hash = "f1a235af9582fef47ee7b7517cb7e07949521f69e5fdcd4daf64469567a99b70"
 printed_page = 5
 pdf_page = 5
 
 [row.is_pulse]
-state = "NEW"
 hash = "14f4af76e04a1f16717d73f5e60dc4af406fd98b424645c16cc62471e3862314"
 printed_page = 5
 pdf_page = 5
 
 [row.vsd]
-state = "NEW"
 hash = "50ec730203d9832998a3c4f472b4a444b08cc33ee11314f201c783d714f91362"
 printed_page = 5
 pdf_page = 5
 
 [row.trr]
-state = "NEW"
 hash = "0a1238e0e7495ae15701f5bb9e2755de01e23c72ebb6ff09ffca83949e880d90"
 printed_page = 5
 pdf_page = 5
 
 [row.eas]
-state = "NEW"
 hash = "1db1e41edd60532c99ef8fdf18f5ffdc2be0892bcc7bf6e89b91b3b92c913237"
 printed_page = 3
 pdf_page = 3
 
 [row.qgs]
-state = "NEW"
 hash = "6214351eb65a72c9ac48fd8605b10561a3133cf80d2f5d4c0a3f38c250a1456b"
 printed_page = 4
 pdf_page = 4
 
 [row.qg_th]
-state = "NEW"
 hash = "30c6cd2e40c6393ad2dd293bf8b2139b50cd37e57767033baace8cbff578390a"
 printed_page = 4
 pdf_page = 4
 
 [row.qgd]
-state = "NEW"
 hash = "ce18fed729e19c295664cb08f0eb4878cfef2b46ddde7caa2d53dae483d2078c"
 printed_page = 4
 pdf_page = 4
 
 [row.qsw]
-state = "NEW"
 hash = "2bc7e03225bf5490ab1c51cdead64edd64daeb4819b8e38c8970675bfdbc1cef"
 printed_page = 4
 pdf_page = 4
 
 [row.qg]
-state = "NEW"
 hash = "667420b399e5edbcd21c94851fa43e76667fae4b910dc4dbf7d00262ab5fd7b1"
 printed_page = 4
 pdf_page = 4
 
 [row.qg_sync]
-state = "NEW"
 hash = "57b271b08e4bed74f1c368233f8a48d3efbbfc71381abcc58e88e99414ddbfeb"
 printed_page = 4
 pdf_page = 4
 
 [row.qoss]
-state = "NEW"
 hash = "5f96c068783a6a1cd23d2376547bb8eae0460fe22339f6b7916a6a8bb75d19a0"
 printed_page = 4
 pdf_page = 4
 
 [row.qrr]
-state = "NEW"
 hash = "6f972cdd81aa3fbe00c8b368749e2aaba3224aa628de50fe3ebe16c1a1a368ac"
 printed_page = 5
 pdf_page = 5

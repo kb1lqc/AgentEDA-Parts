@@ -119,14 +119,21 @@ class LedgerStale(unittest.TestCase):
         self.addCleanup(lib.reset_inputs)
 
     def make(self, d, state):
+        """A machine-stamped vref whose state comes out as `state`: the ledger holds only the row hash; machine.toml pins
+        the stamp to the current hash (MACHINE_CHECKED) or to another one (STALE)."""
         copy = Path(d) / "LDO1"
         shutil.copytree(ROOT / "tests" / "fixtures" / "Acme" / "LDO1", copy)
         SF.put(copy, "vref", "bob 2026-01-01 page image")  # review state beside a copy outside a repo: <copy>/review/
-        (copy / "review" / "review.toml").write_text(f'[inputs]\npdf_sha256 = "x"\n[row.vref]\nstate = "{state}"\nimage = ""\nimage_sha256 = ""\n')
+        h = SF.M.current_hashes(copy)["vref"]
+        (copy / "review" / "review.toml").write_text(f'[inputs]\n[row.vref]\nhash = "{h}"\n')
+        if state == "STALE":
+            mf = copy / "review" / "machine.toml"
+            mf.write_text(mf.read_text().replace(h[:12], "0" * 12))
+        self.assertEqual(SF.S.ledger(copy)["row"]["vref"]["state"], state)
         return copy
 
-    def test_stale_and_pdf_changed_count_unverified(self):
-        for state, bad in (("STALE", True), ("PDF_CHANGED", True), ("MACHINE_CHECKED", False)):
+    def test_stale_counts_unverified(self):
+        for state, bad in (("STALE", True), ("MACHINE_CHECKED", False)):
             lib.reset_inputs()
             with tempfile.TemporaryDirectory() as d:
                 lib.load(str(self.make(d, state))).param("vref")
@@ -177,13 +184,18 @@ class HumanReview(unittest.TestCase):
         lib.reset_inputs()
         self.assertEqual(lib.human_review_needed(), [])
 
-    def test_bad_ledger_state_overrides_human_stamp(self):
-        self.stamp("vref", "human:bob 2026-11-20 row 0123456789ab")
-        for state, want in (("STALE", "STALE"), ("PDF_CHANGED", "PDF_CHANGED"), ("HUMAN_VERIFIED", "no review record")):
+    def test_ledger_state_comes_from_the_stamp(self):
+        """The state is read from the stamp against the ledger's row hash; a state written into the ledger counts for
+        nothing (lib.check fails it)."""
+        h = SF.M.current_hashes(self.d)["vref"]
+        for h12, row, want in (("0123456789ab", h, ["STALE"]), (h[:12], h, []), (h[:12], None, ["no review record"])):
             lib.reset_inputs()
-            self.ledger(vref=state)
+            self.stamp("vref", f"human:bob 2026-11-20 row {h12}")
+            (self.d / "review").mkdir(exist_ok=True)
+            (self.d / "review" / "review.toml").write_text(
+                "[inputs]\n" + (f'[row.vref]\nhash = "{row}"\nstate = "STALE"\n' if row else ""))
             lib.load(str(self.d)).param("vref")
-            self.assertEqual([e["reason"] for e in lib.human_review_needed()], [want], state)
+            self.assertEqual([e["reason"] for e in lib.human_review_needed()], want, (h12, row))
 
     def test_sticky(self):
         p = lib.load(str(self.d))

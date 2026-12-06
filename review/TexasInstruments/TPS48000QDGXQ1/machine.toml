@@ -1,73 +1,97 @@
-# Machine stamps (docs/spec/review.md "Stamp files"): never a human check. Moved out of the package by tools/migrate_stamps.py.
+# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by tools/migrate_stamps.py.
 
 [row."i_en"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "846804f4674a"
 
 [row."i_gnd_full"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "c40fad5948d3"
 
 [row."i_iscp"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "44fee0ed0e09"
 
 [row."i_ov"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "d2fe5f2b7cd6"
 
 [row."i_shdn"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "5ea8eb1de134"
 
 [row."r_flt_pd"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "95c8d80d7382"
 
 [row."rec_cap_bst_src"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "f63c6fcd8d3c"
 
 [row."rth_ja"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "171d21a6bde3"
 
 [row."t_pd_en_off"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "e8c8b74fd024"
 
 [row."t_pd_flt_gd_on"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "a2a2d334c3ba"
 
 [row."t_pu_inp_h"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "35141452a2ed"
 
 [row."t_sc_hard"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "fb421a0d69de"
 
 [row."ta_grade_1"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "7d81a34b5bc9"
 
 [row."v_bst_src_off"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "539f6cb4ba43"
 
 [row."v_bst_src_on"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "b1ecda79a649"
 
 [row."v_g_good"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "1919544fc511"
 
 [row."v_inp_h"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "116836cf6c9c"
 
 [row."v_inp_l"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "b283c8ef5462"
 
 [row."v_ovf"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "4febcfd751d0"
 
 [row."v_scp_r10k5"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "5105ba7da0ef"
 
 [row."v_scp_r28k"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "9d92fd535f82"
 
 [row."v_scp_r500"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "544cb2734e2e"
 
 [row."v_scp_test_h"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "28e06e47e597"
 
 [row."v_uvlof"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "724cdba06af3"

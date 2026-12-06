@@ -1,10 +1,13 @@
-# Machine stamps (docs/spec/review.md "Stamp files"): never a human check. Moved out of the package by tools/migrate_stamps.py.
+# Machine stamps (docs/spec/stamps.md): never a human check. Moved out of the package by tools/migrate_stamps.py.
 
 [row."capdrift_m10_c0g"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "2f1a5bfdb91c"
 
 [row."tc_c0g"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "fa4d2ff9564e"
 
 [row."tc_x7r"]
 verified = "sonnet-audit 2026-11-18 blind page-image reading, cross-model (diet-work/audit/AUDIT.md)"
+hash = "9242b36a1388"
