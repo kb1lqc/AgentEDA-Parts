@@ -4,6 +4,7 @@ mechanical rows."""
 import unittest
 from pathlib import Path
 
+from lib import label
 from lib import review_status as RS
 from lib.component import _read_toml
 
@@ -60,6 +61,28 @@ class MechanicalRows(unittest.TestCase):
             for key, t in params.items():
                 if t.get("kind") == "mechanical" and key not in mat:
                     self.assertTrue(key.startswith(RS.NOT_DIMENSION), f"{d.name}: {key}")
+
+    def test_land_check_never_exempts_a_row(self):
+        # A mechanical dimension row needs a human stamp whether or not the land check cross-checks it: the land
+        # check sets the footprint state only (docs/spec/review-view.md rule 1; docs/spec/labels.md).
+        mapped = 0
+        for d in PARTS:
+            data = _read_toml(d / "component.toml") or {}
+            land = data.get("land") or {}
+            mat = RS.matters(d, ROOT)
+            for q, key in land.items():
+                if q == "tol":
+                    continue
+                mapped += 1
+                self.assertIn("mechanical", mat.get(key, []), f"{d.name}: land row {key} ({q}) does not matter")
+        self.assertGreater(mapped, 0, "no committed part has a [land] map: the test checks nothing")
+
+    def test_verified_footprint_does_not_make_a_part_reviewed(self):
+        # whatever the stamps are today: unstamped rows that matter keep a part below REVIEWED, VERIFIED footprint or not
+        for d in PARTS:
+            lab = label.part_label(d)
+            if lab["footprint"] == "VERIFIED" and lab["counts"]["unstamped_rows"] > 0:
+                self.assertNotEqual(lab["maturity"], "REVIEWED", d.name)
 
 
 if __name__ == "__main__":
