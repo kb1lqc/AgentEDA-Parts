@@ -20,15 +20,24 @@ Quantities (mm, measured from the footprint; "row" = a line of signal pads at on
   row_gap     inner edge-to-edge of opposite rows (row_span - pad_l)
   row_outer   outer edge-to-edge of opposite rows (row_span + pad_l)
   ep_w, ep_l  exposed pad size along x and y of the footprint
+Kelvin (4-terminal current-sense) footprints only; "along" is the axis the two force pads differ most on:
+  force_len   force pad size along
+  force_gap   inner edge to inner edge of the two force pads along
+  sense_len   sense pad size along
+  sense_wid   sense pad size across
+  fs_gap      across gap, edge to edge, between the force and sense pad of one end
+  end_span    across extent of one end's force + sense pads, outer edge to outer edge
 A row with min and max passes when the measured value is inside [min, max]; a typ-only row when it is within the
 tolerance ([land] tol, default DEFAULT_TOL_MM). VERIFIED needs pad_w, pad_l, pitch or pad_gap, and (with two or more
-rows) one of row_span, row_gap or row_outer, plus ep_w and ep_l when the footprint has an exposed pad. On a two-pad
+rows) one of row_span, row_gap or row_outer, plus ep_w and ep_l when the footprint has an exposed pad. A Kelvin footprint needs pad_count and all six Kelvin quantities
+instead (none of pitch, pad_w, pad_l, row_*). On a two-pad
 footprint pad_gap and outer_len together stand in for pad_w (chip parts print a, b and c, not the pad width).
 
 Footprint measurement (deterministic): pads from the .kicad_mod (rotation 90/270 swaps the size); the exposed pad is a
 single pad whose area is at least EP_AREA_RATIO times the median pad area; signal pads are the rest. A signal pad's long
 side points across its row. v1 supports footprints whose signal pads share one non-square size, one pitch and one row
-span; anything else is reported as not supported by v1 and leaves the state UNCHECKED.
+span, plus the Kelvin case (4 pads: two large force pads and two small sense pads, point symmetric, each sense pad
+flush with the force pad outer edge of its end); anything else is reported as not supported by v1 and leaves the state UNCHECKED.
 CLI: python3 -m lib.land <Value | components/<Mfr>/<Value>> [--json]  (exit 2 when the part is not found or ambiguous).
 Stdlib only.
 """
@@ -44,7 +53,8 @@ from . import kicad
 from .component import ROOT
 
 QUANTITIES = ("pad_count", "pitch", "pad_gap", "pad_w", "pad_l", "outer_len", "row_span", "row_gap", "row_outer",
-              "ep_w", "ep_l")
+              "ep_w", "ep_l", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
+KELVIN_QUANTITIES = ("pad_count", "force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")
 # DESIGN CHOICE: 0.01 mm, the resolution a datasheet land drawing prints and vendor files round to.
 DEFAULT_TOL_MM = 0.01
 # DESIGN CHOICE: a pad 4x the median area is an exposed/thermal pad, not a signal pad (QFN/SON/PowerPAK EPs are >10x).
@@ -86,11 +96,67 @@ def _rows(sig):
     return [(d, k, v) for (d, k), v in sorted(rows.items())]
 
 
-def measure(path):
+def _kelvin(ps, tol=DEFAULT_TOL_MM):
+    """(dims, problems) when ps is a 4-terminal Kelvin footprint, else None (the v1 rules then apply). Recognised: 4 pads of
+    exactly two sizes, two each (larger = force, smaller = sense); each end of the long axis holds one force and one sense
+    pad; the two ends match after a 180-degree turn about the centre. Sense pads must be flush with the force pad's outer
+    edge: DESIGN CHOICE, flush sense pads only (the Vishay WSK drawing shares one extension line)."""
+    if len(ps) != 4:
+        return None
+    sizes = {}
+    for p in ps:
+        sizes.setdefault((round(p[3], 4), round(p[4], 4)), []).append(p)
+    if len(sizes) != 2 or any(len(v) != 2 for v in sizes.values()):
+        return None
+    small, large = sorted(sizes.values(), key=lambda v: v[0][3] * v[0][4])
+    fx, fy = abs(large[0][1] - large[1][1]), abs(large[0][2] - large[1][2])
+    ax = 1 if fx >= fy else 2  # index of the long-axis coordinate; sizes: 3 along x, 4 along y
+    sz = 3 if ax == 1 else 4
+    cx = (large[0][1] + large[1][1]) / 2  # centre from the force pads, which fix the footprint
+    cy = (large[0][2] + large[1][2]) / 2
+    # point symmetry: force pads mirror in both coordinates; sense pads mirror across (their along position is judged by
+    # the flush test below, so an inset sense pad gets that problem rather than "not supported")
+    off = lambda g, i, c: g[0][i] + g[1][i] - 2 * c
+    other_i = 2 if ax == 1 else 1
+    if max(abs(off(large, 1, cx)), abs(off(large, 2, cy)), abs(off(small, other_i, cx if other_i == 1 else cy))) \
+            > 2 * tol:
+        return None
+    centre = cx if ax == 1 else cy
+    ends = []
+    for group in (large, small):
+        if (group[0][ax] - centre) * (group[1][ax] - centre) >= 0:
+            return None
+    for sign in (-1, 1):
+        f = next(p for p in large if (p[ax] - centre) * sign > 0)
+        s = next(p for p in small if (p[ax] - centre) * sign > 0)
+        ends.append((f, s))
+    (f0, s0), (f1, s1) = ends
+    # point symmetry also needs the across coordinates to mirror, and the sizes (already equal by size groups)
+    other = 2 if ax == 1 else 1
+    sz_o = 4 if ax == 1 else 3
+    if abs(f0[sz] - f1[sz]) > _EPS or abs(s0[sz] - s1[sz]) > _EPS:
+        return None
+    for f, s_ in ends:
+        sign = 1 if f[ax] > centre else -1
+        if abs(sign * (f[ax] + sign * f[sz] / 2) - sign * (s_[ax] + sign * s_[sz] / 2)) > tol + _EPS:
+            return {"pad_count": 4}, ["kelvin: sense pad not flush with force pad outer edge"]
+    f, s_ = ends[0]
+    gap = abs(f[other] - s_[other]) - (f[sz_o] + s_[sz_o]) / 2
+    lo = min(f[other] - f[sz_o] / 2, s_[other] - s_[sz_o] / 2)
+    hi = max(f[other] + f[sz_o] / 2, s_[other] + s_[sz_o] / 2)
+    dims = {"pad_count": 4, "force_len": f[sz], "force_gap": round(abs(f0[ax] - f1[ax]) - f[sz], 4),
+            "sense_len": s_[sz], "sense_wid": s_[sz_o], "fs_gap": round(gap, 4), "end_span": round(hi - lo, 4)}
+    return dims, []
+
+
+def measure(path, tol=DEFAULT_TOL_MM):
     """(dims, problems): dims has the QUANTITIES measured from the footprint; problems lists why v1 cannot measure."""
     ps = pads(path)
     if not ps:
         return {}, ["no numbered pads"]
+    kelvin = _kelvin(ps, tol)
+    if kelvin:
+        return kelvin
     areas = [w * h for _, _, _, w, h in ps]
     med = statistics.median(areas)
     big = [p for p, a in zip(ps, areas) if a >= EP_AREA_RATIO * med]
@@ -165,13 +231,24 @@ def check(folder, data):
     bad = sorted(q for q, k in mapping.items() if not isinstance(params.get(k), dict))
     if bad:
         return UNCHECKED, ["[land] names a missing row: " + ", ".join(f"{q} = {mapping[q]}" for q in bad)]
-    dims, problems = measure(fp)
+    tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
+    dims, problems = measure(fp, tol)
     if problems:
         return UNCHECKED, ["land check v1: " + p for p in problems]
+    if "force_len" in dims:
+        wrong = sorted(q for q in mapping if q not in KELVIN_QUANTITIES)
+        if wrong:
+            return UNCHECKED, ["[land] map error: not measured for a Kelvin footprint: "
+                               + ", ".join(f"{q} = {mapping[q]}" for q in wrong)]
+        missing = [q for q in KELVIN_QUANTITIES if q not in mapping]
+        if missing:
+            return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
+    else:
+        missing = None
     # DESIGN CHOICE: two pads fix pad_w from pad_gap + outer_len (outer_len = pitch + pad_w), so pad_w need not be printed.
-    two = dims["pad_count"] - ("ep_w" in dims) == 2 and "outer_len" in dims and "pad_gap" in mapping and "outer_len" in mapping
-    need = [("pad_l",), ("pitch", "pad_gap")]
-    if not two:
+    two = "force_len" not in dims and dims["pad_count"] - ("ep_w" in dims) == 2 and "outer_len" in dims and "pad_gap" in mapping and "outer_len" in mapping
+    need = [] if missing is not None else [("pad_l",), ("pitch", "pad_gap")]
+    if not two and missing is None:
         need.insert(0, ("pad_w",))
     if "row_span" in dims:
         need.append(("row_span", "row_gap", "row_outer"))
@@ -180,7 +257,6 @@ def check(folder, data):
     missing = [" or ".join(n) for n in need if not any(q in mapping for q in n)]
     if missing:
         return UNCHECKED, ["[land] map incomplete: " + ", ".join(missing)]
-    tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
     diffs = []
     for q, k in sorted(mapping.items()):
         got = dims.get(q)
@@ -215,8 +291,8 @@ def report(folder):
     part, params = data.get("part") or {}, data.get("param") or {}
     fp = folder / part.get("kicad_footprint", "")
     pad_rows = pads(fp) if fp.is_file() else []
-    dims, problems = measure(fp) if fp.is_file() else ({}, [])
     tol = float((data.get("land") or {}).get("tol", DEFAULT_TOL_MM))
+    dims, problems = measure(fp, tol) if fp.is_file() else ({}, [])
     mapped = []
     for q, k in sorted(land_map(data).items(), key=lambda kv: QUANTITIES.index(kv[0])):
         t, got = params.get(k), dims.get(q)
