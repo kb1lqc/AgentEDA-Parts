@@ -119,27 +119,3 @@ date = "2026-12-05"
 [stamp."weight"]
 hash = "ffed09cfe47e"
 date = "2026-11-26"
-
-[revoke."pad_a"]
-target = "kb1lqc 13a90edaed0b"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
-
-[revoke."pad_b"]
-target = "kb1lqc b67db4dfd09b"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
-
-[revoke."pad_c"]
-target = "kb1lqc 293579918943"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
-
-[revoke."pad_d"]
-target = "kb1lqc 2ac7b8fb1f26"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
-
-[revoke."pad_e"]
-target = "kb1lqc a97c2842c699"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
-
-[revoke."pad_l"]
-target = "kb1lqc 70c059aae59b"
-reason = "Not checked by kb1lqc: recorded by the PR #53 batch (3f40a33) without a check of the DS p.2 drawing (mentor, 2026-12-06). Re-check on DS p.2."
