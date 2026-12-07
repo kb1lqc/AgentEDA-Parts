@@ -92,6 +92,81 @@ class TestOuterLenCheck(unittest.TestCase):
         self.assertIn("incomplete: pad_w", why[0])
 
 
+WSK_PADS = ((1, -2.9845, -0.635, 2.286, 2.032), (2, -3.2766, 1.27, 1.7018, 0.762),
+            (3, 3.2766, -1.27, 1.7018, 0.762), (4, 2.9845, 0.635, 2.286, 2.032))
+KELVIN_MAP = {"pad_count": "n", "force_len": "a", "force_gap": "l", "sense_len": "e", "sense_wid": "c", "fs_gap": "d",
+              "end_span": "b"}
+KELVIN_ROWS = (row("n", unit="-", typ=4) + row("a", typ=2.29) + row("l", typ=3.68) + row("e", typ=1.70)
+               + row("c", typ=0.76) + row("d", typ=0.51) + row("b", typ=3.30))
+
+
+def wsk(sense_shift=0.0):
+    """The Vishay WSK2512 pad set; sense_shift moves pad 2 toward the centre (mm)."""
+    ps = [(n, x + (sense_shift if n == 2 else 0), y, w, h) for n, x, y, w, h in WSK_PADS]
+    return '(footprint "W"\n' + "\n".join(pad(*p) for p in ps) + "\n)\n"
+
+
+class TestKelvin(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def measure(self, text):
+        f = self.root / "f.kicad_mod"
+        f.write_text(text)
+        return land.measure(f)
+
+    def state(self, fp, rows=KELVIN_ROWS):
+        d = part_dir(self.root, fp, land_map=KELVIN_MAP, rows=rows)
+        return land.check(d, data(d))
+
+    def test_measures_wsk2512(self):
+        dims, problems = self.measure(wsk())
+        self.assertEqual(problems, [])
+        got = {q: round(dims[q], 4) for q in ("force_len", "force_gap", "sense_len", "sense_wid", "fs_gap", "end_span")}
+        self.assertEqual(got, {"force_len": 2.286, "force_gap": 3.683, "sense_len": 1.7018, "sense_wid": 0.762,
+                               "fs_gap": 0.508, "end_span": 3.302})
+        self.assertEqual(dims["pad_count"], 4)
+        self.assertNotIn("pitch", dims)
+
+    def test_verified(self):
+        self.assertEqual(self.state(wsk()), (land.VERIFIED, []))
+
+    def test_sense_pad_not_flush(self):
+        st, why = self.state(wsk(0.3))
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("kelvin: sense pad not flush with force pad outer edge", why[0])
+
+    def test_row_off_is_diff(self):
+        st, why = self.state(wsk(), KELVIN_ROWS.replace("typ = 3.68", "typ = 3.88"))
+        self.assertEqual(st, land.DIFF)
+        self.assertIn("force_gap (l)", why[0])
+
+    def test_v1_only_quantity_is_a_map_error(self):
+        d = part_dir(self.root, wsk(), land_map={**KELVIN_MAP, "pitch": "l"}, rows=KELVIN_ROWS)
+        st, why = land.check(d, data(d))
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("map error", why[0])
+        self.assertIn("pitch = l", why[0])
+
+    def test_rotated_90_measures_the_same(self):
+        rot = '(footprint "W"\n' + "\n".join(pad(n, y, x, h, w) for n, x, y, w, h in WSK_PADS) + "\n)\n"
+        dims, problems = self.measure(rot)
+        self.assertEqual(problems, [])
+        self.assertEqual({q: round(dims[q], 4) for q in KELVIN_MAP if q != "pad_count"},
+                         {"force_len": 2.286, "force_gap": 3.683, "sense_len": 1.7018, "sense_wid": 0.762,
+                          "fs_gap": 0.508, "end_span": 3.302})
+
+    def test_missing_quantity_reported(self):
+        d = part_dir(self.root, wsk(), land_map={q: k for q, k in KELVIN_MAP.items() if q != "fs_gap"}, rows=KELVIN_ROWS)
+        st, why = land.check(d, data(d))
+        self.assertEqual(st, land.UNCHECKED)
+        self.assertIn("incomplete: fs_gap", why[0])
+
+
 class TestLandCli(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, "-m", "lib.land", *args], cwd=ROOT, capture_output=True, text=True,

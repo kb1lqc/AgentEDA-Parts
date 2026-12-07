@@ -59,10 +59,22 @@ across its row), `row_span` (centre to centre of opposite rows), `row_gap` (inne
 range; a typ-only row when it is within `tol`; `pad_count` exactly. `VERIFIED` needs `pad_w` (on a two-pad footprint
 `pad_gap` and `outer_len` may stand in for it), `pad_l`, `pitch` or `pad_gap`, a row quantity when the footprint has
 two or more rows, and `ep_w` and `ep_l` when it has an exposed pad.
+
+Kelvin footprints (4-terminal current sense) add six quantities, in mm; "along" is the axis on which the two force pads
+differ most, "across" the other: `force_len` (force pad size along), `force_gap` (inner edge to inner edge of the two
+force pads along), `sense_len` (sense pad size along), `sense_wid` (sense pad size across), `fs_gap` (across gap, edge to
+edge, between the force and sense pad of one end), `end_span` (across extent of one end's force and sense pads, outer
+edge to outer edge). A footprint is Kelvin when it has exactly 4 pads of exactly two sizes, two of each (larger =
+force, smaller = sense), each end of the long axis holds one force and one sense pad, and the two ends match after a
+180-degree turn about the centre. Sense pads must be flush with the outer edge of their end's force pad (DESIGN CHOICE:
+the Vishay WSK drawing shares one extension line); an inset one is reported as `kelvin: sense pad not flush with force
+pad outer edge` and stays `UNCHECKED`. `VERIFIED` for a Kelvin footprint needs `pad_count` and all six quantities mapped
+and passing, by the same rules; `pitch`, `pad_w`, `pad_l` and the row quantities are not measured for it.
+
 The meaning given to a drawing's letter is a judgement: it is reviewed in the pull request that adds the map.
 
 v1 measures footprints whose signal pads share one non-square size, one pitch and one row span (two-terminal chips,
-SO/SOP/SSOP, QFN/DFN with one exposed pad, QFP). Other footprints stay `UNCHECKED` with the reason.
+SO/SOP/SSOP, QFN/DFN with one exposed pad, QFP) and the Kelvin case above (4-terminal current-sense resistors). Other footprints stay `UNCHECKED` with the reason.
 
 ## Quick import
 

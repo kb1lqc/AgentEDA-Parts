@@ -4,7 +4,7 @@
 datasheet_url = "https://www.vishay.com/doc?30108"
 datasheet_file = "docs/datasheets/wsk2512.pdf"
 datasheet_rev = "11-Dec-2023 (Document 30108)"
-component_sha256 = "6512ecb117776ed7b3ef393f34be53e5f3826e07cdacce216ceed2e96f5fddfe"
+component_sha256 = "f9ab09de8c8ca87813dad3623360564dc52216bb859e18cdf31dca703c4ccff4"
 sheets = ["wsk2512.pdf"]
 
 [pinout]
@@ -195,6 +195,11 @@ pdf_page = 2
 
 [row.pad_l]
 hash = "70c059aae59b7bc4d7ccc631bd4f7d38c6b6fbf14ed32152b2b2107953c45af6"
+printed_page = 2
+pdf_page = 2
+
+[row.land_pad_count]
+hash = "bbbbb9c1fb689bc60f00e551cbfadbbd656639d3f22f4bf66a601e89788982aa"
 printed_page = 2
 pdf_page = 2
 

@@ -102,11 +102,12 @@ Rated voltage at decade values, computed from `p70` and the formula above:
 | Land pattern dimension d (DS p.2 diagram) | d |  | 0.51 |  | mm | Note: Printed 0.020 in (0.51 mm). INFERRED feature, not printed: gap between the current pad and the sense pad (arrow d). | DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column d |
 | Land pattern dimension e (DS p.2 diagram) | e |  | 1.7 |  | mm | Note: Printed 0.067 in (1.70 mm). INFERRED feature, not printed: length of the sense pad (arrow e spans its long edge). | DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column e |
 | Land pattern dimension l (DS p.2 diagram) | l |  | 3.68 |  | mm | Note: Printed 0.145 in (3.68 mm). INFERRED, supported by footprint and figure: l = gap between the two current pads. | DS p.2, SOLDER PAD DIMENSIONS (mm in brackets), row 0.005 to 0.2, column l |
+| Land pattern pad count | N |  | 4 |  |  | Solder pad dimensions, row 0.005 to 0.2: two force pads and two sense pads Note: Count of land pads in the drawing (two force, two sense), not a printed value. Unitless. | DS p.2, SOLDER PAD DIMENSIONS drawing, pads counted on the figure (two force, two sense) |
 | Weight |  |  | 63.6 |  | mg | typical; DS prints 63.6 g per 1000 pieces Note: Per part: 63.6 g per 1000 pieces = 63.6 mg per part. Typical only. | DS p.1, Standard Electrical Specifications, WEIGHT (typical) g/1000 pieces, row WSK2512 |
 
 ## Limits of this data
 
-Rows by scope: na 38 (25C rows hold only at 25 degC). Curve (graph) rows: 2. Text rows: 1.
+Rows by scope: na 39 (25C rows hold only at 25 degC). Curve (graph) rows: 2. Text rows: 1.
 
 ## Zener checks
 
