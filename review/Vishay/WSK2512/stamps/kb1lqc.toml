@@ -1,4 +1,4 @@
-# Human stamps by kb1lqc (docs/spec/review.md "Stamp files"). Written by tools/stamp.py.
+# Human stamps by kb1lqc (docs/spec/stamps.md). Written by tools/stamp.py.
 
 [stamp."derate_knee"]
 hash = "95c5c286de7e"
@@ -32,6 +32,10 @@ date = "2026-11-26"
 hash = "a909de691a90"
 date = "2026-11-26"
 
+[stamp."land_pad_count"]  # stamped via Claude Code, approved by the person at its permission prompt
+hash = "bbbbb9c1fb68"
+date = "2026-12-06"
+
 [stamp."max_working_voltage"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "0942a3930372"
 date = "2026-12-05"
@@ -40,29 +44,29 @@ date = "2026-12-05"
 hash = "fe32af6faf28"
 date = "2026-11-22"
 
-[stamp."pad_a"]
+[stamp."pad_a"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "13a90edaed0b"
-date = "2026-11-26"
+date = "2026-12-06"
 
-[stamp."pad_b"]
+[stamp."pad_b"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "b67db4dfd09b"
-date = "2026-11-26"
+date = "2026-12-06"
 
-[stamp."pad_c"]
+[stamp."pad_c"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "293579918943"
-date = "2026-11-26"
+date = "2026-12-06"
 
-[stamp."pad_d"]
+[stamp."pad_d"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "2ac7b8fb1f26"
-date = "2026-11-26"
+date = "2026-12-06"
 
-[stamp."pad_e"]
+[stamp."pad_e"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "a97c2842c699"
-date = "2026-11-26"
+date = "2026-12-06"
 
-[stamp."pad_l"]
+[stamp."pad_l"]  # stamped via Claude Code, approved by the person at its permission prompt
 hash = "70c059aae59b"
-date = "2026-11-26"
+date = "2026-12-06"
 
 [stamp."perf_load_life"]
 hash = "73ea94ab5ca7"
